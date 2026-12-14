@@ -1,0 +1,1480 @@
+{
+ "Departure": [
+  {
+   "JourneyDetailRef": {
+    "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#18264#TA#4#DA#141226#1S#2000#1T#1603#LS#3168#LT#1700#PU#86#RT#1#CA#043#ZE#2A#ZB#Bus 2A#PC#5#FR#2000#FT#1603#TO#3168#TT#1700#"
+   },
+   "JourneyStatus": "P",
+   "ProductAtStop": {
+    "icon": {
+     "foregroundColor": {
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "hex": "#FFFFFF"
+     },
+     "backgroundColor": {
+      "r": 184,
+      "g": 33,
+      "b": 28,
+      "hex": "#B8211C"
+     },
+     "res": "prod_bus"
+    },
+    "operatorInfo": {
+     "name": "Movia",
+     "nameS": "MOV",
+     "nameN": "MOV",
+     "nameL": "Movia"
+    },
+    "himId": [
+     "RP_HIM5_FREETEXT_152635",
+     "RP_HIM5_FREETEXT_152692",
+     "RP_HIM5_FREETEXT_152803",
+     "RP_HIM5_FREETEXT_156141"
+    ],
+    "name": "Bus 2A",
+    "internalName": "Bus 2A",
+    "displayNumber": "2A",
+    "num": "22867",
+    "line": "2A",
+    "lineId": "DK:MOV:Line:0002",
+    "catOut": "Bus",
+    "catIn": "043",
+    "catCode": "5",
+    "cls": "32",
+    "catOutS": "043",
+    "catOutL": "Bus",
+    "operatorCode": "MOV",
+    "operator": "Movia",
+    "admin": "00006_",
+    "matchId": "0002-152468-13653245"
+   },
+   "Product": [
+    {
+     "icon": {
+      "foregroundColor": {
+       "r": 255,
+       "g": 255,
+       "b": 255,
+       "hex": "#FFFFFF"
+      },
+      "backgroundColor": {
+       "r": 184,
+       "g": 33,
+       "b": 28,
+       "hex": "#B8211C"
+      },
+      "res": "prod_bus"
+     },
+     "operatorInfo": {
+      "name": "Movia",
+      "nameS": "MOV",
+      "nameN": "MOV",
+      "nameL": "Movia"
+     },
+     "himId": [
+      "RP_HIM5_FREETEXT_152635",
+      "RP_HIM5_FREETEXT_152692",
+      "RP_HIM5_FREETEXT_152803",
+      "RP_HIM5_FREETEXT_156141"
+     ],
+     "name": "Bus 2A",
+     "internalName": "Bus 2A",
+     "displayNumber": "2A",
+     "num": "22867",
+     "line": "2A",
+     "lineId": "DK:MOV:Line:0002",
+     "catOut": "Bus",
+     "catIn": "043",
+     "catCode": "5",
+     "cls": "32",
+     "catOutS": "043",
+     "catOutL": "Bus",
+     "operatorCode": "MOV",
+     "operator": "Movia",
+     "admin": "00006_",
+     "routeIdxFrom": 25,
+     "routeIdxTo": 38,
+     "matchId": "0002-152468-13653245"
+    }
+   ],
+   "Notes": {
+    "Note": [
+     {
+      "value": "B8211C",
+      "key": "CT",
+      "type": "I",
+      "routeIdxFrom": 25,
+      "routeIdxTo": 38,
+      "txtN": "B8211C"
+     },
+     {
+      "value": "Movia",
+      "key": "PU",
+      "type": "I",
+      "routeIdxFrom": 25,
+      "routeIdxTo": 38,
+      "txtN": "Movia"
+     },
+     {
+      "value": "B8211C",
+      "key": "CT",
+      "type": "I",
+      "routeIdxFrom": 25,
+      "routeIdxTo": 38,
+      "txtN": "B8211C"
+     },
+     {
+      "value": "B8211C",
+      "key": "CT",
+      "type": "I",
+      "routeIdxFrom": 25,
+      "routeIdxTo": 38,
+      "txtN": "B8211C"
+     },
+     {
+      "value": "0002-152468-13653245",
+      "key": "FD",
+      "type": "I",
+      "routeIdxFrom": 25,
+      "routeIdxTo": 38,
+      "txtN": "0002-152468-13653245"
+     },
+     {
+      "value": "3111",
+      "key": "FD",
+      "type": "I",
+      "routeIdxFrom": 25,
+      "routeIdxTo": 38,
+      "txtN": "3111"
+     },
+     {
+      "key": "FB",
+      "type": "A"
+     },
+     {
+      "value": "FL",
+      "key": "OZ",
+      "type": "I",
+      "txtN": "FL"
+     },
+     {
+      "value": "1001",
+      "key": "TN",
+      "type": "I",
+      "txtN": "1001"
+     },
+     {
+      "value": "TH",
+      "key": "TP",
+      "type": "I",
+      "txtN": "TH"
+     },
+     {
+      "value": "DOT 1",
+      "key": "TR",
+      "type": "I",
+      "txtN": "DOT 1"
+     },
+     {
+      "value": "1",
+      "key": "TW",
+      "type": "I",
+      "txtN": "1"
+     }
+    ]
+   },
+   "Messages": {
+    "Message": [
+     {
+      "affectedStops": {
+       "StopLocation": [
+        {
+         "LocationNotes": {
+          "LocationNote": [
+           {
+            "value": "E",
+            "key": "OZ",
+            "type": "I",
+            "txtN": "E"
+           },
+           {
+            "value": "1002",
+            "key": "TN",
+            "type": "I",
+            "txtN": "1002"
+           },
+           {
+            "value": "TH",
+            "key": "TP",
+            "type": "I",
+            "txtN": "TH"
+           },
+           {
+            "value": "DOT 2",
+            "key": "TR",
+            "type": "I",
+            "txtN": "DOT 2"
+           },
+           {
+            "value": "2",
+            "key": "TW",
+            "type": "I",
+            "txtN": "2"
+           }
+          ]
+         },
+         "productAtStop": [
+          {
+           "icon": {
+            "foregroundColor": {
+             "r": 255,
+             "g": 255,
+             "b": 255,
+             "hex": "#FFFFFF"
+            },
+            "backgroundColor": {
+             "r": 184,
+             "g": 33,
+             "b": 28,
+             "hex": "#B8211C"
+            },
+            "res": "prod_bus"
+           },
+           "name": "Bus 2A",
+           "internalName": "Bus 2A",
+           "line": "2A",
+           "lineId": "DK:MOV:Line:0002",
+           "catOut": "Bus",
+           "catIn": "043",
+           "catCode": "5",
+           "cls": "32",
+           "catOutS": "043",
+           "catOutL": "Bus"
+          },
+          {
+           "icon": {
+            "foregroundColor": {
+             "r": 255,
+             "g": 255,
+             "b": 255,
+             "hex": "#FFFFFF"
+            },
+            "backgroundColor": {
+             "r": 253,
+             "g": 174,
+             "b": 0,
+             "hex": "#FDAE00"
+            },
+            "res": "prod_bus"
+           },
+           "name": "Bus 131",
+           "internalName": "Bus 131",
+           "line": "131",
+           "lineId": "DK:MOV:Line:0131",
+           "catOut": "Bus",
+           "catIn": "013",
+           "catCode": "5",
+           "cls": "32",
+           "catOutS": "013",
+           "catOutL": "Bus"
+          }
+         ],
+         "id": "A=1@O=Tingbjerg, Gavlhusvej (Terrasserne)@X=12490035@Y=55721057@U=86@L=2000@",
+         "extId": "2000",
+         "name": "Tingbjerg, Gavlhusvej (Terrasserne)",
+         "lon": 12.490035,
+         "lat": 55.721057,
+         "products": 32
+        },
+        {
+         "LocationNotes": {
+          "LocationNote": [
+           {
+            "value": "FL",
+            "key": "OZ",
+            "type": "I",
+            "txtN": "FL"
+           },
+           {
+            "value": "1001",
+            "key": "TN",
+            "type": "I",
+            "txtN": "1001"
+           },
+           {
+            "value": "TH",
+            "key": "TP",
+            "type": "I",
+            "txtN": "TH"
+           },
+           {
+            "value": "DOT 1",
+            "key": "TR",
+            "type": "I",
+            "txtN": "DOT 1"
+           },
+           {
+            "value": "1",
+            "key": "TW",
+            "type": "I",
+            "txtN": "1"
+           }
+          ]
+         },
+         "id": "A=1@O=Refshaleøen (Refshalevej)@X=12611857@Y=55689819@U=86@L=3168@",
+         "extId": "3168",
+         "name": "Refshaleøen (Refshalevej)",
+         "lon": 12.611857,
+         "lat": 55.689819,
+         "products": 160
+        }
+       ]
+      },
+      "validFromStop": {
+       "name": "Tingbjerg, Gavlhusvej (Terrasserne)",
+       "id": "A=1@O=Tingbjerg, Gavlhusvej (Terrasserne)@X=12490035@Y=55721057@U=86@L=2000@",
+       "extId": "2000",
+       "routeIdx": 0,
+       "lon": 12.490035,
+       "lat": 55.721057,
+       "minimumChangeDuration": "PT4M"
+      },
+      "validToStop": {
+       "name": "Refshaleøen (Refshalevej)",
+       "id": "A=1@O=Refshaleøen (Refshalevej)@X=12611857@Y=55689819@U=86@L=3168@",
+       "extId": "3168",
+       "routeIdx": 38,
+       "lon": 12.611857,
+       "lat": 55.689819,
+       "minimumChangeDuration": "PT4M"
+      },
+      "channel": [
+       {
+        "name": "TIMETABLE",
+        "validFromTime": "17:59:39",
+        "validFromDate": "2026-12-13",
+        "validToTime": "19:00:00",
+        "validToDate": "2026-12-14"
+       }
+      ],
+      "messageCategory": [
+       {
+        "id": 0,
+        "name": "generel information"
+       }
+      ],
+      "validityDays": {
+       "planningPeriodBegin": "2026-12-13",
+       "planningPeriodEnd": "2026-12-14",
+       "sDaysB": "00"
+      },
+      "id": "156141",
+      "act": true,
+      "head": "Ekstra rejsetid på linje 2A.",
+      "text": "Afsæt ca. 30 minutter ekstra på grund af tæt trafik.",
+      "company": "Movia Bus",
+      "category": "0",
+      "priority": 0,
+      "products": 32,
+      "icon": "him_gen_info",
+      "routeIdxFrom": 0,
+      "routeIdxTo": 38,
+      "sTime": "17:58:00",
+      "sDate": "2026-12-13",
+      "eTime": "19:00:00",
+      "eDate": "2026-12-14",
+      "modTime": "17:59:42",
+      "modDate": "2026-12-13",
+      "dailyStartingAt": "00:00:00",
+      "dailyDuration": "PT23H59M0S"
+     }
+    ]
+   },
+   "name": "Bus 2A",
+   "type": "ST",
+   "stop": "Hovedbanegården, Tivoli (Bernstorffsgade)",
+   "stopid": "A=1@O=Hovedbanegården, Tivoli (Bernstorffsgade)@X=12567055@Y=55672344@U=86@L=10843@",
+   "stopExtId": "10843",
+   "lon": 12.567055,
+   "lat": 55.672344,
+   "prognosisType": "PROGNOSED",
+   "time": "16:39:00",
+   "date": "2026-12-14",
+   "rtTime": "16:44:00",
+   "rtDate": "2026-12-14",
+   "reachable": true,
+   "direction": "Refshaleøen",
+   "directionFlag": "2"
+  },
+  {
+   "JourneyDetailRef": {
+    "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#25189#TA#0#DA#141226#1S#28363#1T#1601#LS#7586#LT#1707#PU#86#RT#1#CA#013#ZE#31#ZB#Bus 31#PC#5#FR#28363#FT#1601#TO#7586#TT#1707#"
+   },
+   "JourneyStatus": "P",
+   "ProductAtStop": {
+    "icon": {
+     "foregroundColor": {
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "hex": "#FFFFFF"
+     },
+     "backgroundColor": {
+      "r": 253,
+      "g": 174,
+      "b": 0,
+      "hex": "#FDAE00"
+     },
+     "res": "prod_bus"
+    },
+    "operatorInfo": {
+     "name": "Movia",
+     "nameS": "MOV",
+     "nameN": "MOV",
+     "nameL": "Movia"
+    },
+    "himId": [
+     "RP_HIM5_FREETEXT_152643",
+     "RP_HIM5_FREETEXT_152693",
+     "RP_HIM5_FREETEXT_156326",
+     "RP_HIM5_FREETEXT_155206"
+    ],
+    "name": "Bus 31",
+    "internalName": "Bus 31",
+    "displayNumber": "31",
+    "num": "48083",
+    "line": "31",
+    "lineId": "DK:MOV:Line:0031",
+    "catOut": "Bus",
+    "catIn": "013",
+    "catCode": "5",
+    "cls": "32",
+    "catOutS": "013",
+    "catOutL": "Bus",
+    "operatorCode": "MOV",
+    "operator": "Movia",
+    "admin": "00006_",
+    "matchId": "0031-152474-13654745"
+   },
+   "Product": [
+    {
+     "icon": {
+      "foregroundColor": {
+       "r": 255,
+       "g": 255,
+       "b": 255,
+       "hex": "#FFFFFF"
+      },
+      "backgroundColor": {
+       "r": 253,
+       "g": 174,
+       "b": 0,
+       "hex": "#FDAE00"
+      },
+      "res": "prod_bus"
+     },
+     "operatorInfo": {
+      "name": "Movia",
+      "nameS": "MOV",
+      "nameN": "MOV",
+      "nameL": "Movia"
+     },
+     "himId": [
+      "RP_HIM5_FREETEXT_152643",
+      "RP_HIM5_FREETEXT_152693",
+      "RP_HIM5_FREETEXT_156326",
+      "RP_HIM5_FREETEXT_155206"
+     ],
+     "name": "Bus 31",
+     "internalName": "Bus 31",
+     "displayNumber": "31",
+     "num": "48083",
+     "line": "31",
+     "lineId": "DK:MOV:Line:0031",
+     "catOut": "Bus",
+     "catIn": "013",
+     "catCode": "5",
+     "cls": "32",
+     "catOutS": "013",
+     "catOutL": "Bus",
+     "operatorCode": "MOV",
+     "operator": "Movia",
+     "admin": "00006_",
+     "routeIdxFrom": 24,
+     "routeIdxTo": 44,
+     "matchId": "0031-152474-13654745"
+    }
+   ],
+   "Notes": {
+    "Note": [
+     {
+      "value": "Movia",
+      "key": "PU",
+      "type": "I",
+      "routeIdxFrom": 24,
+      "routeIdxTo": 44,
+      "txtN": "Movia"
+     },
+     {
+      "value": "FDAE00",
+      "key": "CT",
+      "type": "I",
+      "routeIdxFrom": 24,
+      "routeIdxTo": 44,
+      "txtN": "FDAE00"
+     },
+     {
+      "value": "0031-152474-13654745",
+      "key": "FD",
+      "type": "I",
+      "routeIdxFrom": 24,
+      "routeIdxTo": 44,
+      "txtN": "0031-152474-13654745"
+     },
+     {
+      "value": "19668",
+      "key": "FD",
+      "type": "I",
+      "routeIdxFrom": 24,
+      "routeIdxTo": 44,
+      "txtN": "19668"
+     },
+     {
+      "value": "Mellemstop udgået",
+      "key": "text.realtime.journey.partially.cancelled.unspecified",
+      "type": "R",
+      "txtN": "Mellemstop udgået"
+     },
+     {
+      "key": "FB",
+      "type": "A"
+     },
+     {
+      "value": "FL",
+      "key": "OZ",
+      "type": "I",
+      "txtN": "FL"
+     },
+     {
+      "value": "1001",
+      "key": "TN",
+      "type": "I",
+      "txtN": "1001"
+     },
+     {
+      "value": "TH",
+      "key": "TP",
+      "type": "I",
+      "txtN": "TH"
+     },
+     {
+      "value": "DOT 1",
+      "key": "TR",
+      "type": "I",
+      "txtN": "DOT 1"
+     },
+     {
+      "value": "1",
+      "key": "TW",
+      "type": "I",
+      "txtN": "1"
+     }
+    ]
+   },
+   "name": "Bus 31",
+   "type": "ST",
+   "stop": "Glyptoteket (Tietgensgade)",
+   "stopid": "A=1@O=Glyptoteket (Tietgensgade)@X=12571603@Y=55673126@U=86@L=1074@",
+   "stopExtId": "1074",
+   "lon": 12.571603,
+   "lat": 55.673126,
+   "prognosisType": "REPORTED",
+   "time": "16:35:00",
+   "date": "2026-12-14",
+   "rtTime": "16:39:00",
+   "rtDate": "2026-12-14",
+   "partCancelled": true,
+   "reachable": true,
+   "direction": "Vanløse Ålekistevej",
+   "directionFlag": "1"
+  },
+  {
+   "JourneyDetailRef": {
+    "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#215#TA#0#DA#141226#1S#8600650#1T#1622#LS#8600215#LT#1928#PU#86#RT#1#CA#001#ZE#863#ZB#IC 863#PC#0#FR#8600650#FT#1622#TO#8600215#TT#1928#"
+   },
+   "JourneyStatus": "P",
+   "ProductAtStop": {
+    "icon": {
+     "foregroundColor": {
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "hex": "#FFFFFF"
+     },
+     "backgroundColor": {
+      "r": 236,
+      "g": 52,
+      "b": 0,
+      "hex": "#EC3400"
+     },
+     "res": "prod_ic"
+    },
+    "operatorInfo": {
+     "name": "DSB",
+     "nameS": "DSB",
+     "nameN": "DSB",
+     "nameL": "DSB"
+    },
+    "himId": [
+     "RP_HIM5_FREETEXT_132125",
+     "RP_HIM5_FREETEXT_148005",
+     "RP_HIM5_FREETEXT_155237",
+     "RP_HIM5_FREETEXT_155380",
+     "RP_HIM5_FREETEXT_155877",
+     "RP_HIM5_FREETEXT_156241",
+     "RP_HIM5_FREETEXT_156353",
+     "RP_HIM5_FREETEXT_156360",
+     "RP_HIM5_FREETEXT_156372"
+    ],
+    "name": "IC 863",
+    "internalName": "IC 863",
+    "displayNumber": "863",
+    "num": "863",
+    "line": "863",
+    "lineId": "001_000002_863",
+    "lineHidden": true,
+    "catOut": "IC",
+    "catIn": "001",
+    "catCode": "0",
+    "cls": "1",
+    "catOutS": "001",
+    "catOutL": "IC",
+    "operatorCode": "DSB",
+    "operator": "DSB",
+    "admin": "000002",
+    "matchId": "863"
+   },
+   "Product": [
+    {
+     "icon": {
+      "foregroundColor": {
+       "r": 255,
+       "g": 255,
+       "b": 255,
+       "hex": "#FFFFFF"
+      },
+      "backgroundColor": {
+       "r": 236,
+       "g": 52,
+       "b": 0,
+       "hex": "#EC3400"
+      },
+      "res": "prod_ic"
+     },
+     "operatorInfo": {
+      "name": "DSB",
+      "nameS": "DSB",
+      "nameN": "DSB",
+      "nameL": "DSB"
+     },
+     "himId": [
+      "RP_HIM5_FREETEXT_132125",
+      "RP_HIM5_FREETEXT_148005",
+      "RP_HIM5_FREETEXT_155237",
+      "RP_HIM5_FREETEXT_155380",
+      "RP_HIM5_FREETEXT_155877",
+      "RP_HIM5_FREETEXT_156241",
+      "RP_HIM5_FREETEXT_156353",
+      "RP_HIM5_FREETEXT_156360",
+      "RP_HIM5_FREETEXT_156372"
+     ],
+     "name": "IC 863",
+     "internalName": "IC 863",
+     "displayNumber": "863",
+     "num": "863",
+     "line": "863",
+     "lineId": "001_000002_863",
+     "lineHidden": true,
+     "catOut": "IC",
+     "catIn": "001",
+     "catCode": "0",
+     "cls": "1",
+     "catOutS": "001",
+     "catOutL": "IC",
+     "operatorCode": "DSB",
+     "operator": "DSB",
+     "admin": "000002",
+     "routeIdxFrom": 2,
+     "routeIdxTo": 32,
+     "matchId": "863"
+    }
+   ],
+   "Notes": {
+    "Note": [
+     {
+      "value": "Cykelreservering kræves",
+      "key": "CR",
+      "type": "A",
+      "priority": 0,
+      "routeIdxFrom": 2,
+      "routeIdxTo": 32,
+      "txtN": "Cykelreservering kræves"
+     },
+     {
+      "value": "Reservering anbefales",
+      "key": "RE",
+      "type": "A",
+      "priority": 0,
+      "routeIdxFrom": 2,
+      "routeIdxTo": 32,
+      "txtN": "Reservering anbefales"
+     },
+     {
+      "value": "Mulighed for internet",
+      "key": "TD",
+      "type": "A",
+      "priority": 200,
+      "routeIdxFrom": 2,
+      "routeIdxTo": 32,
+      "txtN": "Mulighed for internet"
+     },
+     {
+      "value": "863",
+      "key": "FD",
+      "type": "I",
+      "routeIdxFrom": 2,
+      "routeIdxTo": 32,
+      "txtN": "863"
+     },
+     {
+      "value": "ec3400",
+      "key": "CT",
+      "type": "I",
+      "routeIdxFrom": 2,
+      "routeIdxTo": 32,
+      "txtN": "ec3400"
+     },
+     {
+      "key": "FB",
+      "type": "A"
+     },
+     {
+      "value": "FL",
+      "key": "OZ",
+      "type": "I",
+      "txtN": "FL"
+     },
+     {
+      "value": "8600626///741,74/",
+      "key": "TE",
+      "type": "I",
+      "txtN": "8600626///741,74/"
+     },
+     {
+      "value": "1001",
+      "key": "TN",
+      "type": "I",
+      "txtN": "1001"
+     },
+     {
+      "value": "TH",
+      "key": "TP",
+      "type": "I",
+      "txtN": "TH"
+     },
+     {
+      "value": "DOT 1",
+      "key": "TR",
+      "type": "I",
+      "txtN": "DOT 1"
+     },
+     {
+      "value": "1",
+      "key": "TW",
+      "type": "I",
+      "txtN": "1"
+     }
+    ]
+   },
+   "platform": {
+    "type": "PL",
+    "text": "5"
+   },
+   "rtPlatform": {
+    "type": "PL",
+    "text": "5"
+   },
+   "name": "IC 863",
+   "type": "ST",
+   "stop": "København H",
+   "stopid": "A=1@O=København H@X=12565472@Y=55672911@U=86@L=8600626@",
+   "stopExtId": "8600626",
+   "lon": 12.565472,
+   "lat": 55.672911,
+   "isMainMast": true,
+   "prognosisType": "PROGNOSED",
+   "time": "16:32:00",
+   "date": "2026-12-14",
+   "track": "5",
+   "rtTime": "16:39:00",
+   "rtDate": "2026-12-14",
+   "rtTrack": "5",
+   "reachable": true,
+   "direction": "Esbjerg St.",
+   "directionFlag": "1"
+  },
+  {
+   "JourneyDetailRef": {
+    "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#2114#TA#0#DA#141226#1S#8600669#1T#1540#LS#8600719#LT#1737#PU#86#RT#1#CA#004#ZE#4565#ZB#Re 4565#PC#2#FR#8600669#FT#1540#TO#8600719#TT#1737#"
+   },
+   "JourneyStatus": "P",
+   "ProductAtStop": {
+    "icon": {
+     "foregroundColor": {
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "hex": "#FFFFFF"
+     },
+     "backgroundColor": {
+      "r": 80,
+      "g": 174,
+      "b": 48,
+      "hex": "#50AE30"
+     },
+     "res": "prod_ic"
+    },
+    "operatorInfo": {
+     "name": "DSB",
+     "nameS": "DSB",
+     "nameN": "DSB",
+     "nameL": "DSB"
+    },
+    "himId": [
+     "RP_HIM5_FREETEXT_132125",
+     "RP_HIM5_FREETEXT_148005",
+     "RP_HIM5_FREETEXT_155237",
+     "RP_HIM5_FREETEXT_155380",
+     "RP_HIM5_FREETEXT_155877",
+     "RP_HIM5_FREETEXT_156210",
+     "RP_HIM5_FREETEXT_156211",
+     "RP_HIM5_FREETEXT_156212",
+     "RP_HIM5_FREETEXT_156213",
+     "RP_HIM5_FREETEXT_156241",
+     "RP_HIM5_FREETEXT_156320",
+     "RP_HIM5_FREETEXT_156321",
+     "RP_HIM5_FREETEXT_156322"
+    ],
+    "name": "Re 4565",
+    "internalName": "Re 4565",
+    "displayNumber": "4565",
+    "num": "4565",
+    "line": "4565",
+    "lineId": "004_000002_4565",
+    "lineHidden": true,
+    "catOut": "Re",
+    "catIn": "004",
+    "catCode": "2",
+    "cls": "4",
+    "catOutS": "004",
+    "catOutL": "Re",
+    "operatorCode": "DSB",
+    "operator": "DSB",
+    "admin": "000002",
+    "matchId": "4565"
+   },
+   "Product": [
+    {
+     "icon": {
+      "foregroundColor": {
+       "r": 255,
+       "g": 255,
+       "b": 255,
+       "hex": "#FFFFFF"
+      },
+      "backgroundColor": {
+       "r": 80,
+       "g": 174,
+       "b": 48,
+       "hex": "#50AE30"
+      },
+      "res": "prod_ic"
+     },
+     "operatorInfo": {
+      "name": "DSB",
+      "nameS": "DSB",
+      "nameN": "DSB",
+      "nameL": "DSB"
+     },
+     "himId": [
+      "RP_HIM5_FREETEXT_132125",
+      "RP_HIM5_FREETEXT_148005",
+      "RP_HIM5_FREETEXT_155237",
+      "RP_HIM5_FREETEXT_155380",
+      "RP_HIM5_FREETEXT_155877",
+      "RP_HIM5_FREETEXT_156210",
+      "RP_HIM5_FREETEXT_156211",
+      "RP_HIM5_FREETEXT_156212",
+      "RP_HIM5_FREETEXT_156213",
+      "RP_HIM5_FREETEXT_156241",
+      "RP_HIM5_FREETEXT_156320",
+      "RP_HIM5_FREETEXT_156321",
+      "RP_HIM5_FREETEXT_156322"
+     ],
+     "name": "Re 4565",
+     "internalName": "Re 4565",
+     "displayNumber": "4565",
+     "num": "4565",
+     "line": "4565",
+     "lineId": "004_000002_4565",
+     "lineHidden": true,
+     "catOut": "Re",
+     "catIn": "004",
+     "catCode": "2",
+     "cls": "4",
+     "catOutS": "004",
+     "catOutL": "Re",
+     "operatorCode": "DSB",
+     "operator": "DSB",
+     "admin": "000002",
+     "routeIdxFrom": 13,
+     "routeIdxTo": 24,
+     "matchId": "4565"
+    }
+   ],
+   "Notes": {
+    "Note": [
+     {
+      "value": "Cykelreservering kræves",
+      "key": "CR",
+      "type": "A",
+      "priority": 0,
+      "routeIdxFrom": 13,
+      "routeIdxTo": 24,
+      "txtN": "Cykelreservering kræves"
+     },
+     {
+      "value": "Mulighed for internet",
+      "key": "TD",
+      "type": "A",
+      "priority": 200,
+      "routeIdxFrom": 13,
+      "routeIdxTo": 24,
+      "txtN": "Mulighed for internet"
+     },
+     {
+      "value": "4565",
+      "key": "FD",
+      "type": "I",
+      "routeIdxFrom": 13,
+      "routeIdxTo": 24,
+      "txtN": "4565"
+     },
+     {
+      "value": "50ae30",
+      "key": "CT",
+      "type": "I",
+      "routeIdxFrom": 13,
+      "routeIdxTo": 24,
+      "txtN": "50ae30"
+     },
+     {
+      "key": "FB",
+      "type": "A"
+     },
+     {
+      "value": "FL",
+      "key": "OZ",
+      "type": "I",
+      "txtN": "FL"
+     },
+     {
+      "value": "8600626///741,74/",
+      "key": "TE",
+      "type": "I",
+      "txtN": "8600626///741,74/"
+     },
+     {
+      "value": "1001",
+      "key": "TN",
+      "type": "I",
+      "txtN": "1001"
+     },
+     {
+      "value": "TH",
+      "key": "TP",
+      "type": "I",
+      "txtN": "TH"
+     },
+     {
+      "value": "DOT 1",
+      "key": "TR",
+      "type": "I",
+      "txtN": "DOT 1"
+     },
+     {
+      "value": "1",
+      "key": "TW",
+      "type": "I",
+      "txtN": "1"
+     }
+    ]
+   },
+   "platform": {
+    "type": "PL",
+    "text": "7"
+   },
+   "rtPlatform": {
+    "type": "PL",
+    "text": "7"
+   },
+   "name": "Re 4565",
+   "type": "ST",
+   "stop": "København H",
+   "stopid": "A=1@O=København H@X=12565472@Y=55672911@U=86@L=8600626@",
+   "stopExtId": "8600626",
+   "lon": 12.565472,
+   "lat": 55.672911,
+   "isMainMast": true,
+   "prognosisType": "PROGNOSED",
+   "time": "16:39:00",
+   "date": "2026-12-14",
+   "track": "7",
+   "rtTrack": "7",
+   "reachable": true,
+   "direction": "Holbæk St.",
+   "directionFlag": "1"
+  },
+  {
+   "JourneyDetailRef": {
+    "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#537#TA#0#DA#141226#1S#8600650#1T#1625#LS#8600512#LT#1822#PU#86#RT#1#CA#001#ZE#165#ZB#IC 165#PC#0#FR#8600650#FT#1625#TO#8600512#TT#1822#"
+   },
+   "JourneyStatus": "P",
+   "ProductAtStop": {
+    "icon": {
+     "foregroundColor": {
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "hex": "#FFFFFF"
+     },
+     "backgroundColor": {
+      "r": 236,
+      "g": 52,
+      "b": 0,
+      "hex": "#EC3400"
+     },
+     "res": "prod_ic"
+    },
+    "operatorInfo": {
+     "name": "DSB",
+     "nameS": "DSB",
+     "nameN": "DSB",
+     "nameL": "DSB"
+    },
+    "himId": [
+     "RP_HIM5_FREETEXT_132125",
+     "RP_HIM5_FREETEXT_148005",
+     "RP_HIM5_FREETEXT_155237",
+     "RP_HIM5_FREETEXT_155380",
+     "RP_HIM5_FREETEXT_155877",
+     "RP_HIM5_FREETEXT_156241",
+     "RP_HIM5_FREETEXT_156353",
+     "RP_HIM5_FREETEXT_156360",
+     "RP_HIM5_FREETEXT_156372"
+    ],
+    "name": "IC 165",
+    "internalName": "IC 165",
+    "displayNumber": "165",
+    "num": "165",
+    "line": "165",
+    "lineId": "001_000002_165",
+    "lineHidden": true,
+    "catOut": "IC",
+    "catIn": "001",
+    "catCode": "0",
+    "cls": "1",
+    "catOutS": "001",
+    "catOutL": "IC",
+    "operatorCode": "DSB",
+    "operator": "DSB",
+    "admin": "000002",
+    "matchId": "165"
+   },
+   "Product": [
+    {
+     "icon": {
+      "foregroundColor": {
+       "r": 255,
+       "g": 255,
+       "b": 255,
+       "hex": "#FFFFFF"
+      },
+      "backgroundColor": {
+       "r": 236,
+       "g": 52,
+       "b": 0,
+       "hex": "#EC3400"
+      },
+      "res": "prod_ic"
+     },
+     "operatorInfo": {
+      "name": "DSB",
+      "nameS": "DSB",
+      "nameN": "DSB",
+      "nameL": "DSB"
+     },
+     "himId": [
+      "RP_HIM5_FREETEXT_132125",
+      "RP_HIM5_FREETEXT_148005",
+      "RP_HIM5_FREETEXT_155237",
+      "RP_HIM5_FREETEXT_155380",
+      "RP_HIM5_FREETEXT_155877",
+      "RP_HIM5_FREETEXT_156241",
+      "RP_HIM5_FREETEXT_156353",
+      "RP_HIM5_FREETEXT_156360",
+      "RP_HIM5_FREETEXT_156372"
+     ],
+     "name": "IC 165",
+     "internalName": "IC 165",
+     "displayNumber": "165",
+     "num": "165",
+     "line": "165",
+     "lineId": "001_000002_165",
+     "lineHidden": true,
+     "catOut": "IC",
+     "catIn": "001",
+     "catCode": "0",
+     "cls": "1",
+     "catOutS": "001",
+     "catOutL": "IC",
+     "operatorCode": "DSB",
+     "operator": "DSB",
+     "admin": "000002",
+     "routeIdxFrom": 2,
+     "routeIdxTo": 17,
+     "matchId": "165"
+    }
+   ],
+   "Notes": {
+    "Note": [
+     {
+      "value": "Toget har lav indstigning",
+      "key": "BE",
+      "type": "A",
+      "priority": 0,
+      "routeIdxFrom": 2,
+      "routeIdxTo": 17,
+      "txtN": "Toget har lav indstigning"
+     },
+     {
+      "value": "Cykelreservering kræves",
+      "key": "CR",
+      "type": "A",
+      "priority": 0,
+      "routeIdxFrom": 2,
+      "routeIdxTo": 17,
+      "txtN": "Cykelreservering kræves"
+     },
+     {
+      "value": "Reservering anbefales",
+      "key": "RE",
+      "type": "A",
+      "priority": 0,
+      "routeIdxFrom": 2,
+      "routeIdxTo": 17,
+      "txtN": "Reservering anbefales"
+     },
+     {
+      "value": "Mulighed for internet",
+      "key": "TD",
+      "type": "A",
+      "priority": 200,
+      "routeIdxFrom": 2,
+      "routeIdxTo": 17,
+      "txtN": "Mulighed for internet"
+     },
+     {
+      "value": "165",
+      "key": "FD",
+      "type": "I",
+      "routeIdxFrom": 2,
+      "routeIdxTo": 17,
+      "txtN": "165"
+     },
+     {
+      "value": "ec3400",
+      "key": "CT",
+      "type": "I",
+      "routeIdxFrom": 2,
+      "routeIdxTo": 17,
+      "txtN": "ec3400"
+     },
+     {
+      "key": "FB",
+      "type": "A"
+     },
+     {
+      "value": "FL",
+      "key": "OZ",
+      "type": "I",
+      "txtN": "FL"
+     },
+     {
+      "value": "8600626///741,74/",
+      "key": "TE",
+      "type": "I",
+      "txtN": "8600626///741,74/"
+     },
+     {
+      "value": "1001",
+      "key": "TN",
+      "type": "I",
+      "txtN": "1001"
+     },
+     {
+      "value": "TH",
+      "key": "TP",
+      "type": "I",
+      "txtN": "TH"
+     },
+     {
+      "value": "DOT 1",
+      "key": "TR",
+      "type": "I",
+      "txtN": "DOT 1"
+     },
+     {
+      "value": "1",
+      "key": "TW",
+      "type": "I",
+      "txtN": "1"
+     }
+    ]
+   },
+   "platform": {
+    "type": "PL",
+    "text": "8"
+   },
+   "rtPlatform": {
+    "type": "PL",
+    "text": "8"
+   },
+   "name": "IC 165",
+   "type": "ST",
+   "stop": "København H",
+   "stopid": "A=1@O=København H@X=12565472@Y=55672911@U=86@L=8600626@",
+   "stopExtId": "8600626",
+   "lon": 12.565472,
+   "lat": 55.672911,
+   "isMainMast": true,
+   "prognosisType": "PROGNOSED",
+   "time": "16:35:00",
+   "date": "2026-12-14",
+   "track": "8",
+   "rtTime": "16:39:00",
+   "rtDate": "2026-12-14",
+   "rtTrack": "8",
+   "reachable": true,
+   "direction": "Odense St.",
+   "directionFlag": "1"
+  },
+  {
+   "JourneyDetailRef": {
+    "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#18665#TA#0#DA#141226#1S#775#1T#1522#LS#56504#LT#1641#PU#86#RT#1#CA#013#ZE#33#ZB#Bus 33#PC#5#FR#775#FT#1522#TO#56504#TT#1641#"
+   },
+   "JourneyStatus": "P",
+   "ProductAtStop": {
+    "icon": {
+     "foregroundColor": {
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "hex": "#FFFFFF"
+     },
+     "backgroundColor": {
+      "r": 253,
+      "g": 174,
+      "b": 0,
+      "hex": "#FDAE00"
+     },
+     "res": "prod_bus"
+    },
+    "operatorInfo": {
+     "name": "Movia",
+     "nameS": "MOV",
+     "nameN": "MOV",
+     "nameL": "Movia"
+    },
+    "himId": [
+     "RP_HIM5_FREETEXT_152610",
+     "RP_HIM5_FREETEXT_152806",
+     "RP_HIM5_FREETEXT_152961"
+    ],
+    "name": "Bus 33",
+    "internalName": "Bus 33",
+    "displayNumber": "33",
+    "num": "24229",
+    "line": "33",
+    "lineId": "DK:MOV:Line:0033",
+    "catOut": "Bus",
+    "catIn": "013",
+    "catCode": "5",
+    "cls": "32",
+    "catOutS": "013",
+    "catOutL": "Bus",
+    "operatorCode": "MOV",
+    "operator": "Movia",
+    "admin": "00006_",
+    "matchId": "0033-150843-13472364"
+   },
+   "Product": [
+    {
+     "icon": {
+      "foregroundColor": {
+       "r": 255,
+       "g": 255,
+       "b": 255,
+       "hex": "#FFFFFF"
+      },
+      "backgroundColor": {
+       "r": 253,
+       "g": 174,
+       "b": 0,
+       "hex": "#FDAE00"
+      },
+      "res": "prod_bus"
+     },
+     "operatorInfo": {
+      "name": "Movia",
+      "nameS": "MOV",
+      "nameN": "MOV",
+      "nameL": "Movia"
+     },
+     "himId": [
+      "RP_HIM5_FREETEXT_152610",
+      "RP_HIM5_FREETEXT_152806",
+      "RP_HIM5_FREETEXT_152961"
+     ],
+     "name": "Bus 33",
+     "internalName": "Bus 33",
+     "displayNumber": "33",
+     "num": "24229",
+     "line": "33",
+     "lineId": "DK:MOV:Line:0033",
+     "catOut": "Bus",
+     "catIn": "013",
+     "catCode": "5",
+     "cls": "32",
+     "catOutS": "013",
+     "catOutL": "Bus",
+     "operatorCode": "MOV",
+     "operator": "Movia",
+     "admin": "00006_",
+     "routeIdxFrom": 68,
+     "routeIdxTo": 69,
+     "matchId": "0033-150843-13472364"
+    }
+   ],
+   "Notes": {
+    "Note": [
+     {
+      "value": "Movia",
+      "key": "PU",
+      "type": "I",
+      "routeIdxFrom": 68,
+      "routeIdxTo": 69,
+      "txtN": "Movia"
+     },
+     {
+      "value": "FDAE00",
+      "key": "CT",
+      "type": "I",
+      "routeIdxFrom": 68,
+      "routeIdxTo": 69,
+      "txtN": "FDAE00"
+     },
+     {
+      "value": "0033-150843-13472364",
+      "key": "FD",
+      "type": "I",
+      "routeIdxFrom": 68,
+      "routeIdxTo": 69,
+      "txtN": "0033-150843-13472364"
+     },
+     {
+      "value": "20029",
+      "key": "FD",
+      "type": "I",
+      "routeIdxFrom": 68,
+      "routeIdxTo": 69,
+      "txtN": "20029"
+     },
+     {
+      "key": "FB",
+      "type": "A"
+     },
+     {
+      "value": "FL",
+      "key": "OZ",
+      "type": "I",
+      "txtN": "FL"
+     },
+     {
+      "value": "1001",
+      "key": "TN",
+      "type": "I",
+      "txtN": "1001"
+     },
+     {
+      "value": "TH",
+      "key": "TP",
+      "type": "I",
+      "txtN": "TH"
+     },
+     {
+      "value": "DOT 1",
+      "key": "TR",
+      "type": "I",
+      "txtN": "DOT 1"
+     },
+     {
+      "value": "1",
+      "key": "TW",
+      "type": "I",
+      "txtN": "1"
+     }
+    ]
+   },
+   "name": "Bus 33",
+   "type": "ST",
+   "stop": "Stormgade (H.C. Andersens Boulevard)",
+   "stopid": "A=1@O=Stormgade (H.C. Andersens Boulevard)@X=12571549@Y=55673971@U=86@L=808@",
+   "stopExtId": "808",
+   "lon": 12.571549,
+   "lat": 55.673971,
+   "prognosisType": "PROGNOSED",
+   "time": "16:37:00",
+   "date": "2026-12-14",
+   "rtTime": "16:40:00",
+   "rtDate": "2026-12-14",
+   "reachable": true,
+   "direction": "Rådhuspladsen via Ullerup",
+   "directionFlag": "1"
+  }
+ ],
+ "TechnicalMessages": {
+  "TechnicalMessage": [
+   {
+    "value": "2026-12-14 16:39:41",
+    "key": "requestTime"
+   }
+  ]
+ },
+ "serverVersion": "2.57.4.0",
+ "dialectVersion": "2.57-Rejseplanen",
+ "planRtTs": "2026-12-14T16:39:32.000+01:00",
+ "requestId": "4skwiqew44xs94wg"
+}

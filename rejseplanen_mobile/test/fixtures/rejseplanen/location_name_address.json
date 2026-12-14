@@ -1,0 +1,73 @@
+{
+ "stopLocationOrCoordLocation": [
+  {
+   "CoordLocation": {
+    "LocationNotes": {
+     "LocationNote": [
+      {
+       "value": "MTV",
+       "key": "TP",
+       "type": "I",
+       "txtN": "MTV"
+      },
+      {
+       "value": "4430",
+       "key": "TN",
+       "type": "I",
+       "txtN": "4430"
+      }
+     ]
+    },
+    "icon": {
+     "res": "loc_addr"
+    },
+    "id": "A=2@O=Vesterbrogade 1, Humlum, 7600 Struer, Struer Kommune@H=1@X=8551897@Y=56539731@U=103@L=906710107@p=1794472929@",
+    "extId": "906710107",
+    "name": "Vesterbrogade 1, Humlum, 7600 Struer, Struer Kommune",
+    "type": "ADR",
+    "lon": 8.551897,
+    "lat": 56.539731
+   }
+  },
+  {
+   "CoordLocation": {
+    "LocationNotes": {
+     "LocationNote": [
+      {
+       "value": "MTM",
+       "key": "TP",
+       "type": "I",
+       "txtN": "MTM"
+      },
+      {
+       "value": "4233",
+       "key": "TN",
+       "type": "I",
+       "txtN": "4233"
+      }
+     ]
+    },
+    "icon": {
+     "res": "loc_addr"
+    },
+    "id": "A=2@O=Vesterbrogade 1, Lem, 7860 Spøttrup, Skive Kommune@H=1@X=8782776@Y=56591231@U=103@L=907791232@p=1794472929@",
+    "extId": "907791232",
+    "name": "Vesterbrogade 1, Lem, 7860 Spøttrup, Skive Kommune",
+    "type": "ADR",
+    "lon": 8.782776,
+    "lat": 56.591231
+   }
+  }
+ ],
+ "TechnicalMessages": {
+  "TechnicalMessage": [
+   {
+    "value": "2026-12-14 16:40:48",
+    "key": "requestTime"
+   }
+  ]
+ },
+ "serverVersion": "2.57.4.0",
+ "dialectVersion": "2.57-Rejseplanen",
+ "requestId": "7jw4qq8q648wym4k"
+}
