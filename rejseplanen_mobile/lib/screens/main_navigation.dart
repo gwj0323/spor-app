@@ -9,7 +9,6 @@ import '../state/navigation_controller.dart';
 import 'trip_screen.dart';
 import 'board_screen.dart';
 import 'favorites_screen.dart';
-import 'settings_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -31,7 +30,7 @@ class _MainNavigationState extends State<MainNavigation> with SingleTickerProvid
   double _toIndex = 0.0;
   double? _dragIndex;
 
-  final List<Widget> _screens = const [TripScreen(), BoardScreen(), FavoritesScreen(), SettingsScreen()];
+  final List<Widget> _screens = const [TripScreen(), BoardScreen(), FavoritesScreen()];
 
   @override
   void initState() {
@@ -112,19 +111,14 @@ class _MainNavigationState extends State<MainNavigation> with SingleTickerProvid
           label: I18n.t(context, "nav_trip"),
         ),
         NavigationDestination(
-          icon: const Icon(Icons.dashboard_outlined),
-          selectedIcon: const Icon(Icons.dashboard),
+          icon: const Icon(Icons.departure_board_outlined),
+          selectedIcon: const Icon(Icons.departure_board),
           label: I18n.t(context, "nav_board"),
         ),
         NavigationDestination(
           icon: const Icon(Icons.star_outline),
           selectedIcon: const Icon(Icons.star),
           label: I18n.t(context, "nav_favorites"),
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.settings_outlined),
-          selectedIcon: const Icon(Icons.settings),
-          label: I18n.t(context, "nav_settings"),
         ),
       ],
     );
@@ -142,9 +136,8 @@ class _MainNavigationState extends State<MainNavigation> with SingleTickerProvid
         activeIcon: Icons.directions_transit,
         label: I18n.t(context, "nav_trip"),
       ),
-      (icon: Icons.dashboard_outlined, activeIcon: Icons.dashboard, label: I18n.t(context, "nav_board")),
+      (icon: Icons.departure_board_outlined, activeIcon: Icons.departure_board, label: I18n.t(context, "nav_board")),
       (icon: Icons.star_outline, activeIcon: Icons.star, label: I18n.t(context, "nav_favorites")),
-      (icon: Icons.settings_outlined, activeIcon: Icons.settings, label: I18n.t(context, "nav_settings")),
     ];
 
     const double barHeight = 64.0;

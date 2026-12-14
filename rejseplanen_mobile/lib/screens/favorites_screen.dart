@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 import '../state/favorites_store.dart';
 import '../services/location_service.dart';
 import '../i18n/translations.dart';
-import 'board_screen.dart';
-import 'trip_screen.dart';
+import '../state/navigation_controller.dart';
+import '../widgets/settings_action.dart';
 
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key});
@@ -18,6 +18,7 @@ class FavoritesScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(I18n.t(context, "fav_title"), style: const TextStyle(fontWeight: FontWeight.bold)),
+          actions: const [SettingsAction()],
           bottom: TabBar(
             tabs: [
               Tab(text: I18n.t(context, "fav_stations_title")),
@@ -59,7 +60,6 @@ class FavoritesScreen extends StatelessWidget {
         return ListTile(
           leading: const Icon(Icons.star, color: Colors.amber),
           title: Text(station.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: Text("ID: ${station.id}"),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -78,7 +78,7 @@ class FavoritesScreen extends StatelessWidget {
             ],
           ),
           onTap: () {
-            Navigator.of(context).push(MaterialPageRoute(builder: (_) => BoardScreen(initialStation: station)));
+            context.read<NavigationController>().openBoard(station);
           },
         );
       },
@@ -113,11 +113,7 @@ class FavoritesScreen extends StatelessWidget {
             onPressed: () => config.removeFavoriteTrip(i),
           ),
           onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => TripScreen(initialOrigin: orig, initialDest: dest),
-              ),
-            );
+            context.read<NavigationController>().openTrip(orig, dest);
           },
         );
       },
@@ -181,7 +177,7 @@ class FavoritesScreen extends StatelessWidget {
                   ],
                 ),
                 onTap: () {
-                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => BoardScreen(initialStation: station)));
+                  context.read<NavigationController>().openBoard(station);
                 },
               );
             },

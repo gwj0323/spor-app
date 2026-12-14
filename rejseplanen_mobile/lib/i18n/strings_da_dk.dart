@@ -350,4 +350,19 @@ const Map<String, String> daDK = {
   "a11y_hide_key": "Skjul nøgle",
   "a11y_close": "Luk",
   "a11y_clear_search": "Ryd søgning",
+
+  // Layout v1.4
+  "trip_when_now": "Afgang nu",
+  "trip_when_dep": "Afgang {when}",
+  "trip_when_arr": "Ankomst {when}",
+  "trip_today": "I dag",
+  "trip_tomorrow": "I morgen",
+  "trip_modes_all": "Alle transportmidler",
+  "trip_when_title": "Rejsetidspunkt",
+  "trip_done": "Færdig",
+  "trip_edit_search": "Ret søgning",
+  "board_now": "Nu",
+  "board_in_min": "om {min} min",
+  "a11y_more": "Mere",
+  "settings_advanced_group": "Avanceret: API-forbindelse",
 };

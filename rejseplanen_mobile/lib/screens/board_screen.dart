@@ -10,6 +10,8 @@ import '../services/api_client.dart';
 import '../services/location_service.dart';
 import '../state/navigation_controller.dart';
 import '../widgets/data_status_banner.dart';
+import '../widgets/settings_action.dart';
+import '../services/api/hafas_parser.dart';
 import '../i18n/translations.dart';
 import '../widgets/station_picker.dart';
 import '../widgets/transit_badge.dart';
@@ -25,8 +27,9 @@ class BoardScreen extends StatefulWidget {
   State<BoardScreen> createState() => _BoardScreenState();
 }
 
-class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late TabController _tabController;
+class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
+  /// False shows departures, true shows arrivals.
+  bool _showArrivals = false;
   Station _currentStation = Station(id: "8600626", name: "København H", lat: 55.673063, lon: 12.565562);
 
   List<Departure> _departures = [];
@@ -48,9 +51,6 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
   NavigationController? _nav;
   bool _appInForeground = true;
 
-  double? _currentLat;
-  double? _currentLon;
-
   @override
   void initState() {
     super.initState();
@@ -71,24 +71,20 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
         }
       });
     }
-    _tabController = TabController(length: 2, vsync: this);
-    _tabController.addListener(() {
-      if (!_tabController.indexIsChanging) {
-        _fetchBoard();
-      }
-    });
     WidgetsBinding.instance.addObserver(this);
     _nav = context.read<NavigationController>();
-    _nav!.addListener(_updateRefreshTimer);
+    _nav!.addListener(_onNavigationChanged);
+    final pending = _nav!.takeBoardStation();
+    if (pending != null) _currentStation = pending;
     _fetchBoard();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _nav?.removeListener(_updateRefreshTimer);
+    _nav?.removeListener(_onNavigationChanged);
     _refreshTimer?.cancel();
-    _tabController.dispose();
+    _clockTimer?.cancel();
     super.dispose();
   }
 
@@ -102,8 +98,35 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
   /// in the foreground, so a board left open never spends API quota unseen.
   bool get _isVisible => _appInForeground && _nav?.current == AppTab.board;
 
+  /// Opens a station another tab asked for, and pauses work while hidden.
+  void _onNavigationChanged() {
+    if (!mounted) return;
+    final pending = _nav?.takeBoardStation();
+    if (pending != null) {
+      _selectStation(pending);
+    }
+    _updateRefreshTimer();
+  }
+
+  void _selectStation(Station s) {
+    context.read<HabitsStore>().recordBoardStationView(s);
+    setState(() => _currentStation = s);
+    unawaited(_fetchBoard());
+  }
+
+  /// Repaints the "in N min" countdowns while the board is on screen.
+  Timer? _clockTimer;
+
   void _updateRefreshTimer() {
     if (!mounted) return;
+    if (_isVisible) {
+      _clockTimer ??= Timer.periodic(const Duration(seconds: 30), (_) {
+        if (mounted) setState(() {});
+      });
+    } else {
+      _clockTimer?.cancel();
+      _clockTimer = null;
+    }
     final shouldRun = _autoRefresh && _isVisible;
     if (!shouldRun) {
       _refreshTimer?.cancel();
@@ -135,8 +158,6 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
     if (!mounted) return;
 
     if (loc.isSuccess && loc.lat != null && loc.lon != null) {
-      _currentLat = loc.lat;
-      _currentLon = loc.lon;
       final habits = context.read<HabitsStore>();
       final client = context.read<RejseplanenApiClient>();
       final res = await client.nearbyStops(loc.lat!, loc.lon!, maxNo: 6);
@@ -175,7 +196,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
     }
 
     final client = context.read<RejseplanenApiClient>();
-    final isArrival = _tabController.index == 1;
+    final isArrival = _showArrivals;
 
     // Always fetch all transit modes so the filter chips switch instantly.
     final res = isArrival
@@ -226,8 +247,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final config = context.watch<FavoritesStore>();
-    final habits = context.watch<HabitsStore>();
-    final isArrival = _tabController.index == 1;
+    final isArrival = _showArrivals;
     final currentList = isArrival ? _arrivals : _departures;
 
     final int countAll = currentList.length;
@@ -249,246 +269,217 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
         ? currentList
         : currentList.where((d) => _matchesMode(d, _selectedMode)).toList();
 
+    final isFavorite = config.isFavoriteStation(_currentStation.id);
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        title: Text(I18n.t(context, "board_title"), style: const TextStyle(fontWeight: FontWeight.bold)),
-        actions: [
-          // Auto refresh toggle icon
-          IconButton(
-            icon: Icon(
-              _autoRefresh ? Icons.sync : Icons.sync_disabled,
-              color: _autoRefresh ? theme.colorScheme.primary : null,
-            ),
-            tooltip: I18n.t(context, "board_auto_refresh"),
-            onPressed: () => _toggleAutoRefresh(!_autoRefresh),
-          ),
-          IconButton(
-            tooltip: I18n.t(context, "a11y_refresh"),
-            icon: const Icon(Icons.refresh),
-            onPressed: () => _fetchBoard(),
-          ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: [
-            Tab(text: I18n.t(context, "board_type_dep"), icon: const Icon(Icons.flight_takeoff, size: 20)),
-            Tab(text: I18n.t(context, "board_type_arr"), icon: const Icon(Icons.flight_land, size: 20)),
-          ],
-        ),
-      ),
-      body: Column(
-        children: [
-          // Station Selection & Smart Station Card
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-            decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(10),
-                        onTap: () async {
-                          final s = await StationPickerModal.show(context, title: I18n.t(context, "board_station"));
-                          if (s != null && context.mounted) {
-                            context.read<FavoritesStore>().addRecentStation(s);
-                            context.read<HabitsStore>().recordBoardStationView(s);
-                            setState(() => _currentStation = s);
-                            unawaited(_fetchBoard());
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: theme.scaffoldBackgroundColor,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.25),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.train, size: 20, color: Colors.blue),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  _currentStation.name,
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              Icon(Icons.arrow_drop_down, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                            ],
+      body: RefreshIndicator(
+        // The app bar floats over the list, so start the spinner below it.
+        edgeOffset: MediaQuery.of(context).padding.top + kToolbarHeight + 56,
+        onRefresh: () => _fetchBoard(),
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverAppBar(
+              floating: true,
+              snap: true,
+              titleSpacing: 8,
+              // Tapping the station name changes station.
+              title: Semantics(
+                button: true,
+                label: I18n.t(context, "board_station"),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () async {
+                    final s = await StationPickerModal.show(context, title: I18n.t(context, "board_station"));
+                    if (s != null && context.mounted) {
+                      context.read<FavoritesStore>().addRecentStation(s);
+                      _selectStation(s);
+                    }
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            _currentStation.name,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                      ),
+                        Icon(Icons.expand_more, color: theme.colorScheme.onSurfaceVariant),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    IconButton.filledTonal(
-                      icon: _locatingGps
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.my_location, size: 20),
-                      tooltip: I18n.t(context, "station_get_current_location"),
-                      onPressed: _locatingGps ? null : _locateCurrentStation,
-                    ),
-                    const SizedBox(width: 6),
-                    IconButton.filledTonal(
-                      icon: Icon(
-                        config.isFavoriteStation(_currentStation.id) ? Icons.star : Icons.star_border,
-                        color: config.isFavoriteStation(_currentStation.id) ? Colors.amber : null,
-                      ),
-                      tooltip: I18n.t(context, "board_add_fav"),
-                      onPressed: () {
-                        if (config.isFavoriteStation(_currentStation.id)) {
-                          config.removeFavoriteStation(_currentStation.id);
-                        } else {
-                          config.addFavoriteStation(_currentStation);
-                          ScaffoldMessenger.of(
-                            context,
-                          ).showSnackBar(SnackBar(content: Text(I18n.t(context, "saved_to_fav"))));
-                        }
-                      },
-                    ),
-                    const SizedBox(width: 6),
-                    IconButton.filledTonal(
-                      icon: const Icon(Icons.map_outlined, size: 20),
-                      tooltip: I18n.t(context, "station_open_in_maps"),
-                      onPressed: () {
+                  ),
+                ),
+              ),
+              actions: [
+                IconButton(
+                  icon: _locatingGps
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.my_location),
+                  tooltip: I18n.t(context, "station_get_current_location"),
+                  onPressed: _locatingGps ? null : _locateCurrentStation,
+                ),
+                IconButton(
+                  icon: Icon(isFavorite ? Icons.star : Icons.star_border, color: isFavorite ? Colors.amber : null),
+                  tooltip: I18n.t(context, isFavorite ? "a11y_remove_favorite" : "board_add_fav"),
+                  onPressed: () {
+                    if (isFavorite) {
+                      config.removeFavoriteStation(_currentStation.id);
+                    } else {
+                      config.addFavoriteStation(_currentStation);
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(I18n.t(context, "saved_to_fav"))));
+                    }
+                  },
+                ),
+                PopupMenuButton<String>(
+                  tooltip: I18n.t(context, "a11y_more"),
+                  onSelected: (value) {
+                    switch (value) {
+                      case "refresh":
+                        _fetchBoard();
+                      case "auto":
+                        _toggleAutoRefresh(!_autoRefresh);
+                      case "map":
                         LocationService.openInMaps(
                           _currentStation.lat,
                           _currentStation.lon,
                           name: _currentStation.name,
                         );
-                      },
+                      case "settings":
+                        openSettings(context);
+                    }
+                  },
+                  itemBuilder: (ctx) => [
+                    PopupMenuItem(
+                      value: "refresh",
+                      child: ListTile(leading: const Icon(Icons.refresh), title: Text(I18n.t(context, "a11y_refresh"))),
+                    ),
+                    CheckedPopupMenuItem(
+                      value: "auto",
+                      checked: _autoRefresh,
+                      child: Text(I18n.t(context, "board_auto_refresh")),
+                    ),
+                    PopupMenuItem(
+                      value: "map",
+                      child: ListTile(
+                        leading: const Icon(Icons.map_outlined),
+                        title: Text(I18n.t(context, "station_open_in_maps")),
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: "settings",
+                      child: ListTile(
+                        leading: const Icon(Icons.settings_outlined),
+                        title: Text(I18n.t(context, "nav_settings")),
+                      ),
                     ),
                   ],
                 ),
-                Builder(
-                  builder: (context) {
-                    final smartStations = habits.smartService.predictBoardStations(
-                      favoriteStations: config.favoriteStations,
-                      recentStations: config.recentStations,
-                      currentLat: _currentLat,
-                      currentLon: _currentLon,
-                      limit: 4,
-                    );
-                    if (smartStations.isEmpty) return const SizedBox.shrink();
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            Text(
-                              "${I18n.t(context, 'board_smart_stations')}:",
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            for (final pred in smartStations)
-                              Padding(
-                                padding: const EdgeInsets.only(right: 6),
-                                child: ActionChip(
-                                  visualDensity: VisualDensity.compact,
-                                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                                  backgroundColor: pred.station.name == _currentStation.name
-                                      ? theme.colorScheme.primaryContainer
-                                      : null,
-                                  label: Text(
-                                    pred.station.name,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: pred.station.name == _currentStation.name
-                                          ? FontWeight.bold
-                                          : FontWeight.normal,
-                                    ),
-                                  ),
-                                  onPressed: () {
-                                    if (pred.station.name != _currentStation.name) {
-                                      habits.recordBoardStationView(pred.station);
-                                      setState(() => _currentStation = pred.station);
-                                      _fetchBoard();
-                                    }
-                                  },
-                                ),
-                              ),
-                          ],
-                        ),
+              ],
+              // Departures/arrivals and the mode filter share one row.
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(56),
+                child: SizedBox(
+                  height: 56,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    children: [
+                      SegmentedButton<bool>(
+                        showSelectedIcon: false,
+                        style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                        segments: [
+                          ButtonSegment(value: false, label: Text(I18n.t(context, "board_type_dep"))),
+                          ButtonSegment(value: true, label: Text(I18n.t(context, "board_type_arr"))),
+                        ],
+                        selected: {_showArrivals},
+                        onSelectionChanged: (val) {
+                          setState(() => _showArrivals = val.first);
+                          _fetchBoard();
+                        },
                       ),
-                    );
-                  },
+                      const SizedBox(width: 12),
+                      _buildModeChip(context, "ALL", I18n.t(context, "board_filter_all"), Icons.apps, countAll),
+                      const SizedBox(width: 6),
+                      _buildModeChip(context, "TRAIN", I18n.t(context, "board_filter_train"), Icons.train, countTrain),
+                      const SizedBox(width: 6),
+                      _buildModeChip(context, "METRO", I18n.t(context, "board_filter_metro"), Icons.subway, countMetro),
+                      const SizedBox(width: 6),
+                      _buildModeChip(
+                        context,
+                        "BUS",
+                        I18n.t(context, "board_filter_bus"),
+                        Icons.directions_bus,
+                        countBus,
+                      ),
+                    ],
+                  ),
                 ),
-              ],
+              ),
             ),
-          ),
 
-          // Transit Mode Filter Chips
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Row(
-              children: [
-                _buildModeChip(context, "ALL", I18n.t(context, "board_filter_all"), Icons.apps, countAll),
-                const SizedBox(width: 8),
-                _buildModeChip(context, "TRAIN", I18n.t(context, "board_filter_train"), Icons.train, countTrain),
-                const SizedBox(width: 8),
-                _buildModeChip(context, "METRO", I18n.t(context, "board_filter_metro"), Icons.subway, countMetro),
-                const SizedBox(width: 8),
-                _buildModeChip(context, "BUS", I18n.t(context, "board_filter_bus"), Icons.directions_bus, countBus),
-              ],
-            ),
-          ),
+            if (_isLoading) const SliverToBoxAdapter(child: LinearProgressIndicator()),
 
-          if (_isLoading) const LinearProgressIndicator(),
+            if (_lastResult != null)
+              SliverToBoxAdapter(child: DataStatusBanner.of(_lastResult!, onRetry: () => _fetchBoard())),
 
-          if (_lastResult != null) DataStatusBanner.of(_lastResult!, onRetry: () => _fetchBoard()),
-
-          // Board list
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () => _fetchBoard(),
-              child: filteredList.isEmpty && !_isLoading
-                  ? ListView(
-                      // Scrollable so pull-to-refresh also works on an empty board.
-                      children: [
-                        const SizedBox(height: 120),
-                        Center(
-                          child: Text(
-                            I18n.t(
-                              context,
-                              _lastResult?.hasFailure == true ? "board_no_departures" : "board_no_departures_live",
-                            ),
-                            style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-                          ),
-                        ),
-                      ],
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.only(bottom: 100),
-                      itemCount: filteredList.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (ctx, i) {
-                        final item = filteredList[i];
-                        return _buildBoardTile(context, item);
-                      },
+            if (filteredList.isEmpty && !_isLoading)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 120),
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: Text(
+                      I18n.t(
+                        context,
+                        _lastResult?.hasFailure == true ? "board_no_departures" : "board_no_departures_live",
+                      ),
+                      style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
                     ),
-            ),
-          ),
-        ],
+                  ),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.only(bottom: 100),
+                sliver: SliverList.separated(
+                  itemCount: filteredList.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1, indent: 16, endIndent: 16),
+                  itemBuilder: (ctx, i) => _buildBoardTile(context, filteredList[i]),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
 
+  /// Minutes until [item] leaves (or arrives), using real-time data when
+  /// present. Null when it is more than an hour away or the time is unknown.
+  int? _minutesUntil(Departure item) {
+    final when = HafasParser.dateTimeOf(
+      item.rtDate.isNotEmpty ? item.rtDate : item.date,
+      item.rtTime.isNotEmpty ? item.rtTime : item.time,
+    );
+    if (when == null) return null;
+    final mins = when.difference(DateTime.now()).inSeconds / 60;
+    if (mins < -1 || mins > 59) return null;
+    return mins.ceil().clamp(0, 59);
+  }
+
   Widget _buildBoardTile(BuildContext context, Departure item) {
+    final theme = Theme.of(context);
     final palette = StatusPalette.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
     Color statusColor = palette.good;
-    String statusText = I18n.t(context, "status_ontime");
+    String? statusText;
 
     if (item.isCancelled) {
       statusColor = palette.bad;
@@ -498,94 +489,127 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
       statusText = I18n.t(context, "status_part_cancelled");
     } else if (!item.hasRealtime) {
       // No prognosis from the API: we do not know whether it is on time.
-      statusColor = Theme.of(context).colorScheme.onSurfaceVariant;
+      statusColor = muted;
       statusText = I18n.t(context, "status_scheduled");
     } else if (item.isDelayed) {
       statusColor = palette.bad;
-      statusText = "+${item.delay}m";
+      statusText = "+${item.delay} min";
     } else if (item.delay > 0) {
       statusColor = palette.warn;
-      statusText = "+${item.delay}m";
+      statusText = "+${item.delay} min";
     }
 
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    final isLate = item.delay > 0 && !item.isCancelled;
+    final mins = item.isCancelled ? null : _minutesUntil(item);
+    final countdown = mins == null
+        ? null
+        : mins == 0
+        ? I18n.t(context, "board_now")
+        : I18n.t(context, "board_in_min", {"min": "$mins"});
+    final hasTrack = item.track.isNotEmpty && item.track != "-";
+
+    return InkWell(
       onTap: () {
         JourneyDetailSheet.show(context, departure: item, currentStation: _currentStation.name);
       },
-      trailing: Icon(Icons.chevron_right, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
-      leading: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 40, maxWidth: 84),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: TransitBadge(text: item.name, typeCode: item.type),
-        ),
-      ),
-      title: Row(
-        children: [
-          Expanded(
-            child: Text(
-              item.direction.isNotEmpty ? item.direction : item.stop,
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          if (item.track.isNotEmpty && item.track != "-") ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: Colors.blueGrey.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(4),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Time column: the expected time big, the planned time or countdown below.
+            SizedBox(
+              width: 58,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isLate ? item.rtTime : item.time,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: isLate ? statusColor : null,
+                      decoration: item.isCancelled ? TextDecoration.lineThrough : null,
+                    ),
+                  ),
+                  if (isLate)
+                    Text(
+                      item.time,
+                      style: TextStyle(fontSize: 12, color: muted, decoration: TextDecoration.lineThrough),
+                    )
+                  else if (countdown != null)
+                    Text(countdown, style: TextStyle(fontSize: 12, color: muted)),
+                ],
               ),
-              child: Text(
-                "${I18n.t(context, "board_col_track")} ${item.track}",
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-              ),
             ),
-          ],
-        ],
-      ),
-      subtitle: Row(
-        children: [
-          Text(
-            item.time,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              decoration: item.delay > 0 ? TextDecoration.lineThrough : null,
-              color: item.delay > 0 ? Colors.grey : null,
-            ),
-          ),
-          if (item.delay > 0) ...[
-            const SizedBox(width: 6),
-            Text(
-              item.rtTime,
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: statusColor),
-            ),
-          ],
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-            decoration: BoxDecoration(
-              color: statusColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Text(
-              statusText,
-              style: TextStyle(fontSize: 11, color: statusColor, fontWeight: FontWeight.bold),
-            ),
-          ),
-          if (item.messages.isNotEmpty) ...[
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                item.messages,
-                style: TextStyle(fontSize: 11, color: StatusPalette.of(context).warn),
-                overflow: TextOverflow.ellipsis,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 84),
+                        child: TransitBadge(text: item.name, typeCode: item.type),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          item.direction.isNotEmpty ? item.direction : item.stop,
+                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (statusText != null || (isLate && countdown != null) || item.messages.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(
+                        children: [
+                          if (statusText != null)
+                            Text(
+                              statusText,
+                              style: TextStyle(fontSize: 12, color: statusColor, fontWeight: FontWeight.bold),
+                            ),
+                          if (isLate && countdown != null) ...[
+                            const SizedBox(width: 6),
+                            Text(countdown, style: TextStyle(fontSize: 12, color: muted)),
+                          ],
+                          if (item.messages.isNotEmpty) ...[
+                            const SizedBox(width: 6),
+                            Icon(Icons.info_outline, size: 14, color: palette.warn),
+                            const SizedBox(width: 3),
+                            Expanded(
+                              child: Text(
+                                item.messages,
+                                style: TextStyle(fontSize: 12, color: palette.warn),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                ],
               ),
             ),
+            // Platform on the right, like a station display.
+            if (hasTrack)
+              Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(I18n.t(context, "board_col_track"), style: TextStyle(fontSize: 10, color: muted)),
+                    Text(item.track, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  ],
+                ),
+              ),
           ],
-        ],
+        ),
       ),
     );
   }
