@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import '../config/app_config.dart';
+import '../state/favorites_store.dart';
+import '../state/habits_store.dart';
+import '../state/trip_alerts_store.dart';
 import '../models/station.dart';
 import '../models/trip.dart';
 import '../services/api_client.dart';
@@ -10,8 +12,9 @@ import '../widgets/transit_badge.dart';
 import '../i18n/translations.dart';
 import '../widgets/station_picker.dart';
 import '../widgets/trip_card.dart';
-import '../services/notification_service.dart';
-import '../services/smart_transit_service.dart';
+import '../widgets/data_status_banner.dart';
+import '../widgets/suggested_routes.dart';
+import '../theme/status_palette.dart';
 
 class TripScreen extends StatefulWidget {
   final Station? initialOrigin;
@@ -43,7 +46,13 @@ class _TripScreenState extends State<TripScreen> {
 
   bool _isLoading = false;
   List<TripProposal> _trips = [];
-  String? _errorMessage;
+
+  /// Source/failure of the shown results, for the status banner.
+  ApiResult<List<TripProposal>>? _lastResult;
+
+  /// Increases with every search so an older, slower response can never
+  /// replace the results of a newer search.
+  int _searchSeq = 0;
 
   @override
   void initState() {
@@ -71,8 +80,7 @@ class _TripScreenState extends State<TripScreen> {
     if (loc.isSuccess && loc.lat != null && loc.lon != null) {
       _currentLat = loc.lat;
       _currentLon = loc.lon;
-      final config = Provider.of<AppConfig>(context, listen: false);
-      final client = RejseplanenApiClient(config);
+      final client = context.read<RejseplanenApiClient>();
       final res = await client.nearbyStops(loc.lat!, loc.lon!, maxNo: 6);
       if (mounted) {
         setState(() => _locatingOrigin = false);
@@ -124,10 +132,7 @@ class _TripScreenState extends State<TripScreen> {
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _selectedTime,
-    );
+    final picked = await showTimePicker(context: context, initialTime: _selectedTime);
     if (picked != null) {
       setState(() => _selectedTime = picked);
     }
@@ -135,23 +140,21 @@ class _TripScreenState extends State<TripScreen> {
 
   Future<void> _searchTrips() async {
     if (_origin.name.isEmpty || _destination.name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(I18n.t(context, "trip_select_both_error"))),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(I18n.t(context, "trip_select_both_error"))));
       return;
     }
 
+    final seq = ++_searchSeq;
     setState(() {
       _isLoading = true;
-      _errorMessage = null;
       _hasSearched = true;
     });
 
-    final config = Provider.of<AppConfig>(context, listen: false);
-    config.addRecentStation(_origin);
-    config.addRecentStation(_destination);
-    config.recordRouteSearch(_origin, _destination);
-    final client = RejseplanenApiClient(config);
+    final favorites = context.read<FavoritesStore>();
+    favorites.addRecentStation(_origin);
+    favorites.addRecentStation(_destination);
+    context.read<HabitsStore>().recordRouteSearch(_origin, _destination);
+    final client = context.read<RejseplanenApiClient>();
 
     final dateStr = DateFormat('yyyy-MM-dd').format(_selectedDate);
     final timeStr =
@@ -168,13 +171,12 @@ class _TripScreenState extends State<TripScreen> {
       useMetro: _filterMetro,
     );
 
-    if (mounted) {
-      setState(() {
-        _trips = res.data;
-        _errorMessage = res.error;
-        _isLoading = false;
-      });
-    }
+    if (!mounted || seq != _searchSeq) return;
+    setState(() {
+      _trips = res.data;
+      _lastResult = res;
+      _isLoading = false;
+    });
   }
 
   bool _tripMatchesFilters(TripProposal trip) {
@@ -191,7 +193,9 @@ class _TripScreenState extends State<TripScreen> {
 
       if (cat == "METRO" || t.contains("MET") || RegExp(r'\bM[1-4]\b').hasMatch(n)) {
         if (!_filterMetro) return false;
-      } else if (cat == "BUS" || t.contains("BUS") || RegExp(r'^\d+[A-Z]?$').hasMatch(n.replaceAll(RegExp(r'^(BUS|BYBUS)\s*', caseSensitive: false), '').trim())) {
+      } else if (cat == "BUS" ||
+          t.contains("BUS") ||
+          RegExp(r'^\d+[A-Z]?$').hasMatch(n.replaceAll(RegExp(r'^(BUS|BYBUS)\s*', caseSensitive: false), '').trim())) {
         if (!_filterBus) return false;
       } else if (cat == "S-TOG" || t.contains("S-TOG") || t == "S" || RegExp(r'^[A-H](X)?$').hasMatch(info.display)) {
         if (!_filterStog) return false;
@@ -203,174 +207,16 @@ class _TripScreenState extends State<TripScreen> {
     return true;
   }
 
-  Widget _buildSuggestedRoutesSection(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final config = Provider.of<AppConfig>(context);
-
-    final predictedRoutes = config.smartService.predictRoutes(
-      favoriteTrips: config.favoriteTrips,
-      currentLat: _currentLat,
-      currentLon: _currentLon,
-      limit: 3,
-    );
-
-    final popularTrips = [
-      {
-        "orig": Station(id: "8600626", name: "København H", lat: 55.673063, lon: 12.565562),
-        "dest": Station(id: "8600858", name: "CPH Lufthavn", lat: 55.6294, lon: 12.6492),
-        "title": "København H ➔ CPH Lufthavn",
-        "desc": "Metro M2 / Øresundstog",
-        "icon": Icons.flight_takeoff,
-      },
-      {
-        "orig": Station(id: "8600626", name: "København H", lat: 55.673063, lon: 12.565562),
-        "dest": Station(id: "8600646", name: "Nørreport St.", lat: 55.6831, lon: 12.5714),
-        "title": "København H ➔ Nørreport St.",
-        "desc": "S-tog (A/B/C/E/H) / Metro M3",
-        "icon": Icons.train,
-      },
-      {
-        "orig": Station(id: "8600626", name: "København H", lat: 55.673063, lon: 12.565562),
-        "dest": Station(id: "8600053", name: "Aarhus H", lat: 56.1504, lon: 10.2047),
-        "title": "København H ➔ Aarhus H",
-        "desc": "DSB InterCityLyn / IC",
-        "icon": Icons.directions_railway,
-      },
-      {
-        "orig": Station(id: "8600626", name: "København H", lat: 55.673063, lon: 12.565562),
-        "dest": Station(id: "8600100", name: "Odense St.", lat: 55.4017, lon: 10.3892),
-        "title": "København H ➔ Odense St.",
-        "desc": "DSB InterCity / Regionaltog",
-        "icon": Icons.speed,
-      },
-    ];
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 1. Predicted / Frequent Commute Routes
-          if (predictedRoutes.isNotEmpty) ...[
-            Row(
-              children: [
-                Icon(Icons.history_toggle_off, size: 18, color: theme.colorScheme.primary),
-                const SizedBox(width: 6),
-                Text(
-                  I18n.t(context, "smart_commute_title"),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            for (final pred in predictedRoutes)
-              Card(
-                elevation: 0,
-                margin: const EdgeInsets.only(bottom: 8),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(
-                    color: theme.colorScheme.primary.withOpacity(isDark ? 0.30 : 0.22),
-                  ),
-                ),
-                child: ListTile(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  leading: CircleAvatar(
-                    backgroundColor: theme.colorScheme.primaryContainer.withOpacity(0.5),
-                    child: Icon(Icons.directions_transit, color: theme.colorScheme.primary, size: 20),
-                  ),
-                  title: Text(
-                    "${pred.origin.name} ➔ ${pred.dest.name}",
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Text(
-                    I18n.t(context, pred.reasonKey, pred.reasonParams),
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                  ),
-                  trailing: const Icon(
-                    Icons.arrow_forward_ios,
-                    size: 14,
-                    color: Colors.grey,
-                  ),
-                  onTap: () {
-                    setState(() {
-                      _origin = pred.origin;
-                      _destination = pred.dest;
-                      _selectedDate = DateTime.now();
-                      _selectedTime = TimeOfDay.now();
-                    });
-                    _searchTrips();
-                  },
-                ),
-              ),
-            const SizedBox(height: 12),
-          ],
-
-          // 2. Popular Routes Section
-          Row(
-            children: [
-              Icon(Icons.explore_outlined, size: 18, color: theme.colorScheme.primary),
-              const SizedBox(width: 6),
-              Text(
-                I18n.t(context, "station_suggested"),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          for (final item in popularTrips)
-            Card(
-              elevation: 0,
-              margin: const EdgeInsets.only(bottom: 8),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: Colors.grey.withOpacity(0.2)),
-              ),
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: theme.colorScheme.primaryContainer.withOpacity(0.5),
-                  child: Icon(item["icon"] as IconData, color: theme.colorScheme.primary, size: 20),
-                ),
-                title: Text(
-                  item["title"] as String,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                ),
-                subtitle: Text(
-                  item["desc"] as String,
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                ),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.grey),
-                onTap: () {
-                  setState(() {
-                    _origin = item["orig"] as Station;
-                    _destination = item["dest"] as Station;
-                  });
-                  _searchTrips();
-                },
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final config = Provider.of<AppConfig>(context);
+    final habits = context.watch<HabitsStore>();
+    final alerts = context.watch<TripAlertsStore>();
     final dateStr = DateFormat('dd.MM.yyyy').format(_selectedDate);
     final timeStr =
         "${_selectedTime.hour.toString().padLeft(2, '0')}:${_selectedTime.minute.toString().padLeft(2, '0')}";
     final displayedTrips = _trips.where(_tripMatchesFilters).toList();
-    final scoredTrips = config.smartService.scoreProposals(displayedTrips);
+    final scoredTrips = habits.smartService.scoreProposals(displayedTrips);
     if (_sortBySmartRank) {
       scoredTrips.sort((a, b) => b.score.compareTo(a.score));
     }
@@ -385,23 +231,20 @@ class _TripScreenState extends State<TripScreen> {
           padding: const EdgeInsets.only(bottom: 100),
           children: [
             // Active Ongoing Trip Banner
-            if (config.hasActiveOngoingTrip && config.activeOngoingTrip != null) ...[
+            if (alerts.hasActiveOngoingTrip && alerts.activeOngoingTrip != null) ...[
               Container(
                 margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer.withOpacity(0.5),
+                  color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: theme.colorScheme.primary.withOpacity(0.3)),
+                  border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary,
-                        shape: BoxShape.circle,
-                      ),
+                      decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
                       child: const Icon(Icons.radar, color: Colors.white, size: 20),
                     ),
                     const SizedBox(width: 12),
@@ -419,7 +262,7 @@ class _TripScreenState extends State<TripScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                 decoration: BoxDecoration(
-                                  color: Colors.green.shade700,
+                                  color: StatusPalette.of(context).good,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: const Text(
@@ -431,14 +274,14 @@ class _TripScreenState extends State<TripScreen> {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            "${config.activeOngoingOrigin?.name} ➔ ${config.activeOngoingDest?.name} (${config.activeOngoingTrip?.depTime} - ${config.activeOngoingTrip?.arrTime})",
+                            "${alerts.activeOngoingOrigin?.name} ➔ ${alerts.activeOngoingDest?.name} (${alerts.activeOngoingTrip?.depTime} - ${alerts.activeOngoingTrip?.arrTime})",
                             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 1),
                           Text(
                             I18n.t(context, "trip_ongoing_banner_desc"),
-                            style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                            style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                         ],
                       ),
@@ -447,12 +290,11 @@ class _TripScreenState extends State<TripScreen> {
                       icon: const Icon(Icons.close, size: 18),
                       tooltip: I18n.t(context, "trip_ongoing_stop"),
                       onPressed: () async {
-                        await NotificationService().stopOngoingTripNotification();
-                        config.stopOngoingTrip();
+                        await alerts.stopOngoingTrip();
                         if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(I18n.t(context, "trip_ongoing_stopped_snack"))),
-                          );
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: Text(I18n.t(context, "trip_ongoing_stopped_snack"))));
                         }
                       },
                     ),
@@ -479,15 +321,19 @@ class _TripScreenState extends State<TripScreen> {
                               // Origin Picker Tile
                               InkWell(
                                 onTap: () async {
-                                  final s = await StationPickerModal.show(context,
-                                      title: I18n.t(context, "trip_origin"));
+                                  final s = await StationPickerModal.show(
+                                    context,
+                                    title: I18n.t(context, "trip_origin"),
+                                  );
                                   if (s != null) setState(() => _origin = s);
                                 },
                                 borderRadius: BorderRadius.circular(10),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                                   decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.grey.withOpacity(0.3)),
+                                    border: Border.all(
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                                    ),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Row(
@@ -507,7 +353,10 @@ class _TripScreenState extends State<TripScreen> {
                                                   Expanded(
                                                     child: Text(
                                                       I18n.t(context, "station_locating"),
-                                                      style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                                                      style: TextStyle(
+                                                        fontSize: 13,
+                                                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                                      ),
                                                       overflow: TextOverflow.ellipsis,
                                                     ),
                                                   ),
@@ -521,7 +370,7 @@ class _TripScreenState extends State<TripScreen> {
                                                   fontWeight: FontWeight.w600,
                                                   color: _origin.name.isNotEmpty
                                                       ? theme.colorScheme.onSurface
-                                                      : Colors.grey.shade500,
+                                                      : Theme.of(context).colorScheme.onSurfaceVariant,
                                                 ),
                                                 overflow: TextOverflow.ellipsis,
                                               ),
@@ -531,11 +380,7 @@ class _TripScreenState extends State<TripScreen> {
                                         onTap: _locatingOrigin ? null : _autoLocateOrigin,
                                         child: Padding(
                                           padding: const EdgeInsets.all(4.0),
-                                          child: Icon(
-                                            Icons.my_location,
-                                            size: 18,
-                                            color: theme.colorScheme.primary,
-                                          ),
+                                          child: Icon(Icons.my_location, size: 18, color: theme.colorScheme.primary),
                                         ),
                                       ),
                                     ],
@@ -546,20 +391,21 @@ class _TripScreenState extends State<TripScreen> {
                               // Destination Picker Tile
                               InkWell(
                                 onTap: () async {
-                                  final s = await StationPickerModal.show(context,
-                                      title: I18n.t(context, "trip_dest"));
+                                  final s = await StationPickerModal.show(context, title: I18n.t(context, "trip_dest"));
                                   if (s != null) setState(() => _destination = s);
                                 },
                                 borderRadius: BorderRadius.circular(10),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                                   decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.grey.withOpacity(0.3)),
+                                    border: Border.all(
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                                    ),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Row(
                                     children: [
-                                      const Icon(Icons.location_on, size: 18, color: Colors.red),
+                                      Icon(Icons.location_on, size: 18, color: StatusPalette.of(context).bad),
                                       const SizedBox(width: 10),
                                       Expanded(
                                         child: Text(
@@ -572,7 +418,7 @@ class _TripScreenState extends State<TripScreen> {
                                                 : FontWeight.normal,
                                             color: _destination.name.isNotEmpty
                                                 ? theme.colorScheme.onSurface
-                                                : Colors.grey.shade500,
+                                                : Theme.of(context).colorScheme.onSurfaceVariant,
                                           ),
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -583,9 +429,13 @@ class _TripScreenState extends State<TripScreen> {
                                           onTap: () {
                                             setState(() => _destination = Station(id: "", name: ""));
                                           },
-                                          child: const Padding(
+                                          child: Padding(
                                             padding: EdgeInsets.all(4.0),
-                                            child: Icon(Icons.clear, size: 18, color: Colors.grey),
+                                            child: Icon(
+                                              Icons.clear,
+                                              size: 18,
+                                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                            ),
                                           ),
                                         ),
                                     ],
@@ -697,9 +547,7 @@ class _TripScreenState extends State<TripScreen> {
                               )
                             : const Icon(Icons.search),
                         label: Text(
-                          _isLoading
-                              ? I18n.t(context, "trip_searching")
-                              : I18n.t(context, "trip_search"),
+                          _isLoading ? I18n.t(context, "trip_searching") : I18n.t(context, "trip_search"),
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -711,15 +559,29 @@ class _TripScreenState extends State<TripScreen> {
 
             // Recommendations vs Results
             if (!_hasSearched) ...[
-              _buildSuggestedRoutesSection(context),
+              SuggestedRoutes(
+                currentLat: _currentLat,
+                currentLon: _currentLon,
+                onSelect: (origin, destination, resetTime) {
+                  setState(() {
+                    _origin = origin;
+                    _destination = destination;
+                    if (resetTime) {
+                      _selectedDate = DateTime.now();
+                      _selectedTime = TimeOfDay.now();
+                    }
+                  });
+                  _searchTrips();
+                },
+              ),
             ] else ...[
               // Results Section
-              if (_errorMessage != null)
+              if (_lastResult != null && !_isLoading)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Text(
-                    _errorMessage!,
-                    style: const TextStyle(color: Colors.red),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: DataStatusBanner.of(_lastResult!, onRetry: _searchTrips),
                   ),
                 ),
 
@@ -735,7 +597,7 @@ class _TripScreenState extends State<TripScreen> {
                       const SizedBox(width: 8),
                       Text(
                         I18n.t(context, "trip_results_count", {"count": "${scoredTrips.length}"}),
-                        style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                       ),
                       const Spacer(),
                       FilterChip(
@@ -743,9 +605,7 @@ class _TripScreenState extends State<TripScreen> {
                         avatar: Icon(
                           Icons.bolt,
                           size: 15,
-                          color: _sortBySmartRank
-                              ? theme.colorScheme.onSecondaryContainer
-                              : theme.colorScheme.primary,
+                          color: _sortBySmartRank ? theme.colorScheme.onSecondaryContainer : theme.colorScheme.primary,
                         ),
                         label: Text(
                           I18n.t(context, "smart_sort_toggle"),
@@ -766,25 +626,20 @@ class _TripScreenState extends State<TripScreen> {
                     smartReasonKey: item.reasonKey,
                     transferRisk: item.transferRisk,
                     onTripSelected: () {
-                      config.recordTripChoice(
-                        _origin,
-                        _destination,
-                        item.trip,
-                        displayedTrips,
-                      );
+                      habits.recordTripChoice(_origin, _destination, item.trip, displayedTrips);
                     },
                   ),
-              ] else if (!_isLoading) ...[
+              ] else if (!_isLoading && !(_lastResult?.hasFailure ?? false)) ...[
                 Center(
                   child: Padding(
                     padding: const EdgeInsets.all(32.0),
                     child: Column(
                       children: [
-                        Icon(Icons.directions_subway_outlined, size: 48, color: Colors.grey.shade400),
+                        Icon(Icons.directions_subway_outlined, size: 48, color: Theme.of(context).colorScheme.outline),
                         const SizedBox(height: 8),
                         Text(
                           I18n.t(context, "trip_no_results"),
-                          style: TextStyle(color: Colors.grey.shade600),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       ],
                     ),

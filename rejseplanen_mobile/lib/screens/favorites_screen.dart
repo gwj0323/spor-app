@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import '../config/app_config.dart';
-import '../models/station.dart';
+import '../state/favorites_store.dart';
 import '../services/location_service.dart';
 import '../i18n/translations.dart';
 import 'board_screen.dart';
@@ -12,7 +11,7 @@ class FavoritesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final config = Provider.of<AppConfig>(context);
+    final config = context.watch<FavoritesStore>();
 
     return DefaultTabController(
       length: 3,
@@ -41,12 +40,12 @@ class FavoritesScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStationsList(BuildContext context, AppConfig config) {
+  Widget _buildStationsList(BuildContext context, FavoritesStore config) {
     if (config.favoriteStations.isEmpty) {
       return Center(
         child: Text(
           I18n.t(context, "fav_empty"),
-          style: TextStyle(color: Colors.grey.shade600),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       );
     }
@@ -54,7 +53,7 @@ class FavoritesScreen extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.only(bottom: 100),
       itemCount: config.favoriteStations.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (ctx, i) {
         final station = config.favoriteStations[i];
         return ListTile(
@@ -72,27 +71,26 @@ class FavoritesScreen extends StatelessWidget {
                 },
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline, color: Colors.grey),
+                tooltip: I18n.t(context, "a11y_remove_favorite"),
+                icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 onPressed: () => config.removeFavoriteStation(station.id),
               ),
             ],
           ),
           onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => BoardScreen(initialStation: station)),
-            );
+            Navigator.of(context).push(MaterialPageRoute(builder: (_) => BoardScreen(initialStation: station)));
           },
         );
       },
     );
   }
 
-  Widget _buildTripsList(BuildContext context, AppConfig config) {
+  Widget _buildTripsList(BuildContext context, FavoritesStore config) {
     if (config.favoriteTrips.isEmpty) {
       return Center(
         child: Text(
           I18n.t(context, "fav_empty"),
-          style: TextStyle(color: Colors.grey.shade600),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       );
     }
@@ -100,7 +98,7 @@ class FavoritesScreen extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.only(bottom: 100),
       itemCount: config.favoriteTrips.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (ctx, i) {
         final trip = config.favoriteTrips[i];
         final orig = trip['origin']!;
@@ -110,7 +108,8 @@ class FavoritesScreen extends StatelessWidget {
           leading: const Icon(Icons.route, color: Colors.blue),
           title: Text("${orig.name} → ${dest.name}", style: const TextStyle(fontWeight: FontWeight.w600)),
           trailing: IconButton(
-            icon: const Icon(Icons.delete_outline, color: Colors.grey),
+            tooltip: I18n.t(context, "a11y_remove_favorite"),
+            icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.onSurfaceVariant),
             onPressed: () => config.removeFavoriteTrip(i),
           ),
           onTap: () {
@@ -125,12 +124,12 @@ class FavoritesScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHistoryList(BuildContext context, AppConfig config) {
+  Widget _buildHistoryList(BuildContext context, FavoritesStore config) {
     if (config.recentStations.isEmpty) {
       return Center(
         child: Text(
           I18n.t(context, "fav_history_empty"),
-          style: TextStyle(color: Colors.grey.shade600),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       );
     }
@@ -154,7 +153,7 @@ class FavoritesScreen extends StatelessWidget {
           child: ListView.separated(
             padding: const EdgeInsets.only(bottom: 100),
             itemCount: config.recentStations.length,
-            separatorBuilder: (_, __) => const Divider(height: 1),
+            separatorBuilder: (_, _) => const Divider(height: 1),
             itemBuilder: (ctx, i) {
               final station = config.recentStations[i];
               return ListTile(
@@ -162,7 +161,7 @@ class FavoritesScreen extends StatelessWidget {
                 title: Text(station.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: Text(
                   station.desc ?? (station.distance != null ? station.distance! : "ID: ${station.id}"),
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                 ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -175,17 +174,14 @@ class FavoritesScreen extends StatelessWidget {
                       },
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, size: 16, color: Colors.grey),
+                      tooltip: I18n.t(context, "a11y_remove_recent"),
+                      icon: Icon(Icons.close, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       onPressed: () => config.removeRecentStation(station.id),
                     ),
                   ],
                 ),
                 onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => BoardScreen(initialStation: station),
-                    ),
-                  );
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => BoardScreen(initialStation: station)));
                 },
               );
             },

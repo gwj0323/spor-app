@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TransitBadgeInfo {
   final String display;
@@ -49,13 +49,12 @@ class TransitBadgeHelper {
     typeCode = typeCode.trim().toUpperCase();
 
     // 1. Detect S-tog lines
-    String cleanS = rawName
+    final String cleanS = rawName
         .replaceAll(RegExp(r'^(S-tog|S-Tog|S-train|S)\s*', caseSensitive: false), '')
         .trim()
         .toUpperCase();
-    bool isStog = typeCode.contains("S-TOG") ||
-        typeCode == "S" ||
-        (_stogColors.containsKey(cleanS) && cleanS.length <= 2);
+    final bool isStog =
+        typeCode.contains("S-TOG") || typeCode == "S" || (_stogColors.containsKey(cleanS) && cleanS.length <= 2);
 
     if (isStog && _stogColors.containsKey(cleanS)) {
       final pair = _stogColors[cleanS]!;
@@ -82,7 +81,7 @@ class TransitBadgeHelper {
     // 2. Detect Metro lines
     final mMatch = RegExp(r'M([1-4])\b', caseSensitive: false).firstMatch(rawName);
     if (mMatch != null || typeCode.contains("MET") || typeCode.contains("METRO")) {
-      String mCode = mMatch != null ? "M${mMatch.group(1)!.toUpperCase()}" : "MET";
+      final String mCode = mMatch != null ? "M${mMatch.group(1)!.toUpperCase()}" : "MET";
       final pair = _metroColors[mCode] ?? ["#007D55", "#FFFFFF"];
       return TransitBadgeInfo(
         display: mCode,
@@ -95,7 +94,7 @@ class TransitBadgeHelper {
     }
 
     // 3. Detect Movia Bus lines
-    String cleanBus = rawName
+    final String cleanBus = rawName
         .replaceAll(RegExp(r'^(Bus|Bybus)\s*', caseSensitive: false), '')
         .trim()
         .toUpperCase();
@@ -103,17 +102,23 @@ class TransitBadgeHelper {
       String bgHex = "#F59E0B";
       String fgHex = "#111827";
       if (cleanBus.endsWith("C")) {
-        bgHex = "#00A5CC"; fgHex = "#FFFFFF";
+        bgHex = "#00A5CC";
+        fgHex = "#FFFFFF";
       } else if (cleanBus.endsWith("A")) {
-        bgHex = "#B8211C"; fgHex = "#FFFFFF";
+        bgHex = "#B8211C";
+        fgHex = "#FFFFFF";
       } else if (cleanBus.endsWith("S")) {
-        bgHex = "#0065AA"; fgHex = "#FFFFFF";
+        bgHex = "#0065AA";
+        fgHex = "#FFFFFF";
       } else if (cleanBus.endsWith("E")) {
-        bgHex = "#00B26B"; fgHex = "#FFFFFF";
+        bgHex = "#00B26B";
+        fgHex = "#FFFFFF";
       } else if (cleanBus.endsWith("N")) {
-        bgHex = "#1E293B"; fgHex = "#FFFFFF";
+        bgHex = "#1E293B";
+        fgHex = "#FFFFFF";
       } else if (cleanBus.endsWith("R")) {
-        bgHex = "#005776"; fgHex = "#FFFFFF";
+        bgHex = "#005776";
+        fgHex = "#FFFFFF";
       }
 
       return TransitBadgeInfo(
@@ -129,36 +134,94 @@ class TransitBadgeHelper {
     // 4. Trains & Other
     final uName = rawName.toUpperCase();
     if (uName.startsWith("ICL") || typeCode.contains("ICL")) {
-      String num = rawName.replaceAll(RegExp(r'^(InterCityLyn|ICL)\s*', caseSensitive: false), '').trim();
-      String disp = num.isNotEmpty ? "ICL $num" : "ICL";
-      return TransitBadgeInfo(display: disp, fullName: "InterCityLyn $disp", bg: _hexToColor("#8E001A"), fg: Colors.white, isSingle: false, category: "ICL");
+      final String num = rawName.replaceAll(RegExp(r'^(InterCityLyn|ICL)\s*', caseSensitive: false), '').trim();
+      final String disp = num.isNotEmpty ? "ICL $num" : "ICL";
+      return TransitBadgeInfo(
+        display: disp,
+        fullName: "InterCityLyn $disp",
+        bg: _hexToColor("#8E001A"),
+        fg: Colors.white,
+        isSingle: false,
+        category: "ICL",
+      );
     }
     if (uName.startsWith("IC") || typeCode.contains("IC")) {
-      String num = rawName.replaceAll(RegExp(r'^(InterCity|IC)\s*', caseSensitive: false), '').trim();
-      String disp = num.isNotEmpty ? "IC $num" : "IC";
-      return TransitBadgeInfo(display: disp, fullName: "InterCity $disp", bg: _hexToColor("#C72027"), fg: Colors.white, isSingle: false, category: "IC");
+      final String num = rawName.replaceAll(RegExp(r'^(InterCity|IC)\s*', caseSensitive: false), '').trim();
+      final String disp = num.isNotEmpty ? "IC $num" : "IC";
+      return TransitBadgeInfo(
+        display: disp,
+        fullName: "InterCity $disp",
+        bg: _hexToColor("#C72027"),
+        fg: Colors.white,
+        isSingle: false,
+        category: "IC",
+      );
     }
     if (uName.startsWith("REGIONAL") || uName.startsWith("RE") || typeCode.contains("RE")) {
-      String num = rawName.replaceAll(RegExp(r'^(Regionaltog|Regional|RE)\s*', caseSensitive: false), '').trim();
-      String disp = num.isNotEmpty ? "Re $num" : "Re";
-      return TransitBadgeInfo(display: disp, fullName: "Regionaltog $disp", bg: _hexToColor("#005776"), fg: Colors.white, isSingle: false, category: "RE");
+      final String num = rawName.replaceAll(RegExp(r'^(Regionaltog|Regional|RE)\s*', caseSensitive: false), '').trim();
+      final String disp = num.isNotEmpty ? "Re $num" : "Re";
+      return TransitBadgeInfo(
+        display: disp,
+        fullName: "Regionaltog $disp",
+        bg: _hexToColor("#005776"),
+        fg: Colors.white,
+        isSingle: false,
+        category: "RE",
+      );
     }
     if (uName.contains("ØRESUND") || uName.startsWith("ØT") || uName.startsWith("OT")) {
-      String num = rawName.replaceAll(RegExp(r'^(Øresundstog|Oresundstag|ØT|OT)\s*', caseSensitive: false), '').trim();
-      String disp = num.isNotEmpty ? "ØT $num" : "ØT";
-      return TransitBadgeInfo(display: disp, fullName: "Øresundstog $disp", bg: _hexToColor("#005776"), fg: Colors.white, isSingle: false, category: "RE");
+      final String num = rawName
+          .replaceAll(RegExp(r'^(Øresundstog|Oresundstag|ØT|OT)\s*', caseSensitive: false), '')
+          .trim();
+      final String disp = num.isNotEmpty ? "ØT $num" : "ØT";
+      return TransitBadgeInfo(
+        display: disp,
+        fullName: "Øresundstog $disp",
+        bg: _hexToColor("#005776"),
+        fg: Colors.white,
+        isSingle: false,
+        category: "RE",
+      );
     }
     if (uName.contains("LETBANE") || typeCode.contains("LETBANE")) {
-      return TransitBadgeInfo(display: rawName, fullName: "Letbane $rawName", bg: _hexToColor("#7B1FA2"), fg: Colors.white, isSingle: false, category: "LETBANE");
+      return TransitBadgeInfo(
+        display: rawName,
+        fullName: "Letbane $rawName",
+        bg: _hexToColor("#7B1FA2"),
+        fg: Colors.white,
+        isSingle: false,
+        category: "LETBANE",
+      );
     }
     if (uName.contains("L-TOG") || uName.contains("LOKALTOG")) {
-      return TransitBadgeInfo(display: rawName, fullName: "Lokaltog $rawName", bg: _hexToColor("#0284C7"), fg: Colors.white, isSingle: false, category: "LOKALTOG");
+      return TransitBadgeInfo(
+        display: rawName,
+        fullName: "Lokaltog $rawName",
+        bg: _hexToColor("#0284C7"),
+        fg: Colors.white,
+        isSingle: false,
+        category: "LOKALTOG",
+      );
     }
     if (typeCode.contains("FER") || uName.contains("FÆRGE") || uName.contains("FERRY")) {
-      return TransitBadgeInfo(display: rawName, fullName: "Færge $rawName", bg: _hexToColor("#0284C7"), fg: Colors.white, isSingle: false, category: "FERRY");
+      return TransitBadgeInfo(
+        display: rawName,
+        fullName: "Færge $rawName",
+        bg: _hexToColor("#0284C7"),
+        fg: Colors.white,
+        isSingle: false,
+        category: "FERRY",
+      );
     }
     if (typeCode.contains("WALK") || uName.contains("GÅ") || uName.contains("WALK")) {
-      return TransitBadgeInfo(display: "Walk", fullName: "Walk", bg: _hexToColor("#64748B"), fg: Colors.white, isSingle: false, category: "WALK");
+      return TransitBadgeInfo(
+        display: "Walk",
+        fullName: "Walk",
+        bg: _hexToColor("#64748B"),
+        fg: Colors.white,
+        isSingle: false,
+        category: "WALK",
+      );
     }
 
     // Default fallback
@@ -179,13 +242,7 @@ class TransitBadge extends StatelessWidget {
   final double? fontSize;
   final double? height;
 
-  const TransitBadge({
-    super.key,
-    required this.text,
-    this.typeCode = "TOG",
-    this.fontSize,
-    this.height = 24.0,
-  });
+  const TransitBadge({super.key, required this.text, this.typeCode = "TOG", this.fontSize, this.height = 24.0});
 
   @override
   Widget build(BuildContext context) {
@@ -193,41 +250,31 @@ class TransitBadge extends StatelessWidget {
     final h = height ?? 24.0;
     final w = info.isSingle ? h * 1.05 : null;
 
-    final double calcFontSize = fontSize ??
-        (info.isSingle
-            ? 13.0
-            : (info.display.length > 7
-                ? 10.0
-                : (info.display.length > 4 ? 11.0 : 12.0)));
+    final double calcFontSize =
+        fontSize ?? (info.isSingle ? 13.0 : (info.display.length > 7 ? 10.0 : (info.display.length > 4 ? 11.0 : 12.0)));
 
-    return Container(
-      height: h,
-      width: w,
-      padding: info.isSingle
-          ? EdgeInsets.zero
-          : const EdgeInsets.symmetric(horizontal: 6.0),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: info.bg,
-        borderRadius: BorderRadius.circular(info.isSingle ? 5.0 : 6.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 2,
-            offset: const Offset(0, 1),
-          ),
-        ],
-      ),
-      child: Text(
-        info.display,
-        maxLines: 1,
-        softWrap: false,
-        overflow: TextOverflow.visible,
-        style: TextStyle(
-          color: info.fg,
-          fontWeight: FontWeight.bold,
-          fontSize: calcFontSize,
-          letterSpacing: 0.2,
+    // Screen readers get the full line name ("Bus 5C") instead of the badge text.
+    return Semantics(
+      label: info.fullName,
+      excludeSemantics: true,
+      child: Container(
+        height: h,
+        width: w,
+        padding: info.isSingle ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 6.0),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: info.bg,
+          borderRadius: BorderRadius.circular(info.isSingle ? 5.0 : 6.0),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 2, offset: const Offset(0, 1)),
+          ],
+        ),
+        child: Text(
+          info.display,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.visible,
+          style: TextStyle(color: info.fg, fontWeight: FontWeight.bold, fontSize: calcFontSize, letterSpacing: 0.2),
         ),
       ),
     );

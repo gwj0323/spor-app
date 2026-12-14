@@ -22,7 +22,7 @@
 - **附近站点**：基于 GPS 定位自动查找周边停靠站点与车站搜索历史。
 - **多语言与外观**：支持简体中文、English、Dansk；支持深色模式、Material You 动态壁纸取色及自定义色值；底栏支持高通透悬浮毛玻璃（支持手势左右滑动）与 Material 3 样式切换。
 - **检查更新**：在设置页点击关于卡片即可检查 GitHub 最新版本。
-- **离线演示**：未配置 API 密钥时可启用模拟数据体验。
+- **离线演示**：未配置 API 密钥时可选择演示数据，页面顶部始终标注；配置密钥后请求失败不会再静默切换为假数据，而是提示原因，并在网络故障时显示最近一次缓存结果。
 
 ---
 
@@ -37,7 +37,7 @@
 
 ## 本地运行与构建
 
-需要 [Flutter 3.27+](https://flutter.dev/)：
+需要 [Flutter 3.50+](https://flutter.dev/)。`android/` 与 `ios/` 工程已提交到仓库：
 
 ```bash
 # 获取依赖
@@ -45,6 +45,11 @@ flutter pub get
 
 # 本地调试
 flutter run
+
+# 与 CI 相同的检查
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze --fatal-infos
+flutter test
 
 # 打包 Release APK
 flutter build apk --release
@@ -54,7 +59,7 @@ flutter build apk --release
 
 ## API 说明
 
-默认开启离线演示模式。如需使用丹麦实时数据：
+首次启动时可选择填写 API Key 或使用演示数据。如需使用丹麦实时数据：
 
 1. 前往 [Rejseplanen Labs](https://labs.rejseplanen.dk/) 免费申请 `accessId`。
 2. 打开 App 进入「设置」，填入 `accessId` 保存即可。

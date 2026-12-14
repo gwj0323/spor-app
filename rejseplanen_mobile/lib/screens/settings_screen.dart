@@ -1,11 +1,12 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'dart:async';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../config/app_config.dart';
 import '../services/api_client.dart';
-import '../services/update_service.dart';
 import '../i18n/translations.dart';
+import 'settings/about_section.dart';
+import 'settings/smart_learning_section.dart';
+import '../theme/status_palette.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -20,7 +21,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late TextEditingController _hexCtrl;
   bool _obscureKey = true;
   bool _testing = false;
-  bool _checkingUpdate = false;
   String? _testResult;
   bool? _testSuccess;
 
@@ -40,9 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final config = Provider.of<AppConfig>(context, listen: false);
     _keyCtrl = TextEditingController(text: config.apiKey);
     _urlCtrl = TextEditingController(text: config.baseUrl);
-    _hexCtrl = TextEditingController(
-      text: config.isSystemAccentColor ? "#C72027" : config.accentColor,
-    );
+    _hexCtrl = TextEditingController(text: config.isSystemAccentColor ? "#C72027" : config.accentColor);
   }
 
   @override
@@ -73,159 +71,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
 
     final config = Provider.of<AppConfig>(context, listen: false);
-    final client = RejseplanenApiClient(config);
-    final res = await client.testConnection(
-      apiKey: _keyCtrl.text,
-      baseUrl: _urlCtrl.text,
-    );
+    final client = context.read<RejseplanenApiClient>();
+    final res = await client.testConnection(apiKey: _keyCtrl.text, baseUrl: _urlCtrl.text);
 
     if (mounted) {
-      final success = res["success"] as bool;
+      final success = res.success;
+      final message = success
+          ? (res.sampleName != null
+                ? I18n.t(context, "conn_test_success", {"sample": res.sampleName!})
+                : I18n.t(context, "conn_ok"))
+          : I18n.t(context, "conn_test_failed", {
+              "reason": I18n.t(context, res.failure?.messageKey ?? "api_err_network"),
+            });
       setState(() {
         _testing = false;
         _testSuccess = success;
-        _testResult = res["message"] as String;
+        _testResult = message;
       });
       if (success) {
-        config.setApiKey(_keyCtrl.text);
+        unawaited(config.setApiKey(_keyCtrl.text));
         config.setBaseUrl(_urlCtrl.text);
       }
-    }
-  }
-
-  Future<void> _handleCheckUpdate() async {
-    if (_checkingUpdate) return;
-    setState(() => _checkingUpdate = true);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-            ),
-            const SizedBox(width: 12),
-            Text(I18n.t(context, "settings_checking_update")),
-          ],
-        ),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-
-    final res = await UpdateService.checkUpdate();
-    if (!mounted) return;
-    setState(() => _checkingUpdate = false);
-
-    if (res.success && res.release != null) {
-      final rel = res.release!;
-      if (rel.hasUpdate) {
-        final isAndroid = defaultTargetPlatform == TargetPlatform.android;
-        showDialog(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: Row(
-              children: [
-                Icon(Icons.system_update, color: Theme.of(context).colorScheme.primary),
-                const SizedBox(width: 8),
-                Text(I18n.t(context, "settings_update_found")),
-              ],
-            ),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    rel.name.isNotEmpty ? rel.name : "Version ${rel.cleanVersion}",
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                  ),
-                  if (isAndroid) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      I18n.t(context, "settings_update_play_hint"),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 8),
-                  if (rel.body.trim().isNotEmpty) ...[
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.4),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        rel.body.trim(),
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(I18n.t(context, "common_later")),
-              ),
-              FilledButton.icon(
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  UpdateService.openStoreOrReleaseUrl(fallbackUrl: rel.htmlUrl);
-                },
-                icon: const Icon(Icons.open_in_new, size: 16),
-                label: Text(
-                  isAndroid
-                      ? I18n.t(context, "settings_update_in_store")
-                      : I18n.t(context, "settings_download_update"),
-                ),
-              ),
-            ],
-          ),
-        );
-      } else {
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(Icons.check_circle_outline, color: Colors.greenAccent),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    I18n.t(context, "settings_already_latest", {
-                      "version": AppConfig.appVersion,
-                    }),
-                  ),
-                ),
-              ],
-            ),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    } else {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              const Icon(Icons.error_outline, color: Colors.orangeAccent),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(I18n.t(context, "settings_update_failed")),
-              ),
-            ],
-          ),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
     }
   }
 
@@ -244,10 +110,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           // Group 1: API Configuration
           Text(
             I18n.t(context, "settings_api_group"),
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
-            ),
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
           ),
           const SizedBox(height: 8),
 
@@ -258,14 +121,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    I18n.t(context, "settings_api_key_label"),
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
+                  Text(I18n.t(context, "settings_api_key_label"), style: const TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   Text(
                     I18n.t(context, "settings_api_key_desc"),
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                   ),
                   const SizedBox(height: 8),
                   TextField(
@@ -276,11 +136,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                       suffixIcon: IconButton(
+                        tooltip: I18n.t(context, _obscureKey ? "a11y_show_key" : "a11y_hide_key"),
                         icon: Icon(_obscureKey ? Icons.visibility : Icons.visibility_off),
                         onPressed: () => setState(() => _obscureKey = !_obscureKey),
                       ),
                     ),
-                    onSubmitted: (val) => config.setApiKey(val),
+                    onSubmitted: (val) => unawaited(config.setApiKey(val)),
                   ),
                   const SizedBox(height: 6),
                   Row(
@@ -288,7 +149,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Icon(
                         config.hasApiKey ? Icons.check_circle_outline : Icons.info_outline,
                         size: 14,
-                        color: config.hasApiKey ? Colors.green.shade600 : Colors.amber.shade800,
+                        color: config.hasApiKey ? StatusPalette.of(context).good : StatusPalette.of(context).warn,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -297,7 +158,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             : I18n.t(context, "settings_api_status_none"),
                         style: TextStyle(
                           fontSize: 11.5,
-                          color: config.hasApiKey ? Colors.green.shade700 : Colors.amber.shade900,
+                          color: config.hasApiKey ? StatusPalette.of(context).good : StatusPalette.of(context).warn,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -305,10 +166,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 14),
 
-                  Text(
-                    I18n.t(context, "settings_base_url_label"),
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
+                  Text(I18n.t(context, "settings_base_url_label"), style: const TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   TextField(
                     controller: _urlCtrl,
@@ -325,11 +183,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       FilledButton.tonalIcon(
                         onPressed: _testing ? null : _testConnection,
                         icon: _testing
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
+                            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                             : const Icon(Icons.network_check, size: 18),
                         label: Text(I18n.t(context, "settings_test_conn_btn")),
                       ),
@@ -338,7 +192,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onPressed: () {
                           final key = _keyCtrl.text.trim();
                           final url = _urlCtrl.text.trim();
-                          config.setApiKey(key);
+                          unawaited(config.setApiKey(key));
                           config.setBaseUrl(url);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
@@ -349,7 +203,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   Text(I18n.t(context, "settings_saved_feedback")),
                                 ],
                               ),
-                              backgroundColor: Colors.green.shade700,
+                              backgroundColor: StatusPalette.of(context).good,
                               duration: const Duration(seconds: 2),
                               behavior: SnackBarBehavior.floating,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -368,8 +222,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: _testSuccess == true
-                            ? Colors.green.withOpacity(0.12)
-                            : Colors.red.withOpacity(0.12),
+                            ? StatusPalette.of(context).good.withValues(alpha: 0.12)
+                            : StatusPalette.of(context).bad.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -377,7 +231,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         children: [
                           Icon(
                             _testSuccess == true ? Icons.check_circle : Icons.error,
-                            color: _testSuccess == true ? Colors.green : Colors.red,
+                            color: _testSuccess == true
+                                ? StatusPalette.of(context).good
+                                : StatusPalette.of(context).bad,
                             size: 20,
                           ),
                           const SizedBox(width: 8),
@@ -385,7 +241,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             child: Text(
                               _testResult!,
                               style: TextStyle(
-                                color: _testSuccess == true ? Colors.green.shade900 : Colors.red.shade900,
+                                color: _testSuccess == true
+                                    ? StatusPalette.of(context).good
+                                    : StatusPalette.of(context).bad,
                                 fontSize: 13,
                               ),
                             ),
@@ -403,7 +261,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text(I18n.t(context, "settings_mock_fallback_label")),
                     subtitle: Text(
                       I18n.t(context, "settings_mock_fallback_desc"),
-                      style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                     ),
                     value: config.mockFallback,
                     onChanged: (val) => config.setMockFallback(val),
@@ -417,10 +275,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           // Group 2: Appearance & Language
           Text(
             I18n.t(context, "settings_appearance_group"),
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
-            ),
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
           ),
           const SizedBox(height: 8),
 
@@ -439,10 +294,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       value: config.language,
                       underline: const SizedBox(),
                       items: [
-                        DropdownMenuItem(
-                          value: "system",
-                          child: Text(I18n.t(context, "lang_system")),
-                        ),
+                        DropdownMenuItem(value: "system", child: Text(I18n.t(context, "lang_system"))),
                         const DropdownMenuItem(value: "zh_CN", child: Text("简体中文")),
                         const DropdownMenuItem(value: "en_US", child: Text("English")),
                         const DropdownMenuItem(value: "da_DK", child: Text("Dansk")),
@@ -463,18 +315,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       value: config.themeMode,
                       underline: const SizedBox(),
                       items: [
-                        DropdownMenuItem(
-                          value: ThemeMode.system,
-                          child: Text(I18n.t(context, "theme_auto")),
-                        ),
-                        DropdownMenuItem(
-                          value: ThemeMode.light,
-                          child: Text(I18n.t(context, "theme_light")),
-                        ),
-                        DropdownMenuItem(
-                          value: ThemeMode.dark,
-                          child: Text(I18n.t(context, "theme_dark")),
-                        ),
+                        DropdownMenuItem(value: ThemeMode.system, child: Text(I18n.t(context, "theme_auto"))),
+                        DropdownMenuItem(value: ThemeMode.light, child: Text(I18n.t(context, "theme_light"))),
+                        DropdownMenuItem(value: ThemeMode.dark, child: Text(I18n.t(context, "theme_dark"))),
                       ],
                       onChanged: (val) {
                         if (val != null) config.setThemeMode(val);
@@ -495,7 +338,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           title: Text(I18n.t(context, "settings_navbar_style")),
                           subtitle: Text(
                             I18n.t(context, "settings_navbar_style_desc"),
-                            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                            style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -535,7 +378,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text(I18n.t(context, "settings_accent_label")),
                     subtitle: Text(
                       I18n.t(context, "settings_accent_desc"),
-                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                   ),
 
@@ -545,7 +388,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text(I18n.t(context, "accent_follow_system")),
                     subtitle: Text(
                       I18n.t(context, "accent_follow_system_desc"),
-                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                     value: config.isSystemAccentColor,
                     onChanged: (val) {
@@ -567,8 +410,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       children: _presetColors.map((preset) {
                         final String hex = preset["hex"] as String;
                         final Color color = preset["color"] as Color;
-                        final bool isSelected =
-                            config.accentColor.toLowerCase() == hex.toLowerCase();
+                        final bool isSelected = config.accentColor.toLowerCase() == hex.toLowerCase();
 
                         return GestureDetector(
                           onTap: () {
@@ -588,18 +430,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     ? Border.all(color: theme.colorScheme.onSurface, width: 3)
                                     : Border.all(color: Colors.black12, width: 1),
                                 boxShadow: isSelected
-                                    ? [
-                                        BoxShadow(
-                                          color: color.withOpacity(0.4),
-                                          blurRadius: 8,
-                                          spreadRadius: 2,
-                                        )
-                                      ]
+                                    ? [BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 8, spreadRadius: 2)]
                                     : null,
                               ),
-                              child: isSelected
-                                  ? const Icon(Icons.check, color: Colors.white, size: 20)
-                                  : null,
+                              child: isSelected ? const Icon(Icons.check, color: Colors.white, size: 20) : null,
                             ),
                           ),
                         );
@@ -617,25 +451,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               hintText: I18n.t(context, "accent_custom_hint"),
                               labelText: I18n.t(context, "accent_custom_hex"),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                              contentPadding:
-                                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                             ),
                           ),
                         ),
                         const SizedBox(width: 8),
                         FilledButton.tonal(
                           onPressed: () {
-                            String text = _hexCtrl.text.replaceAll('#', '').trim();
+                            final String text = _hexCtrl.text.replaceAll('#', '').trim();
                             if (RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(text)) {
                               config.setAccentColor('#$text');
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(I18n.t(context, "settings_saved_msg"))),
-                              );
+                              ScaffoldMessenger.of(
+                                context,
+                              ).showSnackBar(SnackBar(content: Text(I18n.t(context, "settings_saved_msg"))));
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(I18n.t(context, "accent_custom_error")),
-                                  backgroundColor: Colors.red.shade700,
+                                  backgroundColor: StatusPalette.of(context).bad,
                                 ),
                               );
                             }
@@ -651,171 +484,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 20),
 
-          // Group 3: On-Device Machine Learning
-          Text(
-            I18n.t(context, "settings_ml_group"),
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.psychology_outlined, size: 20, color: theme.colorScheme.primary),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          I18n.t(context, "settings_ml_stats", {
-                            "samples": "${config.smartService.learnedSamplesCount}",
-                            "events": "${config.smartService.commuteHistoryCount}",
-                          }),
-                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    I18n.t(context, "settings_ml_desc"),
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-                  ),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        config.resetMlModel(clearHistory: true);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(I18n.t(context, "settings_ml_reset_done")),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.restart_alt, size: 16),
-                      label: Text(
-                        I18n.t(context, "settings_ml_reset_btn"),
-                        style: const TextStyle(fontSize: 12.5),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          const SmartLearningSection(),
           const SizedBox(height: 20),
-
-          // Group 4: About
-          Text(
-            I18n.t(context, "settings_about_group"),
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            clipBehavior: Clip.antiAlias,
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Text(
-                        "Spor",
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                      ),
-                      const Spacer(),
-                      TextButton.icon(
-                        onPressed: _checkingUpdate ? null : _handleCheckUpdate,
-                        style: TextButton.styleFrom(
-                          visualDensity: VisualDensity.compact,
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                        ),
-                        icon: _checkingUpdate
-                            ? const SizedBox(
-                                width: 12,
-                                height: 12,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const Icon(Icons.sync, size: 15),
-                        label: Text(
-                          I18n.t(context, "settings_check_update"),
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    I18n.t(context, "settings_about_desc"),
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    I18n.t(context, "settings_about_author"),
-                    style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    I18n.t(context, "settings_about_disclaimer"),
-                    style: TextStyle(color: Colors.grey.shade500, fontSize: 11.5),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Text(
-                        "Version ${AppConfig.appVersion} (Build ${AppConfig.appBuildNumber})",
-                        style: const TextStyle(color: Colors.grey, fontSize: 12),
-                      ),
-                      const Spacer(),
-                      InkWell(
-                        onTap: () async {
-                          final uri = Uri.parse(AppConfig.privacyPolicyUrl);
-                          if (await canLaunchUrl(uri)) {
-                            await launchUrl(uri, mode: LaunchMode.externalApplication);
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(4),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.privacy_tip_outlined, size: 13, color: theme.colorScheme.primary),
-                              const SizedBox(width: 4),
-                              Text(
-                                I18n.t(context, "settings_privacy_policy"),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: theme.colorScheme.primary,
-                                  decoration: TextDecoration.underline,
-                                  decorationColor: theme.colorScheme.primary.withOpacity(0.5),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
+          const AboutSection(),
         ],
       ),
     );

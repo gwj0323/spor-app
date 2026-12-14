@@ -53,12 +53,17 @@ The app ships with offline mock data enabled out of the box. To query live trans
 
 #### Mobile (Flutter)
 
-Located in `rejseplanen_mobile/`. Requires Flutter 3.27+:
+Located in `rejseplanen_mobile/`. Requires Flutter 3.50+ (the `android/` and `ios/` projects are committed, no generation step needed):
 
 ```bash
 cd rejseplanen_mobile
 flutter pub get
 flutter run
+
+# same checks as CI
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze --fatal-infos
+flutter test
 ```
 
 Build Release APK:
@@ -130,12 +135,17 @@ Appen leveres med offline testdata slået til som standard. For at hente live-tr
 
 #### Mobil (Flutter)
 
-Kildekoden findes i `rejseplanen_mobile/`. Kræver Flutter 3.27+:
+Kildekoden findes i `rejseplanen_mobile/`. Kræver Flutter 3.50+ (projekterne `android/` og `ios/` ligger i repoet):
 
 ```bash
 cd rejseplanen_mobile
 flutter pub get
 flutter run
+
+# same checks as CI
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze --fatal-infos
+flutter test
 ```
 
 Byg Release APK:
@@ -207,12 +217,17 @@ Spor 是一款开源的丹麦公共交通出行客户端，支持 Android、iOS 
 
 #### 移动端 (Flutter)
 
-代码位于 `rejseplanen_mobile/`。需要 Flutter 3.27+：
+代码位于 `rejseplanen_mobile/`。需要 Flutter 3.50+（`android/` 与 `ios/` 工程已提交，无需再生成）：
 
 ```bash
 cd rejseplanen_mobile
 flutter pub get
 flutter run
+
+# same checks as CI
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze --fatal-infos
+flutter test
 ```
 
 打包 Release APK：

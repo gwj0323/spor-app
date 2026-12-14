@@ -1,15 +1,20 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../config/app_config.dart';
+import '../state/favorites_store.dart';
+import '../state/habits_store.dart';
 import '../models/station.dart';
 import '../models/departure.dart';
 import '../services/api_client.dart';
 import '../services/location_service.dart';
+import '../state/navigation_controller.dart';
+import '../widgets/data_status_banner.dart';
 import '../i18n/translations.dart';
 import '../widgets/station_picker.dart';
 import '../widgets/transit_badge.dart';
 import '../widgets/journey_detail_sheet.dart';
+import '../theme/status_palette.dart';
 
 class BoardScreen extends StatefulWidget {
   final Station? initialStation;
@@ -20,19 +25,28 @@ class BoardScreen extends StatefulWidget {
   State<BoardScreen> createState() => _BoardScreenState();
 }
 
-class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStateMixin {
+class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late TabController _tabController;
   Station _currentStation = Station(id: "8600626", name: "København H", lat: 55.673063, lon: 12.565562);
 
   List<Departure> _departures = [];
   List<Departure> _arrivals = [];
   bool _isLoading = false;
-  bool _isMock = true;
-  String? _errorMessage;
+
+  /// Source/failure of the list currently shown, for the status banner.
+  ApiResult<List<Departure>>? _lastResult;
   String _selectedMode = "ALL";
 
   bool _autoRefresh = false;
   Timer? _refreshTimer;
+  DateTime? _lastFetch;
+
+  /// Increases with every request so a slow, older response never
+  /// overwrites a newer one (e.g. after switching station).
+  int _requestSeq = 0;
+
+  NavigationController? _nav;
+  bool _appInForeground = true;
 
   double? _currentLat;
   double? _currentLon;
@@ -45,10 +59,10 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        final config = Provider.of<AppConfig>(context, listen: false);
-        final preds = config.smartService.predictBoardStations(
-          favoriteStations: config.favoriteStations,
-          recentStations: config.recentStations,
+        final favorites = context.read<FavoritesStore>();
+        final preds = context.read<HabitsStore>().smartService.predictBoardStations(
+          favoriteStations: favorites.favoriteStations,
+          recentStations: favorites.recentStations,
           limit: 1,
         );
         if (preds.isNotEmpty && preds.first.station.name != _currentStation.name) {
@@ -63,26 +77,54 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
         _fetchBoard();
       }
     });
+    WidgetsBinding.instance.addObserver(this);
+    _nav = context.read<NavigationController>();
+    _nav!.addListener(_updateRefreshTimer);
     _fetchBoard();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _nav?.removeListener(_updateRefreshTimer);
     _refreshTimer?.cancel();
     _tabController.dispose();
     super.dispose();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appInForeground = state == AppLifecycleState.resumed;
+    _updateRefreshTimer();
+  }
+
+  /// Auto-refresh only runs while the board tab is on screen and the app is
+  /// in the foreground, so a board left open never spends API quota unseen.
+  bool get _isVisible => _appInForeground && _nav?.current == AppTab.board;
+
+  void _updateRefreshTimer() {
+    if (!mounted) return;
+    final shouldRun = _autoRefresh && _isVisible;
+    if (!shouldRun) {
+      _refreshTimer?.cancel();
+      _refreshTimer = null;
+      return;
+    }
+    if (_refreshTimer != null) return;
+    final interval = Duration(seconds: context.read<AppConfig>().autoRefreshInterval);
+    _refreshTimer = Timer.periodic(interval, (_) => _fetchBoard(showIndicator: false));
+    // Catch up straight away when coming back to a stale board.
+    final last = _lastFetch;
+    if (last == null || DateTime.now().difference(last) >= interval) {
+      _fetchBoard(showIndicator: false);
+    }
+  }
+
   void _toggleAutoRefresh(bool val) {
     setState(() => _autoRefresh = val);
     _refreshTimer?.cancel();
-    if (_autoRefresh) {
-      final config = Provider.of<AppConfig>(context, listen: false);
-      _refreshTimer = Timer.periodic(
-        Duration(seconds: config.autoRefreshInterval),
-        (_) => _fetchBoard(showIndicator: false),
-      );
-    }
+    _refreshTimer = null;
+    _updateRefreshTimer();
   }
 
   bool _locatingGps = false;
@@ -95,16 +137,17 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
     if (loc.isSuccess && loc.lat != null && loc.lon != null) {
       _currentLat = loc.lat;
       _currentLon = loc.lon;
-      final config = Provider.of<AppConfig>(context, listen: false);
-      final client = RejseplanenApiClient(config);
+      final habits = context.read<HabitsStore>();
+      final client = context.read<RejseplanenApiClient>();
       final res = await client.nearbyStops(loc.lat!, loc.lon!, maxNo: 6);
+      if (!mounted) return;
       if (mounted) {
         setState(() => _locatingGps = false);
         if (res.data.isNotEmpty) {
           final nearest = res.data.first;
-          config.recordBoardStationView(nearest);
+          habits.recordBoardStationView(nearest);
           setState(() => _currentStation = nearest);
-          _fetchBoard();
+          unawaited(_fetchBoard());
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text("${I18n.t(context, "station_get_current_location")}: ${nearest.name}"),
@@ -112,66 +155,48 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
             ),
           );
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(I18n.t(context, "station_empty_nearby"))),
-          );
+          final key = res.failure?.messageKey ?? "station_empty_nearby";
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(I18n.t(context, key))));
         }
       }
     } else {
       if (mounted) {
         setState(() => _locatingGps = false);
         final errKey = loc.errorKey ?? "location_error";
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(I18n.t(context, errKey))),
-        );
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(I18n.t(context, errKey))));
       }
     }
   }
 
   Future<void> _fetchBoard({bool showIndicator = true}) async {
+    final seq = ++_requestSeq;
     if (showIndicator) {
-      setState(() {
-        _isLoading = true;
-        _errorMessage = null;
-      });
+      setState(() => _isLoading = true);
     }
 
-    final config = Provider.of<AppConfig>(context, listen: false);
-    final client = RejseplanenApiClient(config);
+    final client = context.read<RejseplanenApiClient>();
     final isArrival = _tabController.index == 1;
 
-    // Always fetch all transit modes so client-side filter chips switch instantaneously
-    if (isArrival) {
-      final res = await client.getArrivalBoard(
-        _currentStation.id,
-        useTrain: true,
-        useMetro: true,
-        useBus: true,
-      );
-      if (mounted) {
-        setState(() {
+    // Always fetch all transit modes so the filter chips switch instantly.
+    final res = isArrival
+        ? await client.getArrivalBoard(_currentStation.id)
+        : await client.getDepartureBoard(_currentStation.id);
+
+    if (!mounted || seq != _requestSeq) return;
+    setState(() {
+      // On a failed refresh keep showing the previous list, but surface the failure.
+      final keepOld = res.hasFailure && res.data.isEmpty && !showIndicator;
+      if (!keepOld) {
+        if (isArrival) {
           _arrivals = res.data;
-          _isMock = res.isMock;
-          _errorMessage = res.error;
-          _isLoading = false;
-        });
-      }
-    } else {
-      final res = await client.getDepartureBoard(
-        _currentStation.id,
-        useTrain: true,
-        useMetro: true,
-        useBus: true,
-      );
-      if (mounted) {
-        setState(() {
+        } else {
           _departures = res.data;
-          _isMock = res.isMock;
-          _errorMessage = res.error;
-          _isLoading = false;
-        });
+        }
       }
-    }
+      _lastResult = res;
+      _lastFetch = DateTime.now();
+      _isLoading = false;
+    });
   }
 
   bool _matchesMode(Departure item, String mode) {
@@ -200,11 +225,12 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final config = Provider.of<AppConfig>(context);
+    final config = context.watch<FavoritesStore>();
+    final habits = context.watch<HabitsStore>();
     final isArrival = _tabController.index == 1;
     final currentList = isArrival ? _arrivals : _departures;
 
-    int countAll = currentList.length;
+    final int countAll = currentList.length;
     int countTrain = 0;
     int countMetro = 0;
     int countBus = 0;
@@ -238,6 +264,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
             onPressed: () => _toggleAutoRefresh(!_autoRefresh),
           ),
           IconButton(
+            tooltip: I18n.t(context, "a11y_refresh"),
             icon: const Icon(Icons.refresh),
             onPressed: () => _fetchBoard(),
           ),
@@ -255,9 +282,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
           // Station Selection & Smart Station Card
           Container(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceVariant.withOpacity(0.35),
-            ),
+            decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -267,14 +292,12 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
                       child: InkWell(
                         borderRadius: BorderRadius.circular(10),
                         onTap: () async {
-                          final s = await StationPickerModal.show(context,
-                              title: I18n.t(context, "board_station"));
-                          if (s != null) {
-                            final config = Provider.of<AppConfig>(context, listen: false);
-                            config.addRecentStation(s);
-                            config.recordBoardStationView(s);
+                          final s = await StationPickerModal.show(context, title: I18n.t(context, "board_station"));
+                          if (s != null && context.mounted) {
+                            context.read<FavoritesStore>().addRecentStation(s);
+                            context.read<HabitsStore>().recordBoardStationView(s);
                             setState(() => _currentStation = s);
-                            _fetchBoard();
+                            unawaited(_fetchBoard());
                           }
                         },
                         child: Container(
@@ -282,7 +305,9 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
                           decoration: BoxDecoration(
                             color: theme.scaffoldBackgroundColor,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: Colors.grey.withOpacity(0.25)),
+                            border: Border.all(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.25),
+                            ),
                           ),
                           child: Row(
                             children: [
@@ -295,7 +320,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                              Icon(Icons.arrow_drop_down, color: Theme.of(context).colorScheme.onSurfaceVariant),
                             ],
                           ),
                         ),
@@ -304,11 +329,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
                     const SizedBox(width: 8),
                     IconButton.filledTonal(
                       icon: _locatingGps
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.my_location, size: 20),
                       tooltip: I18n.t(context, "station_get_current_location"),
                       onPressed: _locatingGps ? null : _locateCurrentStation,
@@ -325,9 +346,9 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
                           config.removeFavoriteStation(_currentStation.id);
                         } else {
                           config.addFavoriteStation(_currentStation);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(I18n.t(context, "saved_to_fav"))),
-                          );
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: Text(I18n.t(context, "saved_to_fav"))));
                         }
                       },
                     ),
@@ -347,7 +368,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
                 ),
                 Builder(
                   builder: (context) {
-                    final smartStations = config.smartService.predictBoardStations(
+                    final smartStations = habits.smartService.predictBoardStations(
                       favoriteStations: config.favoriteStations,
                       recentStations: config.recentStations,
                       currentLat: _currentLat,
@@ -366,7 +387,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.grey.shade600,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -390,7 +411,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
                                   ),
                                   onPressed: () {
                                     if (pred.station.name != _currentStation.name) {
-                                      config.recordBoardStationView(pred.station);
+                                      habits.recordBoardStationView(pred.station);
                                       setState(() => _currentStation = pred.station);
                                       _fetchBoard();
                                     }
@@ -426,27 +447,32 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
 
           if (_isLoading) const LinearProgressIndicator(),
 
-          if (_errorMessage != null)
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
-            ),
+          if (_lastResult != null) DataStatusBanner.of(_lastResult!, onRetry: () => _fetchBoard()),
 
           // Board list
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => _fetchBoard(),
               child: filteredList.isEmpty && !_isLoading
-                  ? Center(
-                      child: Text(
-                        I18n.t(context, "board_no_departures"),
-                        style: TextStyle(color: Colors.grey.shade600),
-                      ),
+                  ? ListView(
+                      // Scrollable so pull-to-refresh also works on an empty board.
+                      children: [
+                        const SizedBox(height: 120),
+                        Center(
+                          child: Text(
+                            I18n.t(
+                              context,
+                              _lastResult?.hasFailure == true ? "board_no_departures" : "board_no_departures_live",
+                            ),
+                            style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+                          ),
+                        ),
+                      ],
                     )
                   : ListView.separated(
                       padding: const EdgeInsets.only(bottom: 100),
                       itemCount: filteredList.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (ctx, i) {
                         final item = filteredList[i];
                         return _buildBoardTile(context, item);
@@ -460,38 +486,39 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
   }
 
   Widget _buildBoardTile(BuildContext context, Departure item) {
-    Color statusColor = Colors.green;
+    final palette = StatusPalette.of(context);
+    Color statusColor = palette.good;
     String statusText = I18n.t(context, "status_ontime");
 
     if (item.isCancelled) {
-      statusColor = Colors.red;
+      statusColor = palette.bad;
       statusText = I18n.t(context, "status_cancelled");
+    } else if (item.isPartCancelled) {
+      statusColor = palette.bad;
+      statusText = I18n.t(context, "status_part_cancelled");
+    } else if (!item.hasRealtime) {
+      // No prognosis from the API: we do not know whether it is on time.
+      statusColor = Theme.of(context).colorScheme.onSurfaceVariant;
+      statusText = I18n.t(context, "status_scheduled");
     } else if (item.isDelayed) {
-      statusColor = Colors.red;
+      statusColor = palette.bad;
       statusText = "+${item.delay}m";
     } else if (item.delay > 0) {
-      statusColor = Colors.orange;
+      statusColor = palette.warn;
       statusText = "+${item.delay}m";
     }
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       onTap: () {
-        JourneyDetailSheet.show(
-          context,
-          departure: item,
-          currentStation: _currentStation.name,
-        );
+        JourneyDetailSheet.show(context, departure: item, currentStation: _currentStation.name);
       },
-      trailing: const Icon(Icons.chevron_right, size: 20, color: Colors.grey),
+      trailing: Icon(Icons.chevron_right, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
       leading: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 40, maxWidth: 84),
         child: Align(
           alignment: Alignment.centerLeft,
-          child: TransitBadge(
-            text: item.name,
-            typeCode: item.type,
-          ),
+          child: TransitBadge(text: item.name, typeCode: item.type),
         ),
       ),
       title: Row(
@@ -507,7 +534,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: Colors.blueGrey.withOpacity(0.12),
+                color: Colors.blueGrey.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
@@ -533,27 +560,19 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
             const SizedBox(width: 6),
             Text(
               item.rtTime,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: statusColor,
-              ),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: statusColor),
             ),
           ],
           const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
             decoration: BoxDecoration(
-              color: statusColor.withOpacity(0.12),
+              color: statusColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
               statusText,
-              style: TextStyle(
-                fontSize: 11,
-                color: statusColor,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 11, color: statusColor, fontWeight: FontWeight.bold),
             ),
           ),
           if (item.messages.isNotEmpty) ...[
@@ -561,11 +580,11 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
             Expanded(
               child: Text(
                 item.messages,
-                style: TextStyle(fontSize: 11, color: Colors.orange.shade800),
+                style: TextStyle(fontSize: 11, color: StatusPalette.of(context).warn),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-          ]
+          ],
         ],
       ),
     );
@@ -579,11 +598,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
     return FilterChip(
       selected: isSelected,
       showCheckmark: false,
-      avatar: Icon(
-        icon,
-        size: 16,
-        color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.primary,
-      ),
+      avatar: Icon(icon, size: 16, color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.primary),
       label: Text(
         displayLabel,
         style: TextStyle(
@@ -594,7 +609,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
       ),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
       visualDensity: VisualDensity.compact,
-      backgroundColor: theme.colorScheme.surfaceVariant.withOpacity(0.35),
+      backgroundColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
       selectedColor: theme.colorScheme.primary,
       onSelected: (_) {
         setState(() => _selectedMode = mode);

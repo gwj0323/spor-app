@@ -1,0 +1,1243 @@
+{
+ "Trip": [
+  {
+   "Origin": {
+    "Notes": {
+     "Note": [
+      {
+       "key": "FB",
+       "type": "A"
+      },
+      {
+       "value": "FL",
+       "key": "OZ",
+       "type": "I",
+       "txtN": "FL"
+      },
+      {
+       "value": "8600646///741,74/",
+       "key": "TE",
+       "type": "I",
+       "txtN": "8600646///741,74/"
+      },
+      {
+       "value": "1001",
+       "key": "TN",
+       "type": "I",
+       "txtN": "1001"
+      },
+      {
+       "value": "TH",
+       "key": "TP",
+       "type": "I",
+       "txtN": "TH"
+      },
+      {
+       "value": "DOT 1",
+       "key": "TR",
+       "type": "I",
+       "txtN": "DOT 1"
+      },
+      {
+       "value": "1",
+       "key": "TW",
+       "type": "I",
+       "txtN": "1"
+      }
+     ]
+    },
+    "rtPlatform": {
+     "type": "PL",
+     "text": "4"
+    },
+    "name": "Nørreport St.",
+    "type": "ST",
+    "id": "A=1@O=Nørreport St.@X=12571351@Y=55683050@U=86@L=8600646@",
+    "extId": "8600646",
+    "lon": 12.571351,
+    "lat": 55.68305,
+    "routeIdx": 7,
+    "prognosisType": "PROGNOSED",
+    "time": "16:41:00",
+    "date": "2026-12-14",
+    "rtTrack": "4",
+    "isMainMast": true,
+    "minimumChangeDuration": "PT4M"
+   },
+   "Destination": {
+    "Notes": {
+     "Note": [
+      {
+       "key": "FB",
+       "type": "A"
+      },
+      {
+       "value": "8600512///741,74/",
+       "key": "TE",
+       "type": "I",
+       "txtN": "8600512///741,74/"
+      },
+      {
+       "value": "2001",
+       "key": "TN",
+       "type": "I",
+       "txtN": "2001"
+      },
+      {
+       "value": "FYNTOG",
+       "key": "TP",
+       "type": "I",
+       "txtN": "FYNTOG"
+      },
+      {
+       "value": "FYN 001",
+       "key": "TR",
+       "type": "I",
+       "txtN": "FYN 001"
+      },
+      {
+       "value": "1",
+       "key": "TW",
+       "type": "I",
+       "txtN": "1"
+      },
+      {
+       "value": "200",
+       "key": "en",
+       "type": "I",
+       "txtN": "200"
+      },
+      {
+       "value": "200",
+       "key": "ev",
+       "type": "I",
+       "txtN": "200"
+      }
+     ]
+    },
+    "platform": {
+     "type": "PL",
+     "text": "5"
+    },
+    "rtPlatform": {
+     "type": "PL",
+     "text": "5"
+    },
+    "name": "Odense St.",
+    "type": "ST",
+    "id": "A=1@O=Odense St.@X=10386739@Y=55401778@U=86@L=8600512@",
+    "extId": "8600512",
+    "lon": 10.386739,
+    "lat": 55.401778,
+    "routeIdx": 12,
+    "prognosisType": "PROGNOSED",
+    "time": "18:02:00",
+    "date": "2026-12-14",
+    "track": "5",
+    "rtTime": "18:03:00",
+    "rtDate": "2026-12-14",
+    "rtTrack": "5",
+    "isMainMast": true,
+    "minimumChangeDuration": "PT5M"
+   },
+   "Notes": {
+    "Note": [
+     {
+      "key": "text.realtime.connection.irregular",
+      "type": "R"
+     }
+    ]
+   },
+   "ServiceDays": [
+    {
+     "planningPeriodBegin": "2026-12-14",
+     "planningPeriodEnd": "2027-03-10",
+     "sDaysR": "ikke altid",
+     "sDaysI": "14., 15. dec",
+     "sDaysB": "C000000000000000000000"
+    }
+   ],
+   "LegList": {
+    "Leg": [
+     {
+      "Origin": {
+       "Notes": {
+        "Note": [
+         {
+          "key": "FB",
+          "type": "A"
+         },
+         {
+          "value": "FL",
+          "key": "OZ",
+          "type": "I",
+          "txtN": "FL"
+         },
+         {
+          "value": "8600646///741,74/",
+          "key": "TE",
+          "type": "I",
+          "txtN": "8600646///741,74/"
+         },
+         {
+          "value": "1001",
+          "key": "TN",
+          "type": "I",
+          "txtN": "1001"
+         },
+         {
+          "value": "TH",
+          "key": "TP",
+          "type": "I",
+          "txtN": "TH"
+         },
+         {
+          "value": "DOT 1",
+          "key": "TR",
+          "type": "I",
+          "txtN": "DOT 1"
+         },
+         {
+          "value": "1",
+          "key": "TW",
+          "type": "I",
+          "txtN": "1"
+         }
+        ]
+       },
+       "rtPlatform": {
+        "type": "PL",
+        "text": "4"
+       },
+       "name": "Nørreport St.",
+       "type": "ST",
+       "id": "A=1@O=Nørreport St.@X=12571351@Y=55683050@U=86@L=8600646@",
+       "extId": "8600646",
+       "lon": 12.571351,
+       "lat": 55.68305,
+       "routeIdx": 7,
+       "prognosisType": "PROGNOSED",
+       "time": "16:41:00",
+       "date": "2026-12-14",
+       "rtTrack": "4",
+       "isMainMast": true,
+       "minimumChangeDuration": "PT4M"
+      },
+      "Destination": {
+       "Notes": {
+        "Note": [
+         {
+          "key": "FB",
+          "type": "A"
+         },
+         {
+          "value": "FL",
+          "key": "OZ",
+          "type": "I",
+          "txtN": "FL"
+         },
+         {
+          "value": "8600626///741,74/",
+          "key": "TE",
+          "type": "I",
+          "txtN": "8600626///741,74/"
+         },
+         {
+          "value": "1001",
+          "key": "TN",
+          "type": "I",
+          "txtN": "1001"
+         },
+         {
+          "value": "TH",
+          "key": "TP",
+          "type": "I",
+          "txtN": "TH"
+         },
+         {
+          "value": "DOT 1",
+          "key": "TR",
+          "type": "I",
+          "txtN": "DOT 1"
+         },
+         {
+          "value": "1",
+          "key": "TW",
+          "type": "I",
+          "txtN": "1"
+         }
+        ]
+       },
+       "rtPlatform": {
+        "type": "PL",
+        "text": "11-12"
+       },
+       "name": "København H",
+       "type": "ST",
+       "id": "A=1@O=København H@X=12565472@Y=55672911@U=86@L=8600626@",
+       "extId": "8600626",
+       "lon": 12.565472,
+       "lat": 55.672911,
+       "routeIdx": 9,
+       "prognosisType": "CALCULATED",
+       "time": "16:46:00",
+       "date": "2026-12-14",
+       "scheduledTimeChanged": true,
+       "rtTrack": "11-12",
+       "isMainMast": true,
+       "minimumChangeDuration": "PT6M"
+      },
+      "Notes": {
+       "Note": [
+        {
+         "value": "Toget har lav indstigning",
+         "key": "BE",
+         "type": "A",
+         "priority": 0,
+         "routeIdxFrom": 7,
+         "routeIdxTo": 9,
+         "txtN": "Toget har lav indstigning"
+        },
+        {
+         "value": "Cykelmedtagning gratis",
+         "key": "FR",
+         "type": "A",
+         "priority": 99,
+         "routeIdxFrom": 7,
+         "routeIdxTo": 9,
+         "txtN": "Cykelmedtagning gratis"
+        },
+        {
+         "value": "Cykel af-/påstigning ikke mulig på Nørreport i myldretid på hverdage",
+         "key": "F+",
+         "type": "A",
+         "priority": 350,
+         "routeIdxFrom": 7,
+         "routeIdxTo": 7,
+         "txtN": "Cykel af-/påstigning ikke mulig på Nørreport i myldretid på hverdage"
+        },
+        {
+         "value": "f68b1f",
+         "key": "CT",
+         "type": "I",
+         "routeIdxFrom": 7,
+         "routeIdxTo": 9,
+         "txtN": "f68b1f"
+        }
+       ]
+      },
+      "JourneyDetailRef": {
+       "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#54884#TA#0#DA#141226#1S#8600659#1T#1623#LS#8600714#LT#1733#PU#86#RT#3#CA#006#ZE#C#ZB#C#PC#4#FR#8600659#FT#1623#TO#8600714#TT#1733#"
+      },
+      "JourneyStatus": "P",
+      "Product": [
+       {
+        "icon": {
+         "foregroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "hex": "#FFFFFF"
+         },
+         "backgroundColor": {
+          "r": 246,
+          "g": 139,
+          "b": 31,
+          "hex": "#F68B1F"
+         },
+         "res": "prod_comm"
+        },
+        "operatorInfo": {
+         "name": "DSB S-tog",
+         "nameS": "DSB",
+         "nameN": "DSB",
+         "nameL": "DSB S-tog"
+        },
+        "himId": [
+         "RP_HIM5_FREETEXT_132125",
+         "RP_HIM5_FREETEXT_154582",
+         "RP_HIM5_FREETEXT_156241",
+         "RP_HIM5_FREETEXT_156296",
+         "RP_HIM5_FREETEXT_156297",
+         "RP_HIM5_FREETEXT_156303"
+        ],
+        "name": "C",
+        "internalName": "C",
+        "displayNumber": "C",
+        "num": "631250",
+        "line": "C",
+        "lineId": "006_000022_C",
+        "catOut": "S-Tog",
+        "catIn": "006",
+        "catCode": "4",
+        "cls": "16",
+        "catOutS": "006",
+        "catOutL": "S-Tog",
+        "operatorCode": "DSB",
+        "operator": "DSB S-tog",
+        "admin": "000022",
+        "routeIdxFrom": 7,
+        "routeIdxTo": 9,
+        "matchId": "C"
+       }
+      ],
+      "Stops": {
+       "Stop": [
+        {
+         "Notes": {
+          "Note": [
+           {
+            "key": "FB",
+            "type": "A"
+           },
+           {
+            "value": "FL",
+            "key": "OZ",
+            "type": "I",
+            "txtN": "FL"
+           },
+           {
+            "value": "8600646///741,74/",
+            "key": "TE",
+            "type": "I",
+            "txtN": "8600646///741,74/"
+           },
+           {
+            "value": "1001",
+            "key": "TN",
+            "type": "I",
+            "txtN": "1001"
+           },
+           {
+            "value": "TH",
+            "key": "TP",
+            "type": "I",
+            "txtN": "TH"
+           },
+           {
+            "value": "DOT 1",
+            "key": "TR",
+            "type": "I",
+            "txtN": "DOT 1"
+           },
+           {
+            "value": "1",
+            "key": "TW",
+            "type": "I",
+            "txtN": "1"
+           }
+          ]
+         },
+         "rtDepPlatform": {
+          "type": "PL",
+          "text": "4"
+         },
+         "name": "Nørreport St.",
+         "id": "A=1@O=Nørreport St.@X=12571351@Y=55683050@U=86@L=8600646@",
+         "extId": "8600646",
+         "routeIdx": 7,
+         "lon": 12.571351,
+         "lat": 55.68305,
+         "depPrognosisType": "PROGNOSED",
+         "depTime": "16:41:00",
+         "depDate": "2026-12-14",
+         "rtDepTrack": "4",
+         "isMainMast": true,
+         "depDir": "Frederikssund St.",
+         "minimumChangeDuration": "PT4M"
+        },
+        {
+         "Notes": {
+          "Note": [
+           {
+            "key": "FB",
+            "type": "A"
+           },
+           {
+            "value": "FL",
+            "key": "OZ",
+            "type": "I",
+            "txtN": "FL"
+           },
+           {
+            "value": "1001",
+            "key": "TN",
+            "type": "I",
+            "txtN": "1001"
+           },
+           {
+            "value": "TH",
+            "key": "TP",
+            "type": "I",
+            "txtN": "TH"
+           },
+           {
+            "value": "DOT 1",
+            "key": "TR",
+            "type": "I",
+            "txtN": "DOT 1"
+           },
+           {
+            "value": "1",
+            "key": "TW",
+            "type": "I",
+            "txtN": "1"
+           }
+          ]
+         },
+         "rtArrPlatform": {
+          "type": "PL",
+          "text": "4"
+         },
+         "rtDepPlatform": {
+          "type": "PL",
+          "text": "4"
+         },
+         "name": "Vesterport St.",
+         "id": "A=1@O=Vesterport St.@X=12562380@Y=55675868@U=86@L=8600645@",
+         "extId": "8600645",
+         "routeIdx": 8,
+         "lon": 12.56238,
+         "lat": 55.675868,
+         "arrPrognosisType": "CALCULATED",
+         "depPrognosisType": "CALCULATED",
+         "depTime": "16:43:00",
+         "depDate": "2026-12-14",
+         "arrTime": "16:43:00",
+         "arrDate": "2026-12-14",
+         "rtArrTrack": "4",
+         "rtDepTrack": "4",
+         "isMainMast": true,
+         "minimumChangeDuration": "PT4M"
+        },
+        {
+         "Notes": {
+          "Note": [
+           {
+            "key": "FB",
+            "type": "A"
+           },
+           {
+            "value": "FL",
+            "key": "OZ",
+            "type": "I",
+            "txtN": "FL"
+           },
+           {
+            "value": "8600626///741,74/",
+            "key": "TE",
+            "type": "I",
+            "txtN": "8600626///741,74/"
+           },
+           {
+            "value": "1001",
+            "key": "TN",
+            "type": "I",
+            "txtN": "1001"
+           },
+           {
+            "value": "TH",
+            "key": "TP",
+            "type": "I",
+            "txtN": "TH"
+           },
+           {
+            "value": "DOT 1",
+            "key": "TR",
+            "type": "I",
+            "txtN": "DOT 1"
+           },
+           {
+            "value": "1",
+            "key": "TW",
+            "type": "I",
+            "txtN": "1"
+           }
+          ]
+         },
+         "rtArrPlatform": {
+          "type": "PL",
+          "text": "11-12"
+         },
+         "name": "København H",
+         "id": "A=1@O=København H@X=12565472@Y=55672911@U=86@L=8600626@",
+         "extId": "8600626",
+         "routeIdx": 9,
+         "lon": 12.565472,
+         "lat": 55.672911,
+         "arrPrognosisType": "CALCULATED",
+         "arrTime": "16:46:00",
+         "arrDate": "2026-12-14",
+         "scheduledArrTimeChanged": true,
+         "rtArrTrack": "11-12",
+         "isMainMast": true,
+         "minimumChangeDuration": "PT6M"
+        }
+       ]
+      },
+      "JourneyDetail": {
+       "dayOfOperation": "2026-12-14",
+       "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#54884#TA#0#DA#141226#1S#8600659#1T#1623#LS#8600714#LT#1733#PU#86#RT#3#CA#006#ZE#C#ZB#C#PC#4#FR#8600659#FT#1623#TO#8600714#TT#1733#"
+      },
+      "id": "C-0:000",
+      "idx": 0,
+      "name": "C",
+      "number": "C",
+      "category": "006",
+      "type": "JNY",
+      "reachable": true,
+      "waitingState": "UNDEF",
+      "direction": "Frederikssund St.",
+      "directionFlag": "0",
+      "duration": "PT5M",
+      "minimumChangeDuration": "PT6M"
+     },
+     {
+      "Origin": {
+       "Notes": {
+        "Note": [
+         {
+          "key": "FB",
+          "type": "A"
+         },
+         {
+          "value": "FL",
+          "key": "OZ",
+          "type": "I",
+          "txtN": "FL"
+         },
+         {
+          "value": "8600626///741,74/",
+          "key": "TE",
+          "type": "I",
+          "txtN": "8600626///741,74/"
+         },
+         {
+          "value": "1001",
+          "key": "TN",
+          "type": "I",
+          "txtN": "1001"
+         },
+         {
+          "value": "TH",
+          "key": "TP",
+          "type": "I",
+          "txtN": "TH"
+         },
+         {
+          "value": "DOT 1",
+          "key": "TR",
+          "type": "I",
+          "txtN": "DOT 1"
+         },
+         {
+          "value": "1",
+          "key": "TW",
+          "type": "I",
+          "txtN": "1"
+         }
+        ]
+       },
+       "platform": {
+        "type": "PL",
+        "text": "5"
+       },
+       "rtPlatform": {
+        "type": "PL",
+        "text": "4"
+       },
+       "name": "København H",
+       "type": "ST",
+       "id": "A=1@O=København H@X=12565472@Y=55672911@U=86@L=8600626@",
+       "extId": "8600626",
+       "lon": 12.565472,
+       "lat": 55.672911,
+       "routeIdx": 3,
+       "prognosisType": "PROGNOSED",
+       "time": "16:52:00",
+       "date": "2026-12-14",
+       "track": "5",
+       "rtTime": "16:53:00",
+       "rtDate": "2026-12-14",
+       "rtTrack": "4",
+       "isMainMast": true,
+       "minimumChangeDuration": "PT6M"
+      },
+      "Destination": {
+       "Notes": {
+        "Note": [
+         {
+          "key": "FB",
+          "type": "A"
+         },
+         {
+          "value": "8600512///741,74/",
+          "key": "TE",
+          "type": "I",
+          "txtN": "8600512///741,74/"
+         },
+         {
+          "value": "2001",
+          "key": "TN",
+          "type": "I",
+          "txtN": "2001"
+         },
+         {
+          "value": "FYNTOG",
+          "key": "TP",
+          "type": "I",
+          "txtN": "FYNTOG"
+         },
+         {
+          "value": "FYN 001",
+          "key": "TR",
+          "type": "I",
+          "txtN": "FYN 001"
+         },
+         {
+          "value": "1",
+          "key": "TW",
+          "type": "I",
+          "txtN": "1"
+         },
+         {
+          "value": "200",
+          "key": "en",
+          "type": "I",
+          "txtN": "200"
+         },
+         {
+          "value": "200",
+          "key": "ev",
+          "type": "I",
+          "txtN": "200"
+         }
+        ]
+       },
+       "platform": {
+        "type": "PL",
+        "text": "5"
+       },
+       "rtPlatform": {
+        "type": "PL",
+        "text": "5"
+       },
+       "name": "Odense St.",
+       "type": "ST",
+       "id": "A=1@O=Odense St.@X=10386739@Y=55401778@U=86@L=8600512@",
+       "extId": "8600512",
+       "lon": 10.386739,
+       "lat": 55.401778,
+       "routeIdx": 12,
+       "prognosisType": "PROGNOSED",
+       "time": "18:02:00",
+       "date": "2026-12-14",
+       "track": "5",
+       "rtTime": "18:03:00",
+       "rtDate": "2026-12-14",
+       "rtTrack": "5",
+       "isMainMast": true,
+       "minimumChangeDuration": "PT5M"
+      },
+      "Notes": {
+       "Note": [
+        {
+         "value": "Cykelreservering kræves",
+         "key": "CR",
+         "type": "A",
+         "priority": 0,
+         "routeIdxFrom": 3,
+         "routeIdxTo": 12,
+         "txtN": "Cykelreservering kræves"
+        },
+        {
+         "value": "Reservering anbefales",
+         "key": "RE",
+         "type": "A",
+         "priority": 0,
+         "routeIdxFrom": 3,
+         "routeIdxTo": 12,
+         "txtN": "Reservering anbefales"
+        },
+        {
+         "value": "Mulighed for internet",
+         "key": "TD",
+         "type": "A",
+         "priority": 200,
+         "routeIdxFrom": 3,
+         "routeIdxTo": 12,
+         "txtN": "Mulighed for internet"
+        },
+        {
+         "value": "63",
+         "key": "FD",
+         "type": "I",
+         "routeIdxFrom": 3,
+         "routeIdxTo": 12,
+         "txtN": "63"
+        },
+        {
+         "value": "fdba58",
+         "key": "CT",
+         "type": "I",
+         "routeIdxFrom": 3,
+         "routeIdxTo": 12,
+         "txtN": "fdba58"
+        },
+        {
+         "value": "000000",
+         "key": "CF",
+         "type": "I",
+         "routeIdxFrom": 3,
+         "routeIdxTo": 12,
+         "txtN": "000000"
+        }
+       ]
+      },
+      "JourneyDetailRef": {
+       "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#1494#TA#0#DA#141226#1S#8600858#1T#1626#LS#8600020#LT#2053#PU#86#RT#1#CA#002#ZE#63#ZB#ICL 63#PC#1#FR#8600858#FT#1626#TO#8600020#TT#2053#"
+      },
+      "Messages": {
+       "Message": [
+        {
+         "affectedStops": {
+          "StopLocation": [
+           {
+            "LocationNotes": {
+             "LocationNote": [
+              {
+               "value": "",
+               "key": "FB",
+               "type": "A",
+               "txtN": ""
+              },
+              {
+               "value": "RK+OD",
+               "key": "AS",
+               "type": "I",
+               "txtN": "RK+OD"
+              },
+              {
+               "value": "ST+OVD",
+               "key": "AS",
+               "type": "I",
+               "txtN": "ST+OVD"
+              },
+              {
+               "value": "FL",
+               "key": "OZ",
+               "type": "I",
+               "txtN": "FL"
+              },
+              {
+               "value": "8600858//1//",
+               "key": "TE",
+               "type": "I",
+               "txtN": "8600858//1//"
+              },
+              {
+               "value": "1004",
+               "key": "TN",
+               "type": "I",
+               "txtN": "1004"
+              },
+              {
+               "value": "TH",
+               "key": "TP",
+               "type": "I",
+               "txtN": "TH"
+              },
+              {
+               "value": "DOT 4",
+               "key": "TR",
+               "type": "I",
+               "txtN": "DOT 4"
+              },
+              {
+               "value": "4",
+               "key": "TW",
+               "type": "I",
+               "txtN": "4"
+              }
+             ]
+            },
+            "id": "A=1@O=Københavns Lufthavn St. (tog)@X=12647688@Y=55629565@U=86@L=8600858@",
+            "extId": "8600858",
+            "isMainMast": true,
+            "name": "Københavns Lufthavn St. (tog)",
+            "lon": 12.647688,
+            "lat": 55.629565,
+            "products": 15
+           },
+           {
+            "LocationNotes": {
+             "LocationNote": [
+              {
+               "value": "",
+               "key": "FB",
+               "type": "A",
+               "txtN": ""
+              },
+              {
+               "value": "8600053///741,74/",
+               "key": "TE",
+               "type": "I",
+               "txtN": "8600053///741,74/"
+              },
+              {
+               "value": "4301",
+               "key": "TN",
+               "type": "I",
+               "txtN": "4301"
+              },
+              {
+               "value": "MTO",
+               "key": "TP",
+               "type": "I",
+               "txtN": "MTO"
+              },
+              {
+               "value": "MT 301",
+               "key": "TR",
+               "type": "I",
+               "txtN": "MT 301"
+              },
+              {
+               "value": "301",
+               "key": "TW",
+               "type": "I",
+               "txtN": "301"
+              },
+              {
+               "value": "200",
+               "key": "en",
+               "type": "I",
+               "txtN": "200"
+              },
+              {
+               "value": "200",
+               "key": "ev",
+               "type": "I",
+               "txtN": "200"
+              }
+             ]
+            },
+            "id": "A=1@O=Aarhus H@X=10204761@Y=56150444@U=86@L=8600053@",
+            "extId": "8600053",
+            "isMainMast": true,
+            "name": "Aarhus H",
+            "lon": 10.204761,
+            "lat": 56.150444,
+            "products": 15
+           }
+          ]
+         },
+         "validFromStop": {
+          "name": "Københavns Lufthavn St. (tog)",
+          "id": "A=1@O=Københavns Lufthavn St. (tog)@X=12647688@Y=55629565@U=86@L=8600858@",
+          "extId": "8600858",
+          "routeIdx": 0,
+          "lon": 12.647688,
+          "lat": 55.629565,
+          "minimumChangeDuration": "PT4M"
+         },
+         "validToStop": {
+          "name": "Aarhus H",
+          "id": "A=1@O=Aarhus H@X=10204761@Y=56150444@U=86@L=8600053@",
+          "extId": "8600053",
+          "routeIdx": 32,
+          "lon": 10.204761,
+          "lat": 56.150444,
+          "minimumChangeDuration": "PT6M"
+         },
+         "channel": [
+          {
+           "name": "TIMETABLE",
+           "validFromTime": "16:05:58",
+           "validFromDate": "2026-12-14",
+           "validToTime": "01:53:00",
+           "validToDate": "2026-12-15"
+          }
+         ],
+         "messageCategory": [
+          {
+           "id": 0,
+           "name": "generel information"
+          }
+         ],
+         "id": "156385",
+         "act": true,
+         "head": "ICL63kører med færre vogne mellem Kbh. Lufthavn og Aarhus H",
+         "text": "ICL 63 kører uden vognene 96-96 mellemKbh. Lufthavn og Aarhus H. Har du pladsbillet til én af disse vogne, kan du læse om dine muligheder på www.dsb.dk/aflystplads",
+         "company": "DSB",
+         "category": "0",
+         "products": 2,
+         "icon": "him_gen_info",
+         "routeIdxFrom": 0,
+         "routeIdxTo": 32,
+         "sTime": "16:26:00",
+         "sDate": "2026-12-14",
+         "eTime": "20:53:00",
+         "eDate": "2026-12-14",
+         "modTime": "16:05:59",
+         "modDate": "2026-12-14",
+         "dailyStartingAt": "00:00:00",
+         "dailyDuration": "PT23H59M0S"
+        }
+       ]
+      },
+      "JourneyStatus": "P",
+      "Product": [
+       {
+        "icon": {
+         "foregroundColor": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "hex": "#000000"
+         },
+         "backgroundColor": {
+          "r": 253,
+          "g": 186,
+          "b": 88,
+          "hex": "#FDBA58"
+         },
+         "res": "prod_ic"
+        },
+        "operatorInfo": {
+         "name": "DSB",
+         "nameS": "DSB",
+         "nameN": "DSB",
+         "nameL": "DSB"
+        },
+        "himId": [
+         "RP_HIM5_FREETEXT_132125",
+         "RP_HIM5_FREETEXT_155237",
+         "RP_HIM5_FREETEXT_155380",
+         "RP_HIM5_FREETEXT_155877",
+         "RP_HIM5_FREETEXT_156241",
+         "RP_HIM5_FREETEXT_156353",
+         "RP_HIM5_FREETEXT_156385"
+        ],
+        "name": "ICL 63",
+        "internalName": "ICL 63",
+        "displayNumber": "63",
+        "num": "63",
+        "line": "63",
+        "lineId": "002_000002_63",
+        "lineHidden": true,
+        "catOut": "ICL",
+        "catIn": "002",
+        "catCode": "1",
+        "cls": "2",
+        "catOutS": "002",
+        "catOutL": "ICL",
+        "operatorCode": "DSB",
+        "operator": "DSB",
+        "admin": "000002",
+        "routeIdxFrom": 3,
+        "routeIdxTo": 12,
+        "matchId": "63"
+       }
+      ],
+      "Stops": {
+       "Stop": [
+        {
+         "Notes": {
+          "Note": [
+           {
+            "key": "FB",
+            "type": "A"
+           },
+           {
+            "value": "FL",
+            "key": "OZ",
+            "type": "I",
+            "txtN": "FL"
+           },
+           {
+            "value": "8600626///741,74/",
+            "key": "TE",
+            "type": "I",
+            "txtN": "8600626///741,74/"
+           },
+           {
+            "value": "1001",
+            "key": "TN",
+            "type": "I",
+            "txtN": "1001"
+           },
+           {
+            "value": "TH",
+            "key": "TP",
+            "type": "I",
+            "txtN": "TH"
+           },
+           {
+            "value": "DOT 1",
+            "key": "TR",
+            "type": "I",
+            "txtN": "DOT 1"
+           },
+           {
+            "value": "1",
+            "key": "TW",
+            "type": "I",
+            "txtN": "1"
+           }
+          ]
+         },
+         "depPlatform": {
+          "type": "PL",
+          "text": "5"
+         },
+         "rtDepPlatform": {
+          "type": "PL",
+          "text": "4"
+         },
+         "name": "København H",
+         "id": "A=1@O=København H@X=12565472@Y=55672911@U=86@L=8600626@",
+         "extId": "8600626",
+         "routeIdx": 3,
+         "lon": 12.565472,
+         "lat": 55.672911,
+         "depPrognosisType": "PROGNOSED",
+         "depTime": "16:52:00",
+         "depDate": "2026-12-14",
+         "depTrack": "5",
+         "rtDepTime": "16:53:00",
+         "rtDepDate": "2026-12-14",
+         "rtDepTrack": "4",
+         "isMainMast": true,
+         "depDir": "Struer St. og Aalborg St.",
+         "minimumChangeDuration": "PT6M"
+        },
+        {
+         "Notes": {
+          "Note": [
+           {
+            "key": "FB",
+            "type": "A"
+           },
+           {
+            "value": "8600512///741,74/",
+            "key": "TE",
+            "type": "I",
+            "txtN": "8600512///741,74/"
+           },
+           {
+            "value": "2001",
+            "key": "TN",
+            "type": "I",
+            "txtN": "2001"
+           },
+           {
+            "value": "FYNTOG",
+            "key": "TP",
+            "type": "I",
+            "txtN": "FYNTOG"
+           },
+           {
+            "value": "FYN 001",
+            "key": "TR",
+            "type": "I",
+            "txtN": "FYN 001"
+           },
+           {
+            "value": "1",
+            "key": "TW",
+            "type": "I",
+            "txtN": "1"
+           },
+           {
+            "value": "200",
+            "key": "en",
+            "type": "I",
+            "txtN": "200"
+           },
+           {
+            "value": "200",
+            "key": "ev",
+            "type": "I",
+            "txtN": "200"
+           }
+          ]
+         },
+         "arrPlatform": {
+          "type": "PL",
+          "text": "5"
+         },
+         "rtArrPlatform": {
+          "type": "PL",
+          "text": "5"
+         },
+         "name": "Odense St.",
+         "id": "A=1@O=Odense St.@X=10386739@Y=55401778@U=86@L=8600512@",
+         "extId": "8600512",
+         "routeIdx": 12,
+         "lon": 10.386739,
+         "lat": 55.401778,
+         "arrPrognosisType": "PROGNOSED",
+         "arrTime": "18:02:00",
+         "arrDate": "2026-12-14",
+         "arrTrack": "5",
+         "rtArrTime": "18:03:00",
+         "rtArrDate": "2026-12-14",
+         "rtArrTrack": "5",
+         "isMainMast": true,
+         "minimumChangeDuration": "PT5M"
+        }
+       ]
+      },
+      "JourneyDetail": {
+       "dayOfOperation": "2026-12-14",
+       "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#1494#TA#0#DA#141226#1S#8600858#1T#1626#LS#8600020#LT#2053#PU#86#RT#1#CA#002#ZE#63#ZB#ICL 63#PC#1#FR#8600858#FT#1626#TO#8600020#TT#2053#"
+      },
+      "id": "C-0:001",
+      "idx": 1,
+      "name": "ICL 63",
+      "number": "63",
+      "category": "002",
+      "type": "JNY",
+      "reachable": true,
+      "waitingState": "UNDEF",
+      "direction": "Struer St. og Aalborg St.",
+      "directionFlag": "1",
+      "duration": "PT1H10M"
+     }
+    ]
+   },
+   "calculation": "INITIAL",
+   "TripStatus": {
+    "hintCode": 390
+   },
+   "hasDelayInfo": true,
+   "idx": 0,
+   "tripId": "C-0",
+   "ctxRecon": "¶HKI¶T$A=1@O=Nørreport St.@L=8600646@a=128@$A=1@O=København H@L=8600626@a=128@$202612141641$202612141646$C$$3$$$$$$§T$A=1@O=København H@L=8600626@a=128@$A=1@O=Odense St.@L=8600512@a=128@$202612141652$202612141802$ICL 63$$1$$$$$$¶KC¶#VE#2#CF#100#CA#0#CM#0#SICT#0#AM#16417#AM2#0#RT#20#¶KRCC¶#VE#1#MRTF#",
+   "duration": "PT1H21M",
+   "rtDuration": "PT1H22M",
+   "checksum": "41bcd7f0_3",
+   "checksumDti": "dac682db_3",
+   "checksumSave": "41bcd7f0_3",
+   "transferCount": 1
+  }
+ ],
+ "ResultStatus": {
+  "timeDiffCritical": false
+ },
+ "TechnicalMessages": {
+  "TechnicalMessage": [
+   {
+    "value": "2026-12-14 16:40:15",
+    "key": "requestTime"
+   }
+  ]
+ },
+ "serverVersion": "2.57.4.0",
+ "dialectVersion": "2.57-Rejseplanen",
+ "planRtTs": "2026-12-14T16:40:02.000+01:00",
+ "requestId": "ugmciqug448t9mwx",
+ "scrB": "3|OB|MTµ14µ3881µ3881µ3962µ3962µ0µ0µ485µ3880µ1µ0µ2µ0µ0µ-2147483648µ1µ2|PDHµb0b16599c8f28506eeb231890c7c57f2|RDµ14122026|RTµ164015|USµ1|RSµINIT",
+ "scrF": "3|OF|MTµ14µ3925µ3925µ4019µ4019µ0µ0µ605µ3882µ2µ0µ10µ0µ0µ-2147483648µ1µ2|PDHµb0b16599c8f28506eeb231890c7c57f2|RDµ14122026|RTµ164015|USµ1|RSµINIT"
+}

@@ -1,25 +1,23 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:geolocator/geolocator.dart';
 import '../models/trip.dart';
 import '../models/station.dart';
 import '../config/app_config.dart';
+import '../state/trip_alerts_store.dart';
 import '../i18n/translations.dart';
 import '../services/notification_service.dart';
+import '../theme/status_palette.dart';
 
 class TripReminderSheet extends StatefulWidget {
   final TripProposal trip;
   final Station origin;
   final Station destination;
 
-  const TripReminderSheet({
-    super.key,
-    required this.trip,
-    required this.origin,
-    required this.destination,
-  });
+  const TripReminderSheet({super.key, required this.trip, required this.origin, required this.destination});
 
-  static Future<void> show(BuildContext context, {
+  static Future<void> show(
+    BuildContext context, {
     required TripProposal trip,
     required Station origin,
     required Station destination,
@@ -28,11 +26,7 @@ class TripReminderSheet extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => TripReminderSheet(
-        trip: trip,
-        origin: origin,
-        destination: destination,
-      ),
+      builder: (_) => TripReminderSheet(trip: trip, origin: origin, destination: destination),
     );
   }
 
@@ -64,7 +58,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
       final enabled = await NotificationService().areNotificationsEnabled();
       if (!enabled) {
         await NotificationService().requestPermission();
-        _checkPermission();
+        await _checkPermission();
       }
     });
   }
@@ -95,19 +89,15 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final config = Provider.of<AppConfig>(context);
-    final isAlreadyActive = config.isTripReminderActive(widget.trip.idx);
+    final alerts = context.watch<TripAlertsStore>();
+    final isAlreadyActive = alerts.isTripReminderActive(widget.trip.idx);
 
     return Container(
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      padding: EdgeInsets.only(
-        top: 16,
-        left: 20,
-        right: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-      ),
+      padding: EdgeInsets.only(top: 16, left: 20, right: 20, bottom: MediaQuery.of(context).viewInsets.bottom + 24),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -120,7 +110,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade400,
+                  color: Theme.of(context).colorScheme.outline,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -132,7 +122,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withOpacity(0.12),
+                    color: theme.colorScheme.primary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(Icons.notifications_active, color: theme.colorScheme.primary, size: 24),
@@ -149,7 +139,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                       const SizedBox(height: 2),
                       Text(
                         "${widget.origin.name} ➔ ${widget.destination.name} (${widget.trip.depTime} - ${widget.trip.arrTime})",
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -158,18 +148,22 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.green.shade50,
+                      color: StatusPalette.of(context).goodContainer,
                       border: Border.all(color: Colors.green.shade300),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.check_circle, size: 14, color: Colors.green.shade700),
+                        Icon(Icons.check_circle, size: 14, color: StatusPalette.of(context).good),
                         const SizedBox(width: 4),
                         Text(
                           I18n.t(context, "trip_reminder_active"),
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.green.shade800),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: StatusPalette.of(context).good,
+                          ),
                         ),
                       ],
                     ),
@@ -184,13 +178,13 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                 margin: const EdgeInsets.only(bottom: 14),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: Colors.amber.shade50,
+                  color: StatusPalette.of(context).warnContainer,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.amber.shade300),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.warning_amber_rounded, color: Colors.amber.shade900, size: 22),
+                    Icon(Icons.warning_amber_rounded, color: StatusPalette.of(context).warn, size: 22),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -201,13 +195,13 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
-                              color: Colors.amber.shade900,
+                              color: StatusPalette.of(context).warn,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             I18n.t(context, "reminder_perm_banner_desc"),
-                            style: TextStyle(fontSize: 11, color: Colors.amber.shade900),
+                            style: TextStyle(fontSize: 11, color: StatusPalette.of(context).warn),
                           ),
                         ],
                       ),
@@ -217,8 +211,8 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        backgroundColor: Colors.amber.shade200,
-                        foregroundColor: Colors.amber.shade900,
+                        backgroundColor: StatusPalette.of(context).warnContainer,
+                        foregroundColor: StatusPalette.of(context).warn,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                       onPressed: () async {
@@ -226,7 +220,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                         if (!granted) {
                           await Geolocator.openAppSettings();
                         }
-                        _checkPermission();
+                        await _checkPermission();
                       },
                       child: Text(
                         I18n.t(context, "reminder_perm_enable_btn"),
@@ -269,7 +263,8 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                 context: context,
                 icon: Icons.transfer_within_a_station,
                 iconColor: Colors.deepOrange,
-                title: "${I18n.t(context, "reminder_transfer_title")} (${I18n.t(context, "reminder_transfer_count", {"count": "${widget.trip.changes}"})})",
+                title:
+                    "${I18n.t(context, "reminder_transfer_title")} (${I18n.t(context, "reminder_transfer_count", {"count": "${widget.trip.changes}"})})",
                 subtitle: I18n.t(context, "reminder_transfer_desc"),
                 enabled: _enableTransfer,
                 onToggle: (v) => setState(() => _enableTransfer = v),
@@ -318,19 +313,19 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
               margin: const EdgeInsets.symmetric(vertical: 14),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.amber.shade50,
+                color: StatusPalette.of(context).warnContainer,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.amber.shade200),
+                border: Border.all(color: StatusPalette.of(context).warnContainer),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.battery_alert_outlined, size: 16, color: Colors.orange.shade800),
+                  Icon(Icons.battery_alert_outlined, size: 16, color: StatusPalette.of(context).warn),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       I18n.t(context, "reminder_battery_tips"),
-                      style: TextStyle(fontSize: 11, color: Colors.orange.shade900, height: 1.3),
+                      style: TextStyle(fontSize: 11, color: StatusPalette.of(context).warn, height: 1.3),
                     ),
                   ),
                 ],
@@ -365,7 +360,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    onPressed: () => _handleConfirmReminders(config),
+                    onPressed: () => _handleConfirmReminders(config, alerts),
                     icon: const Icon(Icons.notifications_active, size: 18),
                     label: Text(I18n.t(context, "reminder_enable_btn")),
                   ),
@@ -377,10 +372,10 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
               const SizedBox(height: 10),
               Center(
                 child: TextButton.icon(
-                  style: TextButton.styleFrom(foregroundColor: Colors.red.shade700),
+                  style: TextButton.styleFrom(foregroundColor: StatusPalette.of(context).bad),
                   icon: const Icon(Icons.notifications_off_outlined, size: 18),
                   label: Text(I18n.t(context, "reminder_cancel_btn")),
-                  onPressed: () => _handleCancelReminders(config),
+                  onPressed: () => _handleCancelReminders(alerts),
                 ),
               ),
             ],
@@ -404,7 +399,9 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
       elevation: 0.5,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: enabled ? iconColor.withOpacity(0.3) : Colors.grey.shade200),
+        side: BorderSide(
+          color: enabled ? iconColor.withValues(alpha: 0.3) : Theme.of(context).colorScheme.outlineVariant,
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -420,21 +417,17 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                      Text(subtitle, style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
+                      Text(
+                        subtitle,
+                        style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      ),
                     ],
                   ),
                 ),
-                Switch(
-                  value: enabled,
-                  onChanged: onToggle,
-                  activeColor: iconColor,
-                ),
+                Switch(value: enabled, onChanged: onToggle, activeThumbColor: iconColor),
               ],
             ),
-            if (enabled && child != null) ...[
-              const Divider(height: 16),
-              child,
-            ],
+            if (enabled && child != null) ...[const Divider(height: 16), child],
           ],
         ),
       ),
@@ -454,10 +447,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
         ),
         content: Text(I18n.t(ctx, "reminder_perm_dialog_body")),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(I18n.t(ctx, "common_cancel")),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(I18n.t(ctx, "common_cancel"))),
           FilledButton.icon(
             icon: const Icon(Icons.settings, size: 16),
             onPressed: () async {
@@ -474,6 +464,8 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
   Future<void> _handleTestNotification() async {
     setState(() => _testing = true);
     final notificationService = NotificationService();
+    final testTitle = I18n.t(context, "reminder_test_title");
+    final testBody = I18n.t(context, "reminder_test_body");
 
     // 1. Verify or prompt permission first
     bool granted = await notificationService.areNotificationsEnabled();
@@ -490,11 +482,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
       return;
     }
 
-    await notificationService.showInstantNotification(
-      id: 999,
-      title: I18n.t(context, "reminder_test_title"),
-      body: I18n.t(context, "reminder_test_body"),
-    );
+    await notificationService.showInstantNotification(id: 999, title: testTitle, body: testBody);
     if (mounted) {
       setState(() => _testing = false);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -507,7 +495,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
     }
   }
 
-  Future<void> _handleConfirmReminders(AppConfig config) async {
+  Future<void> _handleConfirmReminders(AppConfig config, TripAlertsStore alerts) async {
     final notificationService = NotificationService();
 
     // Verify or prompt permission first
@@ -524,27 +512,27 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
       return;
     }
 
-    await notificationService.scheduleTripReminders(
+    final lang = config.effectiveLanguage;
+    await alerts.enableReminders(
       trip: widget.trip,
       origin: widget.origin,
       destination: widget.destination,
-      enableDeparture: _enableDep,
-      depAdvanceMinutes: _depMinutes,
-      enableTransfer: _enableTransfer,
-      enableArrival: _enableArr,
-      arrAdvanceMinutes: _arrMinutes,
-      lang: config.effectiveLanguage,
+      lang: lang,
+      departure: _enableDep,
+      departureAdvanceMinutes: _depMinutes,
+      transfer: _enableTransfer,
+      arrival: _enableArr,
+      arrivalAdvanceMinutes: _arrMinutes,
     );
 
-    config.setTripReminderActive(widget.trip.idx, true);
-
+    var ongoingStarted = true;
     if (_enableOngoingCard) {
-      config.startOngoingTrip(widget.trip, widget.origin, widget.destination);
-      await notificationService.showOngoingTripNotification(
-        trip: widget.trip,
-        origin: widget.origin,
-        destination: widget.destination,
-        lang: config.effectiveLanguage,
+      ongoingStarted = await alerts.startOngoingTrip(widget.trip, widget.origin, widget.destination, lang);
+    }
+
+    if (mounted && !ongoingStarted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(I18n.t(context, "trip_ongoing_over_snack")), behavior: SnackBarBehavior.floating),
       );
     }
 
@@ -559,7 +547,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
               Expanded(child: Text(I18n.t(context, "reminder_enabled_snack"))),
             ],
           ),
-          backgroundColor: Colors.green.shade700,
+          backgroundColor: StatusPalette.of(context).good,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           duration: const Duration(seconds: 3),
@@ -568,19 +556,8 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
     }
   }
 
-  Future<void> _handleCancelReminders(AppConfig config) async {
-    final notificationService = NotificationService();
-    await notificationService.cancelTripReminders(
-      widget.trip,
-      origin: widget.origin,
-      destination: widget.destination,
-    );
-    config.setTripReminderActive(widget.trip.idx, false);
-
-    if (config.isOngoingTripActive(widget.trip.idx)) {
-      await notificationService.stopOngoingTripNotification();
-      config.stopOngoingTrip();
-    }
+  Future<void> _handleCancelReminders(TripAlertsStore alerts) async {
+    await alerts.cancelReminders(widget.trip, origin: widget.origin, destination: widget.destination);
 
     if (mounted) {
       Navigator.pop(context);

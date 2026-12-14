@@ -18,7 +18,7 @@ concurrency:
 jobs:
   build:
     name: Build Flutter iOS App
-    runs-on: macos-14
+    runs-on: macos-latest
 
     steps:
       - name: Checkout repository
@@ -27,27 +27,16 @@ jobs:
       - name: Set up Flutter SDK
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.x'
+          flutter-version: '3.50.x'
           channel: 'stable'
           cache: true
 
       - name: Verify Flutter installation
         run: flutter doctor -v
 
-      - name: Initialize iOS Platform
-        working-directory: rejseplanen_mobile
-        run: |
-          rm -rf ios
-          flutter create . --platforms=ios --org com.spor --project-name mobile
-          python3 ../.github/scripts/patch_ios.py
-
       - name: Install dependencies
         working-directory: rejseplanen_mobile
         run: flutter pub get
-
-      - name: Run unit tests
-        working-directory: rejseplanen_mobile
-        run: flutter test test/transit_ml_engine_test.dart
 
       - name: Build iOS Application (Release, no-codesign)
         working-directory: rejseplanen_mobile

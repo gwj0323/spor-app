@@ -1,197 +1,16 @@
 import 'dart:convert';
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/station.dart';
 import '../models/trip.dart';
 import '../widgets/transit_badge.dart';
-import '../i18n/translations.dart';
+import 'smart/smart_models.dart';
+import 'smart/trip_analysis.dart';
 import 'transit_ml_engine.dart';
 
-/// Represents a recorded route search or trip selection event for on-device ML
-class CommuteEvent {
-  final Station origin;
-  final Station dest;
-  final int timestampMs;
-  final double hourOfDay; // 0.0 .. 24.0
-  final int weekday; // 1 (Mon) .. 7 (Sun)
-  final double weight; // 1.0 = search, 2.5 = selected/reminded/tracked
-
-  CommuteEvent({
-    required this.origin,
-    required this.dest,
-    required this.timestampMs,
-    required this.hourOfDay,
-    required this.weekday,
-    this.weight = 1.0,
-  });
-
-  Map<String, dynamic> toJson() => {
-        'origin': origin.toJson(),
-        'dest': dest.toJson(),
-        'timestampMs': timestampMs,
-        'hourOfDay': hourOfDay,
-        'weekday': weekday,
-        'weight': weight,
-      };
-
-  factory CommuteEvent.fromJson(Map<String, dynamic> json) {
-    return CommuteEvent(
-      origin: Station.fromJson(Map<String, dynamic>.from(json['origin'] ?? {})),
-      dest: Station.fromJson(Map<String, dynamic>.from(json['dest'] ?? {})),
-      timestampMs: (json['timestampMs'] as num?)?.toInt() ?? 0,
-      hourOfDay: (json['hourOfDay'] as num?)?.toDouble() ?? 8.0,
-      weekday: (json['weekday'] as num?)?.toInt() ?? 1,
-      weight: (json['weight'] as num?)?.toDouble() ?? 1.0,
-    );
-  }
-}
-
-/// Represents a recorded station board view for Smart Station Board prediction
-class BoardViewEvent {
-  final Station station;
-  final int timestampMs;
-  final double hourOfDay;
-  final int weekday;
-
-  BoardViewEvent({
-    required this.station,
-    required this.timestampMs,
-    required this.hourOfDay,
-    required this.weekday,
-  });
-
-  Map<String, dynamic> toJson() => {
-        'station': station.toJson(),
-        'timestampMs': timestampMs,
-        'hourOfDay': hourOfDay,
-        'weekday': weekday,
-      };
-
-  factory BoardViewEvent.fromJson(Map<String, dynamic> json) {
-    return BoardViewEvent(
-      station: Station.fromJson(Map<String, dynamic>.from(json['station'] ?? {})),
-      timestampMs: (json['timestampMs'] as num?)?.toInt() ?? 0,
-      hourOfDay: (json['hourOfDay'] as num?)?.toDouble() ?? 8.0,
-      weekday: (json['weekday'] as num?)?.toInt() ?? 1,
-    );
-  }
-}
-
-/// Predicted route with confidence and contextual explanation key
-class RoutePrediction {
-  final Station origin;
-  final Station dest;
-  final double score;
-  final double confidence; // 0.0 .. 1.0
-  final String reasonKey;
-  final Map<String, String> reasonParams;
-
-  RoutePrediction({
-    required this.origin,
-    required this.dest,
-    required this.score,
-    required this.confidence,
-    required this.reasonKey,
-    this.reasonParams = const {},
-  });
-}
-
-/// Predicted station for Smart Board switching
-class StationPrediction {
-  final Station station;
-  final double confidence;
-  final String reasonKey;
-
-  StationPrediction({
-    required this.station,
-    required this.confidence,
-    required this.reasonKey,
-  });
-}
-
-enum TransferRiskLevel {
-  none,
-  low,
-  medium,
-  high,
-}
-
-class LegTransferRisk {
-  final int fromLegIndex;
-  final int toLegIndex;
-  final String stationName;
-  final int scheduledBufferMin;
-  final int effectiveBufferMin;
-  final int incomingDelayMin;
-  final int walkMin;
-  final bool samePlatform;
-  final TransferRiskLevel level;
-
-  LegTransferRisk({
-    required this.fromLegIndex,
-    required this.toLegIndex,
-    required this.stationName,
-    required this.scheduledBufferMin,
-    required this.effectiveBufferMin,
-    required this.incomingDelayMin,
-    required this.walkMin,
-    required this.samePlatform,
-    required this.level,
-  });
-}
-
-class TransferRiskSummary {
-  final TransferRiskLevel overallLevel;
-  final int minEffectiveBufferMin;
-  final int maxIncomingDelayMin;
-  final List<LegTransferRisk> transfers;
-
-  TransferRiskSummary({
-    required this.overallLevel,
-    required this.minEffectiveBufferMin,
-    required this.maxIncomingDelayMin,
-    required this.transfers,
-  });
-}
-
-class ScoredTripProposal {
-  final TripProposal trip;
-  final double score;
-  final double confidence;
-  final bool isSmartPick;
-  final String? reasonKey;
-  final TransferRiskSummary transferRisk;
-
-  ScoredTripProposal({
-    required this.trip,
-    required this.score,
-    this.confidence = 0.5,
-    required this.isSmartPick,
-    this.reasonKey,
-    required this.transferRisk,
-  });
-}
-
-class LegSegmentShare {
-  final TripLeg leg;
-  final int durationMin;
-  final double ratio;
-  final Color color;
-  final Color textColor;
-  final String label;
-  final bool isWalk;
-
-  LegSegmentShare({
-    required this.leg,
-    required this.durationMin,
-    required this.ratio,
-    required this.color,
-    required this.textColor,
-    required this.label,
-    required this.isWalk,
-  });
-}
+export 'smart/smart_models.dart';
+export 'smart/trip_analysis.dart';
 
 /// On-device Machine Learning & Commute Intelligence Engine
 ///
@@ -230,17 +49,13 @@ class SmartTransitService {
       final commuteStr = prefs.getString(_keyCommuteEvents);
       if (commuteStr != null && commuteStr.isNotEmpty) {
         final list = jsonDecode(commuteStr) as List;
-        _commuteEvents = list
-            .map((e) => CommuteEvent.fromJson(Map<String, dynamic>.from(e)))
-            .toList();
+        _commuteEvents = list.map((e) => CommuteEvent.fromJson(Map<String, dynamic>.from(e))).toList();
       }
 
       final boardStr = prefs.getString(_keyBoardEvents);
       if (boardStr != null && boardStr.isNotEmpty) {
         final list = jsonDecode(boardStr) as List;
-        _boardEvents = list
-            .map((e) => BoardViewEvent.fromJson(Map<String, dynamic>.from(e)))
-            .toList();
+        _boardEvents = list.map((e) => BoardViewEvent.fromJson(Map<String, dynamic>.from(e))).toList();
       }
 
       final engineStr = prefs.getString(_keyMlEngineV2);
@@ -253,9 +68,7 @@ class SmartTransitService {
         if (weightsStr != null && weightsStr.isNotEmpty) {
           final map = jsonDecode(weightsStr) as Map<String, dynamic>;
           if (map['weights'] is List) {
-            final loaded = (map['weights'] as List)
-                .map((v) => (v as num).toDouble())
-                .toList();
+            final loaded = (map['weights'] as List).map((v) => (v as num).toDouble()).toList();
             final legacySamples = (map['samples'] as num?)?.toInt() ?? 0;
             _mlEngine.importLegacyWeights(loaded, legacySamples);
           }
@@ -277,30 +90,16 @@ class SmartTransitService {
 
   Future<void> saveToPrefs(SharedPreferences prefs) async {
     try {
-      await prefs.setString(
-        _keyCommuteEvents,
-        jsonEncode(_commuteEvents.map((e) => e.toJson()).toList()),
-      );
-      await prefs.setString(
-        _keyBoardEvents,
-        jsonEncode(_boardEvents.map((e) => e.toJson()).toList()),
-      );
-      await prefs.setString(
-        _keyMlEngineV2,
-        jsonEncode(_mlEngine.toJson()),
-      );
+      await prefs.setString(_keyCommuteEvents, jsonEncode(_commuteEvents.map((e) => e.toJson()).toList()));
+      await prefs.setString(_keyBoardEvents, jsonEncode(_boardEvents.map((e) => e.toJson()).toList()));
+      await prefs.setString(_keyMlEngineV2, jsonEncode(_mlEngine.toJson()));
     } catch (e) {
       debugPrint('[SmartTransitService] Error saving ML state: $e');
     }
   }
 
   /// Record a route search or strong positive action (reminder/live tracker/detail selection)
-  void recordCommuteAction(
-    Station origin,
-    Station dest, {
-    double weight = 1.0,
-    DateTime? timestamp,
-  }) {
+  void recordCommuteAction(Station origin, Station dest, {double weight = 1.0, DateTime? timestamp}) {
     if (origin.name.trim().isEmpty || dest.name.trim().isEmpty) return;
     if (origin.name.trim().toLowerCase() == dest.name.trim().toLowerCase()) return;
 
@@ -322,12 +121,7 @@ class SmartTransitService {
     }
 
     // Update 1st-order Markov transition matrix
-    _mlEngine.markov.recordTransition(
-      origin.name,
-      dest.name,
-      weight: weight,
-      timestampMs: now.millisecondsSinceEpoch,
-    );
+    _mlEngine.markov.recordTransition(origin.name, dest.name, weight: weight, timestampMs: now.millisecondsSinceEpoch);
   }
 
   /// Record viewing a station departure/arrival board
@@ -337,12 +131,7 @@ class SmartTransitService {
     final hour = now.hour + now.minute / 60.0;
     _boardEvents.insert(
       0,
-      BoardViewEvent(
-        station: station,
-        timestampMs: now.millisecondsSinceEpoch,
-        hourOfDay: hour,
-        weekday: now.weekday,
-      ),
+      BoardViewEvent(station: station, timestampMs: now.millisecondsSinceEpoch, hourOfDay: hour, weekday: now.weekday),
     );
     if (_boardEvents.length > 200) {
       _boardEvents = _boardEvents.sublist(0, 200);
@@ -351,10 +140,7 @@ class SmartTransitService {
 
   /// Online Pairwise Learning-to-Rank update (LinUCB + 2-Layer Neural RankNet MLP)
   /// when user picks a specific trip proposal from [candidates].
-  void learnFromTripSelection(
-    TripProposal chosen,
-    List<TripProposal> candidates,
-  ) {
+  void learnFromTripSelection(TripProposal chosen, List<TripProposal> candidates) {
     if (candidates.length <= 1) return;
 
     int minDur = candidates.first.durationMin;
@@ -373,10 +159,7 @@ class SmartTransitService {
     }
     if (unchosenFeats.isEmpty) return;
 
-    _mlEngine.trainPairwise(
-      chosenFeatures: chosenFeat,
-      unchosenCandidates: unchosenFeats,
-    );
+    _mlEngine.trainPairwise(chosenFeatures: chosenFeat, unchosenCandidates: unchosenFeats);
   }
 
   /// Predict top likely routes right now using Spatio-Temporal Circular Kernel
@@ -395,16 +178,12 @@ class SmartTransitService {
 
     final Map<String, _RouteCandidateAccumulator> map = {};
 
-    String routeKey(Station a, Station b) =>
-        '${a.name.trim().toLowerCase()}__${b.name.trim().toLowerCase()}';
+    String routeKey(Station a, Station b) => '${a.name.trim().toLowerCase()}__${b.name.trim().toLowerCase()}';
 
     // 1. Accumulate historical commute events with Spatio-Temporal Gaussian Kernel
     for (final ev in _commuteEvents) {
       final key = routeKey(ev.origin, ev.dest);
-      final acc = map.putIfAbsent(
-        key,
-        () => _RouteCandidateAccumulator(origin: ev.origin, dest: ev.dest),
-      );
+      final acc = map.putIfAbsent(key, () => _RouteCandidateAccumulator(origin: ev.origin, dest: ev.dest));
 
       // Circular hour difference (0..12)
       final rawDiff = (currentHour - ev.hourOfDay).abs();
@@ -441,11 +220,7 @@ class SmartTransitService {
       final revKey = routeKey(ev.dest, ev.origin);
       final revAcc = map.putIfAbsent(
         revKey,
-        () => _RouteCandidateAccumulator(
-          origin: ev.dest,
-          dest: ev.origin,
-          isSynthesizedReturn: true,
-        ),
+        () => _RouteCandidateAccumulator(origin: ev.dest, dest: ev.origin, isSynthesizedReturn: true),
       );
       // If current time is 5..12 hours after the recorded outbound trip, boost return trip
       final hoursSinceOutbound = (currentHour - ev.hourOfDay + 24.0) % 24.0;
@@ -461,10 +236,7 @@ class SmartTransitService {
       final dest = fav['dest'];
       if (orig == null || dest == null) continue;
       final key = routeKey(orig, dest);
-      final acc = map.putIfAbsent(
-        key,
-        () => _RouteCandidateAccumulator(origin: orig, dest: dest, isFavorite: true),
-      );
+      final acc = map.putIfAbsent(key, () => _RouteCandidateAccumulator(origin: orig, dest: dest, isFavorite: true));
       acc.isFavorite = true;
       acc.totalScore += 0.85;
 
@@ -472,28 +244,18 @@ class SmartTransitService {
       final revKey = routeKey(dest, orig);
       final revAcc = map.putIfAbsent(
         revKey,
-        () => _RouteCandidateAccumulator(
-          origin: dest,
-          dest: orig,
-          isSynthesizedReturn: true,
-        ),
+        () => _RouteCandidateAccumulator(origin: dest, dest: orig, isSynthesizedReturn: true),
       );
       revAcc.totalScore += 0.35;
     }
 
     // 3. Apply 1st-Order Markov Transition Probability & Sequential Chain Continuation
     for (final acc in map.values) {
-      final markovProb = _mlEngine.markov.transitionProbability(
-        acc.origin.name,
-        acc.dest.name,
-      );
+      final markovProb = _mlEngine.markov.transitionProbability(acc.origin.name, acc.dest.name);
       if (markovProb > 0.0) {
         acc.totalScore *= (1.0 + 0.45 * markovProb);
       }
-      if (_mlEngine.markov.isSequentialChainContinuation(
-        acc.origin.name,
-        now.millisecondsSinceEpoch,
-      )) {
+      if (_mlEngine.markov.isSequentialChainContinuation(acc.origin.name, now.millisecondsSinceEpoch)) {
         acc.totalScore *= 1.30;
         acc.returnMatched = true;
       }
@@ -502,26 +264,18 @@ class SmartTransitService {
     // 4. Apply Spatial GPS Kernel if current coordinates are known
     if (currentLat != null && currentLon != null) {
       for (final acc in map.values) {
-        if (acc.origin.lat != null && acc.origin.lon != null) {
-          final distKm = _haversineKm(
-            currentLat,
-            currentLon,
-            acc.origin.lat!,
-            acc.origin.lon!,
-          );
-          if (distKm <= 3.0) {
-            final spatialBoost = 1.0 + 1.6 * math.exp(-(distKm * distKm) / 1.5);
-            acc.totalScore *= spatialBoost;
-            acc.nearOrigin = true;
-          }
+        final distKm = _haversineKm(currentLat, currentLon, acc.origin.lat, acc.origin.lon);
+        if (distKm <= 3.0) {
+          final spatialBoost = 1.0 + 1.6 * math.exp(-(distKm * distKm) / 1.5);
+          acc.totalScore *= spatialBoost;
+          acc.nearOrigin = true;
         }
       }
     }
 
     if (map.isEmpty) return [];
 
-    final sorted = map.values.toList()
-      ..sort((a, b) => b.totalScore.compareTo(a.totalScore));
+    final sorted = map.values.toList()..sort((a, b) => b.totalScore.compareTo(a.totalScore));
 
     final maxScore = sorted.first.totalScore;
     final List<RoutePrediction> results = [];
@@ -530,8 +284,7 @@ class SmartTransitService {
       if (acc.totalScore <= 0.1) continue;
       // Map raw score into a calibrated 0.35 .. 0.98 confidence
       final norm = (acc.totalScore / math.max(maxScore, 1.5)).clamp(0.0, 1.0);
-      final confidence = (0.38 + 0.58 * (1.0 - math.exp(-0.9 * acc.totalScore)) * norm)
-          .clamp(0.35, 0.98);
+      final confidence = (0.38 + 0.58 * (1.0 - math.exp(-0.9 * acc.totalScore)) * norm).clamp(0.35, 0.98);
 
       String reasonKey = 'smart_reason_fav_commute';
       Map<String, String> params = {};
@@ -544,9 +297,7 @@ class SmartTransitService {
         reasonKey = 'smart_reason_time_habit';
         final h = acc.bestMatchedHour!.floor();
         final m = ((acc.bestMatchedHour! - h) * 60).round();
-        params = {
-          'time': '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}',
-        };
+        params = {'time': '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}'};
       } else if (acc.returnMatched) {
         reasonKey = 'smart_reason_return_trip';
       } else if (acc.count >= 2) {
@@ -621,12 +372,10 @@ class SmartTransitService {
 
     if (currentLat != null && currentLon != null) {
       for (final acc in map.values) {
-        if (acc.station.lat != null && acc.station.lon != null) {
-          final d = _haversineKm(currentLat, currentLon, acc.station.lat!, acc.station.lon!);
-          if (d <= 2.5) {
-            acc.score *= (1.0 + 1.5 * math.exp(-(d * d) / 1.2));
-            acc.nearMe = true;
-          }
+        final d = _haversineKm(currentLat, currentLon, acc.station.lat, acc.station.lon);
+        if (d <= 2.5) {
+          acc.score *= (1.0 + 1.5 * math.exp(-(d * d) / 1.2));
+          acc.nearMe = true;
         }
       }
     }
@@ -668,7 +417,7 @@ class SmartTransitService {
 
     for (int i = 0; i < proposals.length; i++) {
       final p = proposals[i];
-      final risk = analyzeTransferRisk(p);
+      final risk = TripAnalysis.analyzeTransferRisk(p);
       final feat = _extractFeatures(p, minDur, maxDur, precomputedRisk: risk);
       final s = _mlEngine.scoreFeatureVector(feat, includeExploration: true);
 
@@ -720,222 +469,6 @@ class SmartTransitService {
     return result;
   }
 
-  /// Analyze transfer buffers, delays, and platform changes across all legs of a trip
-  static TransferRiskSummary analyzeTransferRisk(TripProposal trip) {
-    final transitIndices = <int>[];
-    for (int i = 0; i < trip.legs.length; i++) {
-      if (!trip.legs[i].isWalk) {
-        transitIndices.add(i);
-      }
-    }
-
-    if (transitIndices.length <= 1) {
-      return TransferRiskSummary(
-        overallLevel: TransferRiskLevel.none,
-        minEffectiveBufferMin: 99,
-        maxIncomingDelayMin: 0,
-        transfers: const [],
-      );
-    }
-
-    final List<LegTransferRisk> transfers = [];
-    int minBuffer = 999;
-    int maxDelay = 0;
-    TransferRiskLevel worstLevel = TransferRiskLevel.low;
-
-    for (int k = 0; k < transitIndices.length - 1; k++) {
-      final fromIdx = transitIndices[k];
-      final toIdx = transitIndices[k + 1];
-      final fromLeg = trip.legs[fromIdx];
-      final toLeg = trip.legs[toIdx];
-
-      int walkMin = 0;
-      for (int w = fromIdx + 1; w < toIdx; w++) {
-        walkMin += estimateLegDurationMin(trip.legs[w]);
-      }
-
-      final schedArr = _parseMinutesOfDay(fromLeg.destination.time);
-      final rtArr = _parseMinutesOfDay(
-        fromLeg.destination.rtTime.isNotEmpty
-            ? fromLeg.destination.rtTime
-            : fromLeg.destination.time,
-      );
-      final schedDep = _parseMinutesOfDay(toLeg.origin.time);
-      final rtDep = _parseMinutesOfDay(
-        toLeg.origin.rtTime.isNotEmpty ? toLeg.origin.rtTime : toLeg.origin.time,
-      );
-
-      int incomingDelay = 0;
-      if (schedArr != null && rtArr != null) {
-        incomingDelay = _diffMinutes(schedArr, rtArr);
-        if (incomingDelay < 0) incomingDelay = 0;
-      }
-
-      int schedBuffer = 5;
-      if (schedArr != null && schedDep != null) {
-        schedBuffer = math.max(0, _diffMinutes(schedArr, schedDep));
-      }
-
-      int effectiveBuffer = schedBuffer;
-      if (rtArr != null && rtDep != null) {
-        effectiveBuffer = math.max(0, _diffMinutes(rtArr, rtDep) - walkMin);
-      } else {
-        effectiveBuffer = math.max(0, schedBuffer - incomingDelay - walkMin);
-      }
-
-      final samePlatform = fromLeg.destination.track.isNotEmpty &&
-          fromLeg.destination.track != '-' &&
-          fromLeg.destination.track == toLeg.origin.track;
-
-      TransferRiskLevel level = TransferRiskLevel.low;
-      if (effectiveBuffer < 2 || (incomingDelay >= 2 && effectiveBuffer <= 3 && !samePlatform)) {
-        level = TransferRiskLevel.high;
-      } else if (effectiveBuffer <= 4 || (walkMin > 0 && effectiveBuffer <= 5)) {
-        level = TransferRiskLevel.medium;
-      }
-
-      if (effectiveBuffer < minBuffer) minBuffer = effectiveBuffer;
-      if (incomingDelay > maxDelay) maxDelay = incomingDelay;
-      if (level.index > worstLevel.index) worstLevel = level;
-
-      transfers.add(
-        LegTransferRisk(
-          fromLegIndex: fromIdx,
-          toLegIndex: toIdx,
-          stationName: fromLeg.destination.name,
-          scheduledBufferMin: schedBuffer,
-          effectiveBufferMin: effectiveBuffer,
-          incomingDelayMin: incomingDelay,
-          walkMin: walkMin,
-          samePlatform: samePlatform,
-          level: level,
-        ),
-      );
-    }
-
-    return TransferRiskSummary(
-      overallLevel: worstLevel,
-      minEffectiveBufferMin: minBuffer == 999 ? 0 : minBuffer,
-      maxIncomingDelayMin: maxDelay,
-      transfers: transfers,
-    );
-  }
-
-  /// Compute visual leg proportion segments for TripCard's proportion bar
-  static List<LegSegmentShare> computeLegSegments(TripProposal trip) {
-    if (trip.legs.isEmpty) return [];
-
-    final List<int> durations = [];
-    int sumDurations = 0;
-    for (final leg in trip.legs) {
-      final d = math.max(2, estimateLegDurationMin(leg));
-      durations.add(d);
-      sumDurations += d;
-    }
-    if (sumDurations <= 0) sumDurations = 1;
-
-    final List<LegSegmentShare> segments = [];
-    for (int i = 0; i < trip.legs.length; i++) {
-      final leg = trip.legs[i];
-      final d = durations[i];
-      final ratio = d / sumDurations;
-
-      if (leg.isWalk) {
-        segments.add(
-          LegSegmentShare(
-            leg: leg,
-            durationMin: d,
-            ratio: ratio,
-            color: const Color(0xFF94A3B8),
-            textColor: Colors.white,
-            label: '${d}m',
-            isWalk: true,
-          ),
-        );
-      } else {
-        final info = TransitBadgeHelper.parse(leg.name, leg.type);
-        segments.add(
-          LegSegmentShare(
-            leg: leg,
-            durationMin: d,
-            ratio: ratio,
-            color: info.bg,
-            textColor: info.fg,
-            label: '${info.display} (${d}m)',
-            isWalk: false,
-          ),
-        );
-      }
-    }
-    return segments;
-  }
-
-  /// Format a trip proposal into a clean shareable text summary
-  static String formatTripShareText({
-    required BuildContext context,
-    required TripProposal trip,
-    required Station origin,
-    required Station destination,
-  }) {
-    final sb = StringBuffer();
-    sb.writeln(
-      '🚆 ${origin.name} ➔ ${destination.name} (${trip.depTime} - ${trip.arrTime}, ${trip.durationMin} min)',
-    );
-    for (final leg in trip.legs) {
-      if (leg.isWalk) {
-        final dur = estimateLegDurationMin(leg);
-        sb.writeln(
-          '  🚶 ${I18n.t(context, "trip_walk")}: ${leg.origin.name} ➔ ${leg.destination.name} (~${dur}m)',
-        );
-      } else {
-        final origTrack = (leg.origin.track.isNotEmpty && leg.origin.track != '-')
-            ? ' (${I18n.t(context, "board_col_track")} ${leg.origin.track})'
-            : '';
-        final destTrack = (leg.destination.track.isNotEmpty && leg.destination.track != '-')
-            ? ' (${I18n.t(context, "board_col_track")} ${leg.destination.track})'
-            : '';
-        sb.writeln(
-          '  • ${leg.origin.time} ${leg.origin.name}$origTrack ➔ [${leg.name}] ➔ ${leg.destination.time} ${leg.destination.name}$destTrack',
-        );
-      }
-    }
-    return sb.toString().trimRight();
-  }
-
-  static int estimateLegDurationMin(TripLeg leg) {
-    final start = _parseMinutesOfDay(
-      leg.origin.rtTime.isNotEmpty ? leg.origin.rtTime : leg.origin.time,
-    );
-    final end = _parseMinutesOfDay(
-      leg.destination.rtTime.isNotEmpty ? leg.destination.rtTime : leg.destination.time,
-    );
-    if (start != null && end != null) {
-      final diff = _diffMinutes(start, end);
-      if (diff > 0 && diff < 720) return diff;
-    }
-    return leg.isWalk ? 4 : 10;
-  }
-
-  static int? _parseMinutesOfDay(String timeStr) {
-    final s = timeStr.trim();
-    if (s.isEmpty) return null;
-    final parts = s.split(':');
-    if (parts.length < 2) return null;
-    final h = int.tryParse(parts[0]);
-    final m = int.tryParse(parts[1]);
-    if (h == null || m == null) return null;
-    return h * 60 + m;
-  }
-
-  static int _diffMinutes(int startMin, int endMin) {
-    int diff = endMin - startMin;
-    if (diff < -180) {
-      // Crossed midnight
-      diff += 1440;
-    }
-    return diff;
-  }
-
   /// Extract 12-dimensional contextual feature vector for [TransitMlEngine]:
   ///  [0] normDuration
   ///  [1] normTransfers
@@ -949,12 +482,7 @@ class SmartTransitService {
   ///  [9] offPeakWeekend
   /// [10] rushTransferInteraction
   /// [11] delayIntensity
-  List<double> _extractFeatures(
-    TripProposal p,
-    int minDur,
-    int maxDur, {
-    TransferRiskSummary? precomputedRisk,
-  }) {
+  List<double> _extractFeatures(TripProposal p, int minDur, int maxDur, {TransferRiskSummary? precomputedRisk}) {
     final normDur = (p.durationMin - minDur) / math.max(1, maxDur - minDur);
     final normTransfers = (p.changes / 3.0).clamp(0.0, 1.5);
 
@@ -966,7 +494,7 @@ class SmartTransitService {
     int busMin = 0;
 
     for (final leg in p.legs) {
-      final d = math.max(1, estimateLegDurationMin(leg));
+      final d = math.max(1, TripAnalysis.estimateLegDurationMin(leg));
       totalMin += d;
       if (leg.isWalk) {
         walkMin += d;
@@ -986,7 +514,7 @@ class SmartTransitService {
     }
     if (totalMin <= 0) totalMin = 1;
 
-    final risk = precomputedRisk ?? analyzeTransferRisk(p);
+    final risk = precomputedRisk ?? TripAnalysis.analyzeTransferRisk(p);
     double riskPenalty = 0.0;
     if (risk.overallLevel == TransferRiskLevel.high) {
       riskPenalty = 1.0;
@@ -997,7 +525,7 @@ class SmartTransitService {
     }
 
     // Temporal context from trip departure time (fallback to current clock)
-    final depMin = _parseMinutesOfDay(p.depTime);
+    final depMin = TripAnalysis.parseMinutesOfDay(p.depTime);
     final now = DateTime.now();
     final hour = depMin != null ? (depMin / 60.0) : (now.hour + now.minute / 60.0);
     final isWeekend = now.weekday >= 6;
@@ -1010,8 +538,7 @@ class SmartTransitService {
       rushHourIntensity = math.max(morningPeak, eveningPeak).clamp(0.0, 1.0);
     }
 
-    final double offPeakWeekend =
-        (isWeekend || hour >= 21.0 || hour <= 5.5) ? 1.0 : 0.0;
+    final double offPeakWeekend = (isWeekend || hour >= 21.0 || hour <= 5.5) ? 1.0 : 0.0;
     final double rushTransferInteraction = rushHourIntensity * normTransfers;
     final double delayIntensity = (risk.maxIncomingDelayMin / 15.0).clamp(0.0, 1.0);
 
@@ -1035,11 +562,9 @@ class SmartTransitService {
     const double r = 6371.0;
     final dLat = (lat2 - lat1) * math.pi / 180.0;
     final dLon = (lon2 - lon1) * math.pi / 180.0;
-    final a = math.sin(dLat / 2) * math.sin(dLat / 2) +
-        math.cos(lat1 * math.pi / 180.0) *
-            math.cos(lat2 * math.pi / 180.0) *
-            math.sin(dLon / 2) *
-            math.sin(dLon / 2);
+    final a =
+        math.sin(dLat / 2) * math.sin(dLat / 2) +
+        math.cos(lat1 * math.pi / 180.0) * math.cos(lat2 * math.pi / 180.0) * math.sin(dLon / 2) * math.sin(dLon / 2);
     final c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
     return r * c;
   }

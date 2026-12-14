@@ -1,0 +1,1396 @@
+{
+ "Trip": [
+  {
+   "Origin": {
+    "Notes": {
+     "Note": [
+      {
+       "key": "FB",
+       "type": "A"
+      },
+      {
+       "value": "Nørreport",
+       "key": "MX",
+       "type": "I",
+       "txtN": "Nørreport"
+      },
+      {
+       "value": "FL",
+       "key": "OZ",
+       "type": "I",
+       "txtN": "FL"
+      },
+      {
+       "value": "1001",
+       "key": "TN",
+       "type": "I",
+       "txtN": "1001"
+      },
+      {
+       "value": "TH",
+       "key": "TP",
+       "type": "I",
+       "txtN": "TH"
+      },
+      {
+       "value": "DOT 1",
+       "key": "TR",
+       "type": "I",
+       "txtN": "DOT 1"
+      },
+      {
+       "value": "1",
+       "key": "TW",
+       "type": "I",
+       "txtN": "1"
+      }
+     ]
+    },
+    "name": "Nørreport St. (Metro)",
+    "type": "ST",
+    "id": "A=1@O=Nørreport St. (Metro)@X=12571001@Y=55683886@U=86@L=8603307@",
+    "extId": "8603307",
+    "lon": 12.571001,
+    "lat": 55.683886,
+    "routeIdx": 6,
+    "prognosisType": "PROGNOSED",
+    "time": "16:40:00",
+    "date": "2026-12-14",
+    "minimumChangeDuration": "PT4M"
+   },
+   "Destination": {
+    "name": "55.676100, 12.568300",
+    "type": "ADR",
+    "id": "A=2@O=55.676100, 12.568300@X=12568300@Y=55676100@",
+    "lon": 12.5683,
+    "lat": 55.6761,
+    "time": "16:49:00",
+    "date": "2026-12-14"
+   },
+   "ServiceDays": [
+    {
+     "planningPeriodBegin": "2026-12-14",
+     "planningPeriodEnd": "2027-03-10",
+     "sDaysR": "man - fre",
+     "sDaysB": "F9F3E7CF9F3E7CF9F3E7CE"
+    }
+   ],
+   "LegList": {
+    "Leg": [
+     {
+      "Origin": {
+       "Notes": {
+        "Note": [
+         {
+          "key": "FB",
+          "type": "A"
+         },
+         {
+          "value": "Nørreport",
+          "key": "MX",
+          "type": "I",
+          "txtN": "Nørreport"
+         },
+         {
+          "value": "FL",
+          "key": "OZ",
+          "type": "I",
+          "txtN": "FL"
+         },
+         {
+          "value": "1001",
+          "key": "TN",
+          "type": "I",
+          "txtN": "1001"
+         },
+         {
+          "value": "TH",
+          "key": "TP",
+          "type": "I",
+          "txtN": "TH"
+         },
+         {
+          "value": "DOT 1",
+          "key": "TR",
+          "type": "I",
+          "txtN": "DOT 1"
+         },
+         {
+          "value": "1",
+          "key": "TW",
+          "type": "I",
+          "txtN": "1"
+         }
+        ]
+       },
+       "name": "Nørreport St. (Metro)",
+       "type": "ST",
+       "id": "A=1@O=Nørreport St. (Metro)@X=12571001@Y=55683886@U=86@L=8603307@",
+       "extId": "8603307",
+       "lon": 12.571001,
+       "lat": 55.683886,
+       "routeIdx": 6,
+       "prognosisType": "PROGNOSED",
+       "time": "16:40:00",
+       "date": "2026-12-14",
+       "minimumChangeDuration": "PT4M"
+      },
+      "Destination": {
+       "Notes": {
+        "Note": [
+         {
+          "key": "FB",
+          "type": "A"
+         },
+         {
+          "value": "Kongens Nytorv",
+          "key": "MX",
+          "type": "I",
+          "txtN": "Kongens Nytorv"
+         },
+         {
+          "value": "Kongens Nytorv",
+          "key": "MY",
+          "type": "I",
+          "txtN": "Kongens Nytorv"
+         },
+         {
+          "value": "FL",
+          "key": "OZ",
+          "type": "I",
+          "txtN": "FL"
+         },
+         {
+          "value": "1001",
+          "key": "TN",
+          "type": "I",
+          "txtN": "1001"
+         },
+         {
+          "value": "TH",
+          "key": "TP",
+          "type": "I",
+          "txtN": "TH"
+         },
+         {
+          "value": "DOT 1",
+          "key": "TR",
+          "type": "I",
+          "txtN": "DOT 1"
+         },
+         {
+          "value": "1",
+          "key": "TW",
+          "type": "I",
+          "txtN": "1"
+         }
+        ]
+       },
+       "name": "Kongens Nytorv St.(Metro)",
+       "type": "ST",
+       "id": "A=1@O=Kongens Nytorv St.(Metro)@X=12585195@Y=55679248@U=86@L=8603308@",
+       "extId": "8603308",
+       "lon": 12.585195,
+       "lat": 55.679248,
+       "routeIdx": 7,
+       "prognosisType": "PROGNOSED",
+       "time": "16:41:00",
+       "date": "2026-12-14",
+       "minimumChangeDuration": "PT4M"
+      },
+      "Notes": {
+       "Note": [
+        {
+         "value": "Toget har lav indstigning",
+         "key": "BE",
+         "type": "A",
+         "priority": 0,
+         "routeIdxFrom": 6,
+         "routeIdxTo": 7,
+         "txtN": "Toget har lav indstigning"
+        },
+        {
+         "value": "008265",
+         "key": "CT",
+         "type": "I",
+         "routeIdxFrom": 6,
+         "routeIdxTo": 7,
+         "txtN": "008265"
+        },
+        {
+         "value": "1396",
+         "key": "FD",
+         "type": "I",
+         "routeIdxFrom": 6,
+         "routeIdxTo": 7,
+         "txtN": "1396"
+        }
+       ]
+      },
+      "JourneyDetailRef": {
+       "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#32705#TA#15#DA#141226#1S#8603301#1T#1631#LS#8603317#LT#1654#PU#86#RT#1#CA#034#ZE#M1#ZB#Metro M1#PC#10#FR#8603301#FT#1631#TO#8603317#TT#1654#"
+      },
+      "Messages": {
+       "Message": [
+        {
+         "affectedStops": {
+          "StopLocation": [
+           {
+            "LocationNotes": {
+             "LocationNote": [
+              {
+               "value": "",
+               "key": "FB",
+               "type": "A",
+               "txtN": ""
+              },
+              {
+               "value": "Kongens Nytorv",
+               "key": "MX",
+               "type": "I",
+               "txtN": "Kongens Nytorv"
+              },
+              {
+               "value": "Kongens Nytorv",
+               "key": "MY",
+               "type": "I",
+               "txtN": "Kongens Nytorv"
+              },
+              {
+               "value": "FL",
+               "key": "OZ",
+               "type": "I",
+               "txtN": "FL"
+              },
+              {
+               "value": "1001",
+               "key": "TN",
+               "type": "I",
+               "txtN": "1001"
+              },
+              {
+               "value": "TH",
+               "key": "TP",
+               "type": "I",
+               "txtN": "TH"
+              },
+              {
+               "value": "DOT 1",
+               "key": "TR",
+               "type": "I",
+               "txtN": "DOT 1"
+              },
+              {
+               "value": "1",
+               "key": "TW",
+               "type": "I",
+               "txtN": "1"
+              }
+             ]
+            },
+            "id": "A=1@O=Kongens Nytorv St.(Metro)@X=12585195@Y=55679248@U=86@L=8603308@",
+            "extId": "8603308",
+            "name": "Kongens Nytorv St.(Metro)",
+            "lon": 12.585195,
+            "lat": 55.679248,
+            "products": 1024
+           },
+           {
+            "LocationNotes": {
+             "LocationNote": [
+              {
+               "value": "",
+               "key": "FB",
+               "type": "A",
+               "txtN": ""
+              },
+              {
+               "value": "Kongens Nytorv",
+               "key": "MX",
+               "type": "I",
+               "txtN": "Kongens Nytorv"
+              },
+              {
+               "value": "Kongens Nytorv",
+               "key": "MY",
+               "type": "I",
+               "txtN": "Kongens Nytorv"
+              },
+              {
+               "value": "FL",
+               "key": "OZ",
+               "type": "I",
+               "txtN": "FL"
+              },
+              {
+               "value": "1001",
+               "key": "TN",
+               "type": "I",
+               "txtN": "1001"
+              },
+              {
+               "value": "TH",
+               "key": "TP",
+               "type": "I",
+               "txtN": "TH"
+              },
+              {
+               "value": "DOT 1",
+               "key": "TR",
+               "type": "I",
+               "txtN": "DOT 1"
+              },
+              {
+               "value": "1",
+               "key": "TW",
+               "type": "I",
+               "txtN": "1"
+              }
+             ]
+            },
+            "id": "A=1@O=Kongens Nytorv St.(Metro)@X=12585195@Y=55679248@U=86@L=8603308@",
+            "extId": "8603308",
+            "name": "Kongens Nytorv St.(Metro)",
+            "lon": 12.585195,
+            "lat": 55.679248,
+            "products": 1024
+           }
+          ]
+         },
+         "validFromStop": {
+          "name": "Kongens Nytorv St.(Metro)",
+          "id": "A=1@O=Kongens Nytorv St.(Metro)@X=12585195@Y=55679248@U=86@L=8603308@",
+          "extId": "8603308",
+          "routeIdx": 7,
+          "lon": 12.585195,
+          "lat": 55.679248,
+          "minimumChangeDuration": "PT4M"
+         },
+         "validToStop": {
+          "name": "Kongens Nytorv St.(Metro)",
+          "id": "A=1@O=Kongens Nytorv St.(Metro)@X=12585195@Y=55679248@U=86@L=8603308@",
+          "extId": "8603308",
+          "routeIdx": 7,
+          "lon": 12.585195,
+          "lat": 55.679248,
+          "minimumChangeDuration": "PT4M"
+         },
+         "channel": [
+          {
+           "name": "TIMETABLE",
+           "validFromTime": "07:31:00",
+           "validFromDate": "2026-12-09",
+           "validToTime": "23:59:00",
+           "validToDate": "2026-12-16"
+          }
+         ],
+         "messageCategory": [
+          {
+           "id": 0,
+           "name": "generel information"
+          }
+         ],
+         "id": "154973",
+         "act": true,
+         "head": "Elevatoren på Kongens Nytorv (kun til gadeplan) er ude af drift",
+         "text": "Dette skyldes vedligehold (Kongens Nytorv St.(Metro))",
+         "company": "Metro",
+         "category": "0",
+         "products": 1024,
+         "icon": "him_gen_info",
+         "routeIdxFrom": 7,
+         "routeIdxTo": 7,
+         "sTime": "07:31:00",
+         "sDate": "2026-12-09",
+         "eTime": "23:59:00",
+         "eDate": "2026-12-16",
+         "modTime": "07:33:45",
+         "modDate": "2026-12-09",
+         "dailyStartingAt": "00:00:00",
+         "dailyDuration": "PT23H59M0S"
+        }
+       ]
+      },
+      "JourneyStatus": "P",
+      "Product": [
+       {
+        "icon": {
+         "foregroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "hex": "#FFFFFF"
+         },
+         "backgroundColor": {
+          "r": 0,
+          "g": 130,
+          "b": 101,
+          "hex": "#008265"
+         },
+         "res": "prod_sub"
+        },
+        "operatorInfo": {
+         "name": "Metroselskabet",
+         "nameS": "Met",
+         "nameN": "Metro",
+         "nameL": "Metroselskabet"
+        },
+        "himId": [
+         "RP_HIM5_FREETEXT_154973",
+         "RP_HIM5_FREETEXT_156375"
+        ],
+        "name": "Metro M1",
+        "internalName": "Metro M1",
+        "displayNumber": "M1",
+        "num": "2905",
+        "line": "M1",
+        "lineId": "034_000082_M1",
+        "catOut": "MET",
+        "catIn": "034",
+        "catCode": "10",
+        "cls": "1024",
+        "catOutS": "034",
+        "catOutL": "Metro",
+        "operatorCode": "Met",
+        "operator": "Metroselskabet",
+        "admin": "000082",
+        "routeIdxFrom": 6,
+        "routeIdxTo": 7,
+        "matchId": "1396"
+       }
+      ],
+      "JourneyDetail": {
+       "dayOfOperation": "2026-12-14",
+       "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#32705#TA#15#DA#141226#1S#8603301#1T#1631#LS#8603317#LT#1654#PU#86#RT#1#CA#034#ZE#M1#ZB#Metro M1#PC#10#FR#8603301#FT#1631#TO#8603317#TT#1654#"
+      },
+      "id": "C-0:000",
+      "idx": 0,
+      "name": "Metro M1",
+      "number": "M1",
+      "category": "034",
+      "type": "JNY",
+      "reachable": true,
+      "waitingState": "UNDEF",
+      "direction": "Vestamager St. (Metro)",
+      "directionFlag": "1",
+      "duration": "PT1M",
+      "minimumChangeDuration": "PT4M"
+     },
+     {
+      "Origin": {
+       "Notes": {
+        "Note": [
+         {
+          "key": "FB",
+          "type": "A"
+         },
+         {
+          "value": "Kongens Nytorv",
+          "key": "MX",
+          "type": "I",
+          "txtN": "Kongens Nytorv"
+         },
+         {
+          "value": "Kongens Nytorv",
+          "key": "MY",
+          "type": "I",
+          "txtN": "Kongens Nytorv"
+         },
+         {
+          "value": "FL",
+          "key": "OZ",
+          "type": "I",
+          "txtN": "FL"
+         },
+         {
+          "value": "1001",
+          "key": "TN",
+          "type": "I",
+          "txtN": "1001"
+         },
+         {
+          "value": "TH",
+          "key": "TP",
+          "type": "I",
+          "txtN": "TH"
+         },
+         {
+          "value": "DOT 1",
+          "key": "TR",
+          "type": "I",
+          "txtN": "DOT 1"
+         },
+         {
+          "value": "1",
+          "key": "TW",
+          "type": "I",
+          "txtN": "1"
+         }
+        ]
+       },
+       "name": "Kongens Nytorv St.(Metro)",
+       "type": "ST",
+       "id": "A=1@O=Kongens Nytorv St.(Metro)@X=12585195@Y=55679248@U=86@L=8603308@",
+       "extId": "8603308",
+       "lon": 12.585195,
+       "lat": 55.679248,
+       "routeIdx": 4,
+       "prognosisType": "PROGNOSED",
+       "time": "16:45:00",
+       "date": "2026-12-14",
+       "minimumChangeDuration": "PT4M"
+      },
+      "Destination": {
+       "Notes": {
+        "Note": [
+         {
+          "key": "FB",
+          "type": "A"
+         },
+         {
+          "value": "Rådhuspladsen",
+          "key": "MY",
+          "type": "I",
+          "txtN": "Rådhuspladsen"
+         },
+         {
+          "value": "FL",
+          "key": "OZ",
+          "type": "I",
+          "txtN": "FL"
+         },
+         {
+          "value": "1001",
+          "key": "TN",
+          "type": "I",
+          "txtN": "1001"
+         },
+         {
+          "value": "TH",
+          "key": "TP",
+          "type": "I",
+          "txtN": "TH"
+         },
+         {
+          "value": "DOT 1",
+          "key": "TR",
+          "type": "I",
+          "txtN": "DOT 1"
+         },
+         {
+          "value": "1",
+          "key": "TW",
+          "type": "I",
+          "txtN": "1"
+         }
+        ]
+       },
+       "name": "Rådhuspladsen St. (Metro)",
+       "type": "ST",
+       "id": "A=1@O=Rådhuspladsen St. (Metro)@X=12568789@Y=55676308@U=86@L=8603331@",
+       "extId": "8603331",
+       "lon": 12.568789,
+       "lat": 55.676308,
+       "routeIdx": 6,
+       "prognosisType": "PROGNOSED",
+       "time": "16:47:00",
+       "date": "2026-12-14",
+       "minimumChangeDuration": "PT4M"
+      },
+      "Notes": {
+       "Note": [
+        {
+         "value": "Toget har lav indstigning",
+         "key": "BE",
+         "type": "A",
+         "priority": 0,
+         "routeIdxFrom": 4,
+         "routeIdxTo": 6,
+         "txtN": "Toget har lav indstigning"
+        },
+        {
+         "value": "0095BC",
+         "key": "CT",
+         "type": "I",
+         "routeIdxFrom": 4,
+         "routeIdxTo": 6,
+         "txtN": "0095BC"
+        },
+        {
+         "value": "4439",
+         "key": "FD",
+         "type": "I",
+         "routeIdxFrom": 4,
+         "routeIdxTo": 6,
+         "txtN": "4439"
+        }
+       ]
+      },
+      "JourneyDetailRef": {
+       "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#33001#TA#25#DA#141226#1S#8603345#1T#1638#LS#8603351#LT#1658#PU#86#RT#1#CA#034#ZE#M4#ZB#Metro M4#PC#10#FR#8603345#FT#1638#TO#8603351#TT#1658#"
+      },
+      "JourneyStatus": "P",
+      "Product": [
+       {
+        "icon": {
+         "foregroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "hex": "#FFFFFF"
+         },
+         "backgroundColor": {
+          "r": 0,
+          "g": 149,
+          "b": 188,
+          "hex": "#0095BC"
+         },
+         "res": "prod_sub"
+        },
+        "operatorInfo": {
+         "name": "Metroselskabet",
+         "nameS": "Met",
+         "nameN": "Metro",
+         "nameL": "Metroselskabet"
+        },
+        "name": "Metro M4",
+        "internalName": "Metro M4",
+        "displayNumber": "M4",
+        "num": "5067",
+        "line": "M4",
+        "lineId": "034_000082_M4",
+        "catOut": "MET",
+        "catIn": "034",
+        "catCode": "10",
+        "cls": "1024",
+        "catOutS": "034",
+        "catOutL": "Metro",
+        "operatorCode": "Met",
+        "operator": "Metroselskabet",
+        "admin": "000082",
+        "routeIdxFrom": 4,
+        "routeIdxTo": 6,
+        "matchId": "4439"
+       }
+      ],
+      "JourneyDetail": {
+       "dayOfOperation": "2026-12-14",
+       "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#33001#TA#25#DA#141226#1S#8603345#1T#1638#LS#8603351#LT#1658#PU#86#RT#1#CA#034#ZE#M4#ZB#Metro M4#PC#10#FR#8603345#FT#1638#TO#8603351#TT#1658#"
+      },
+      "id": "C-0:001",
+      "idx": 1,
+      "name": "Metro M4",
+      "number": "M4",
+      "category": "034",
+      "type": "JNY",
+      "reachable": true,
+      "waitingState": "UNDEF",
+      "direction": "København Syd  St. (Metro)",
+      "directionFlag": "2",
+      "duration": "PT2M",
+      "minimumChangeDuration": "PT2M"
+     },
+     {
+      "Origin": {
+       "Notes": {
+        "Note": [
+         {
+          "key": "FB",
+          "type": "A"
+         },
+         {
+          "value": "Rådhuspladsen",
+          "key": "MY",
+          "type": "I",
+          "txtN": "Rådhuspladsen"
+         },
+         {
+          "value": "FL",
+          "key": "OZ",
+          "type": "I",
+          "txtN": "FL"
+         },
+         {
+          "value": "1001",
+          "key": "TN",
+          "type": "I",
+          "txtN": "1001"
+         },
+         {
+          "value": "TH",
+          "key": "TP",
+          "type": "I",
+          "txtN": "TH"
+         },
+         {
+          "value": "DOT 1",
+          "key": "TR",
+          "type": "I",
+          "txtN": "DOT 1"
+         },
+         {
+          "value": "1",
+          "key": "TW",
+          "type": "I",
+          "txtN": "1"
+         }
+        ]
+       },
+       "name": "Rådhuspladsen St. (Metro)",
+       "type": "ST",
+       "id": "A=1@O=Rådhuspladsen St. (Metro)@X=12568789@Y=55676308@U=86@L=8603331@",
+       "extId": "8603331",
+       "lon": 12.568789,
+       "lat": 55.676308,
+       "time": "16:47:00",
+       "date": "2026-12-14",
+       "minimumChangeDuration": "PT4M"
+      },
+      "Destination": {
+       "name": "55.676100, 12.568300",
+       "type": "ADR",
+       "id": "A=2@O=55.676100, 12.568300@X=12568300@Y=55676100@",
+       "lon": 12.5683,
+       "lat": 55.6761,
+       "time": "16:49:00",
+       "date": "2026-12-14"
+      },
+      "GisRef": {
+       "ref": "G|1|G@F|A=1@O=Rådhuspladsen St. (Metro)@L=8603331@a=128@|A=2@O=55.676100, 12.568300@X=12568300@Y=55676100@a=128@|14122026|164700|164900|fb|ft@0@2000@120@0@100@1@0@0@@@@@false@0@-1@0@-1@-1@$f@$f@$f@$f@$f@$§bt@0@2000@120@0@100@1@0@0@@@@@false@0@-1@0@-1@-1@$f@$f@$f@$f@$f@$§tt@0@5000@120@0@100@1@0@0@@@@@false@0@-1@0@-1@-1@$f@$f@$f@$f@$f@$§|||||"
+      },
+      "GisRoute": {
+       "dist": 56,
+       "durS": "PT2M",
+       "dirGeo": 0
+      },
+      "Product": [
+       {
+        "icon": {
+         "foregroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "hex": "#FFFFFF"
+         },
+         "backgroundColor": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "hex": "#000000"
+         },
+         "res": "prod_walk",
+         "txtS": "2min"
+        },
+        "name": "Gå",
+        "internalName": "Gå"
+       }
+      ],
+      "id": "C-0:002",
+      "idx": 2,
+      "name": "Gå",
+      "type": "WALK",
+      "duration": "PT2M",
+      "dist": 56
+     }
+    ]
+   },
+   "calculation": "INITIAL",
+   "TripStatus": {
+    "hintCode": 390
+   },
+   "idx": 0,
+   "tripId": "C-0",
+   "ctxRecon": "¶HKI¶T$A=1@O=Nørreport St. (Metro)@L=8603307@a=128@$A=1@O=Kongens Nytorv St.(Metro)@L=8603308@a=128@$202612141640$202612141641$Metro M1$$1$$$$$$§T$A=1@O=Kongens Nytorv St.(Metro)@L=8603308@a=128@$A=1@O=Rådhuspladsen St. (Metro)@L=8603331@a=128@$202612141645$202612141647$Metro M4$$1$$$$$$§G@F$A=1@O=Rådhuspladsen St. (Metro)@L=8603331@a=128@$A=2@O=55.676100, 12.568300@X=12568300@Y=55676100@a=128@$202612141647$202612141649$$$1$$$$$$¶GP¶ft@0@2000@120@1@100@1@0@0@@@@@false@0@-1@0@-1@-1@$f@$f@$f@$f@$f@$§bt@0@2000@120@1@100@1@0@0@@@@@false@0@-1@0@-1@-1@$f@$f@$f@$f@$f@$§tt@0@5000@120@0@100@1@0@0@@@@@false@0@-1@0@-1@-1@$f@$f@$f@$f@$f@$§¶KC¶#VE#2#CF#100#CA#0#CM#0#SICT#0#AM#16417#AM2#0#RT#20#¶KRCC¶#VE#1#MRTF#",
+   "duration": "PT9M",
+   "checksum": "41738875_3",
+   "checksumDti": "5e33d548_3",
+   "checksumSave": "6a4db04d_3",
+   "transferCount": 1
+  },
+  {
+   "Origin": {
+    "Notes": {
+     "Note": [
+      {
+       "key": "FB",
+       "type": "A"
+      },
+      {
+       "value": "Nørreport",
+       "key": "MX",
+       "type": "I",
+       "txtN": "Nørreport"
+      },
+      {
+       "value": "FL",
+       "key": "OZ",
+       "type": "I",
+       "txtN": "FL"
+      },
+      {
+       "value": "1001",
+       "key": "TN",
+       "type": "I",
+       "txtN": "1001"
+      },
+      {
+       "value": "TH",
+       "key": "TP",
+       "type": "I",
+       "txtN": "TH"
+      },
+      {
+       "value": "DOT 1",
+       "key": "TR",
+       "type": "I",
+       "txtN": "DOT 1"
+      },
+      {
+       "value": "1",
+       "key": "TW",
+       "type": "I",
+       "txtN": "1"
+      }
+     ]
+    },
+    "name": "Nørreport St. (Metro)",
+    "type": "ST",
+    "id": "A=1@O=Nørreport St. (Metro)@X=12571001@Y=55683886@U=86@L=8603307@",
+    "extId": "8603307",
+    "lon": 12.571001,
+    "lat": 55.683886,
+    "time": "16:40:00",
+    "date": "2026-12-14",
+    "minimumChangeDuration": "PT4M"
+   },
+   "Destination": {
+    "name": "55.676100, 12.568300",
+    "type": "ADR",
+    "id": "A=2@O=55.676100, 12.568300@X=12568300@Y=55676100@",
+    "lon": 12.5683,
+    "lat": 55.6761,
+    "prognosisType": "PROGNOSED",
+    "time": "16:50:00",
+    "date": "2026-12-14",
+    "rtTime": "16:52:00",
+    "rtDate": "2026-12-14"
+   },
+   "ServiceDays": [
+    {
+     "planningPeriodBegin": "2026-12-14",
+     "planningPeriodEnd": "2027-03-10",
+     "sDaysR": "man - fre",
+     "sDaysI": "ikke 24., 25., 31. dec, 1. jan",
+     "sDaysB": "F9C387CF9F3E7CF9F3E7CE"
+    }
+   ],
+   "LegList": {
+    "Leg": [
+     {
+      "Origin": {
+       "Notes": {
+        "Note": [
+         {
+          "key": "FB",
+          "type": "A"
+         },
+         {
+          "value": "Nørreport",
+          "key": "MX",
+          "type": "I",
+          "txtN": "Nørreport"
+         },
+         {
+          "value": "FL",
+          "key": "OZ",
+          "type": "I",
+          "txtN": "FL"
+         },
+         {
+          "value": "1001",
+          "key": "TN",
+          "type": "I",
+          "txtN": "1001"
+         },
+         {
+          "value": "TH",
+          "key": "TP",
+          "type": "I",
+          "txtN": "TH"
+         },
+         {
+          "value": "DOT 1",
+          "key": "TR",
+          "type": "I",
+          "txtN": "DOT 1"
+         },
+         {
+          "value": "1",
+          "key": "TW",
+          "type": "I",
+          "txtN": "1"
+         }
+        ]
+       },
+       "name": "Nørreport St. (Metro)",
+       "type": "ST",
+       "id": "A=1@O=Nørreport St. (Metro)@X=12571001@Y=55683886@U=86@L=8603307@",
+       "extId": "8603307",
+       "lon": 12.571001,
+       "lat": 55.683886,
+       "time": "16:40:00",
+       "date": "2026-12-14",
+       "minimumChangeDuration": "PT4M"
+      },
+      "Destination": {
+       "Notes": {
+        "Note": [
+         {
+          "value": "FL",
+          "key": "OZ",
+          "type": "I",
+          "txtN": "FL"
+         },
+         {
+          "value": "1001",
+          "key": "TN",
+          "type": "I",
+          "txtN": "1001"
+         },
+         {
+          "value": "TH",
+          "key": "TP",
+          "type": "I",
+          "txtN": "TH"
+         },
+         {
+          "value": "DOT 1",
+          "key": "TR",
+          "type": "I",
+          "txtN": "DOT 1"
+         },
+         {
+          "value": "1",
+          "key": "TW",
+          "type": "I",
+          "txtN": "1"
+         }
+        ]
+       },
+       "name": "Nørreport St. (Frederiksborggade)",
+       "type": "ST",
+       "id": "A=1@O=Nørreport St. (Frederiksborggade)@X=12571459@Y=55683707@U=86@L=27532@",
+       "extId": "27532",
+       "lon": 12.571459,
+       "lat": 55.683707,
+       "time": "16:42:00",
+       "date": "2026-12-14",
+       "minimumChangeDuration": "PT4M"
+      },
+      "GisRef": {
+       "ref": "H|1|W$A=1@O=Nørreport St. (Metro)@L=8603307@a=128@$A=1@O=Nørreport St. (Frederiksborggade)@L=27532@a=128@$202612141640$202612141642$$$1$$$$$$|#VE#2#CF#100#CA#0#CM#0#SICT#0#AM#16417#AM2#0#RT#20#"
+      },
+      "GisRoute": {
+       "dist": 35,
+       "durS": "PT2M",
+       "dirGeo": 28
+      },
+      "Product": [
+       {
+        "icon": {
+         "foregroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "hex": "#FFFFFF"
+         },
+         "backgroundColor": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "hex": "#000000"
+         },
+         "res": "prod_walk",
+         "txtS": "2min"
+        },
+        "name": "Gå",
+        "internalName": "Gå"
+       }
+      ],
+      "id": "C-1:000",
+      "idx": 0,
+      "name": "Gå",
+      "type": "WALK",
+      "duration": "PT2M",
+      "dist": 35
+     },
+     {
+      "Origin": {
+       "Notes": {
+        "Note": [
+         {
+          "value": "FL",
+          "key": "OZ",
+          "type": "I",
+          "txtN": "FL"
+         },
+         {
+          "value": "1001",
+          "key": "TN",
+          "type": "I",
+          "txtN": "1001"
+         },
+         {
+          "value": "TH",
+          "key": "TP",
+          "type": "I",
+          "txtN": "TH"
+         },
+         {
+          "value": "DOT 1",
+          "key": "TR",
+          "type": "I",
+          "txtN": "DOT 1"
+         },
+         {
+          "value": "1",
+          "key": "TW",
+          "type": "I",
+          "txtN": "1"
+         }
+        ]
+       },
+       "platform": {
+        "type": "PL",
+        "text": "B"
+       },
+       "rtPlatform": {
+        "type": "PL",
+        "text": "B"
+       },
+       "name": "Nørreport St. (Frederiksborggade)",
+       "type": "ST",
+       "id": "A=1@O=Nørreport St. (Frederiksborggade)@X=12571459@Y=55683707@U=86@L=27532@",
+       "extId": "27532",
+       "lon": 12.571459,
+       "lat": 55.683707,
+       "routeIdx": 24,
+       "prognosisType": "PROGNOSED",
+       "time": "16:42:00",
+       "date": "2026-12-14",
+       "track": "B",
+       "rtTrack": "B",
+       "minimumChangeDuration": "PT4M"
+      },
+      "Destination": {
+       "Notes": {
+        "Note": [
+         {
+          "key": "FB",
+          "type": "A"
+         },
+         {
+          "value": "FL",
+          "key": "OZ",
+          "type": "I",
+          "txtN": "FL"
+         },
+         {
+          "value": "1001",
+          "key": "TN",
+          "type": "I",
+          "txtN": "1001"
+         },
+         {
+          "value": "TH",
+          "key": "TP",
+          "type": "I",
+          "txtN": "TH"
+         },
+         {
+          "value": "DOT 1",
+          "key": "TR",
+          "type": "I",
+          "txtN": "DOT 1"
+         },
+         {
+          "value": "1",
+          "key": "TW",
+          "type": "I",
+          "txtN": "1"
+         }
+        ]
+       },
+       "name": "Rådhuspladsen St. (Vesterbrogade)",
+       "type": "ST",
+       "id": "A=1@O=Rådhuspladsen St. (Vesterbrogade)@X=12567099@Y=55675571@U=86@L=56502@",
+       "extId": "56502",
+       "lon": 12.567099,
+       "lat": 55.675571,
+       "routeIdx": 27,
+       "prognosisType": "PROGNOSED",
+       "time": "16:48:00",
+       "date": "2026-12-14",
+       "rtTime": "16:50:00",
+       "rtDate": "2026-12-14",
+       "minimumChangeDuration": "PT4M"
+      },
+      "Notes": {
+       "Note": [
+        {
+         "value": "Movia",
+         "key": "PU",
+         "type": "I",
+         "routeIdxFrom": 24,
+         "routeIdxTo": 27,
+         "txtN": "Movia"
+        },
+        {
+         "value": "00A5CC",
+         "key": "CT",
+         "type": "I",
+         "routeIdxFrom": 24,
+         "routeIdxTo": 27,
+         "txtN": "00A5CC"
+        },
+        {
+         "value": "00A5CC",
+         "key": "CT",
+         "type": "I",
+         "routeIdxFrom": 24,
+         "routeIdxTo": 27,
+         "txtN": "00A5CC"
+        },
+        {
+         "value": "00A5CC",
+         "key": "CT",
+         "type": "I",
+         "routeIdxFrom": 24,
+         "routeIdxTo": 27,
+         "txtN": "00A5CC"
+        },
+        {
+         "value": "0005-152470-13653678",
+         "key": "FD",
+         "type": "I",
+         "routeIdxFrom": 24,
+         "routeIdxTo": 27,
+         "txtN": "0005-152470-13653678"
+        },
+        {
+         "value": "5886",
+         "key": "FD",
+         "type": "I",
+         "routeIdxFrom": 24,
+         "routeIdxTo": 27,
+         "txtN": "5886"
+        }
+       ]
+      },
+      "JourneyDetailRef": {
+       "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#61383#TA#0#DA#141226#1S#52538#1T#1559#LS#42520#LT#1725#PU#86#RT#3#CA#154#ZE#5C#ZB#Bus 5C#PC#5#FR#52538#FT#1559#TO#42520#TT#1725#"
+      },
+      "JourneyStatus": "P",
+      "Product": [
+       {
+        "icon": {
+         "foregroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "hex": "#FFFFFF"
+         },
+         "backgroundColor": {
+          "r": 0,
+          "g": 165,
+          "b": 204,
+          "hex": "#00A5CC"
+         },
+         "res": "prod_bus"
+        },
+        "operatorInfo": {
+         "name": "Movia",
+         "nameS": "MOV",
+         "nameN": "MOV",
+         "nameL": "Movia"
+        },
+        "himId": [
+         "RP_HIM5_FREETEXT_152635",
+         "RP_HIM5_FREETEXT_152692"
+        ],
+        "name": "Bus 5C",
+        "internalName": "Bus 5C",
+        "displayNumber": "5C",
+        "num": "98",
+        "line": "5C",
+        "lineId": "DK:MOV:Line:0005",
+        "catOut": "C-Bus",
+        "catIn": "154",
+        "catCode": "5",
+        "cls": "32",
+        "catOutS": "154",
+        "catOutL": "Bus",
+        "operatorCode": "MOV",
+        "operator": "Movia",
+        "admin": "00006_",
+        "routeIdxFrom": 24,
+        "routeIdxTo": 27,
+        "matchId": "0005-152470-13653678"
+       }
+      ],
+      "JourneyDetail": {
+       "dayOfOperation": "2026-12-14",
+       "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#61383#TA#0#DA#141226#1S#52538#1T#1559#LS#42520#LT#1725#PU#86#RT#3#CA#154#ZE#5C#ZB#Bus 5C#PC#5#FR#52538#FT#1559#TO#42520#TT#1725#"
+      },
+      "id": "C-1:001",
+      "idx": 1,
+      "name": "Bus 5C",
+      "number": "5C",
+      "category": "154",
+      "type": "JNY",
+      "reachable": true,
+      "waitingState": "UNDEF",
+      "direction": "Københavns Lufthavn",
+      "directionFlag": "2",
+      "duration": "PT6M",
+      "minimumChangeDuration": "PT2M"
+     },
+     {
+      "Origin": {
+       "Notes": {
+        "Note": [
+         {
+          "key": "FB",
+          "type": "A"
+         },
+         {
+          "value": "FL",
+          "key": "OZ",
+          "type": "I",
+          "txtN": "FL"
+         },
+         {
+          "value": "1001",
+          "key": "TN",
+          "type": "I",
+          "txtN": "1001"
+         },
+         {
+          "value": "TH",
+          "key": "TP",
+          "type": "I",
+          "txtN": "TH"
+         },
+         {
+          "value": "DOT 1",
+          "key": "TR",
+          "type": "I",
+          "txtN": "DOT 1"
+         },
+         {
+          "value": "1",
+          "key": "TW",
+          "type": "I",
+          "txtN": "1"
+         }
+        ]
+       },
+       "name": "Rådhuspladsen St. (Vesterbrogade)",
+       "type": "ST",
+       "id": "A=1@O=Rådhuspladsen St. (Vesterbrogade)@X=12567099@Y=55675571@U=86@L=56502@",
+       "extId": "56502",
+       "lon": 12.567099,
+       "lat": 55.675571,
+       "prognosisType": "PROGNOSED",
+       "time": "16:48:00",
+       "date": "2026-12-14",
+       "rtTime": "16:50:00",
+       "rtDate": "2026-12-14",
+       "minimumChangeDuration": "PT4M"
+      },
+      "Destination": {
+       "name": "55.676100, 12.568300",
+       "type": "ADR",
+       "id": "A=2@O=55.676100, 12.568300@X=12568300@Y=55676100@",
+       "lon": 12.5683,
+       "lat": 55.6761,
+       "prognosisType": "PROGNOSED",
+       "time": "16:50:00",
+       "date": "2026-12-14",
+       "rtTime": "16:52:00",
+       "rtDate": "2026-12-14"
+      },
+      "GisRef": {
+       "ref": "G|1|G@F|A=1@O=Rådhuspladsen St. (Vesterbrogade)@L=56502@a=128@|A=2@O=55.676100, 12.568300@X=12568300@Y=55676100@a=128@|14122026|164800|165000|fb|ft@0@2000@120@0@100@1@0@0@@@@@false@0@-1@0@-1@-1@$f@$f@$f@$f@$f@$§bt@0@2000@120@0@100@1@0@0@@@@@false@0@-1@0@-1@-1@$f@$f@$f@$f@$f@$§tt@0@5000@120@0@100@1@0@0@@@@@false@0@-1@0@-1@-1@$f@$f@$f@$f@$f@$§|||||"
+      },
+      "GisRoute": {
+       "dist": 121,
+       "durS": "PT2M",
+       "durR": "PT2M",
+       "dirGeo": 0
+      },
+      "Product": [
+       {
+        "icon": {
+         "foregroundColor": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "hex": "#FFFFFF"
+         },
+         "backgroundColor": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "hex": "#000000"
+         },
+         "res": "prod_walk",
+         "txtS": "2min"
+        },
+        "name": "Gå",
+        "internalName": "Gå"
+       }
+      ],
+      "id": "C-1:002",
+      "idx": 2,
+      "name": "Gå",
+      "type": "WALK",
+      "duration": "PT2M",
+      "dist": 121
+     }
+    ]
+   },
+   "calculation": "INITIAL",
+   "TripStatus": {
+    "convenient": true,
+    "hintCode": 390
+   },
+   "hasDelayInfo": true,
+   "idx": 1,
+   "tripId": "C-1",
+   "ctxRecon": "¶HKI¶W$A=1@O=Nørreport St. (Metro)@L=8603307@a=128@$A=1@O=Nørreport St. (Frederiksborggade)@L=27532@a=128@$202612141640$202612141642$$$1$$$$$$§T$A=1@O=Nørreport St. (Frederiksborggade)@L=27532@a=128@$A=1@O=Rådhuspladsen St. (Vesterbrogade)@L=56502@a=128@$202612141642$202612141648$Bus 5C$$3$$$$$$§G@F$A=1@O=Rådhuspladsen St. (Vesterbrogade)@L=56502@a=128@$A=2@O=55.676100, 12.568300@X=12568300@Y=55676100@a=128@$202612141648$202612141650$$$1$$$$$$¶GP¶ft@0@2000@120@1@100@1@0@0@@@@@false@0@-1@0@-1@-1@$f@$f@$f@$f@$f@$§bt@0@2000@120@1@100@1@0@0@@@@@false@0@-1@0@-1@-1@$f@$f@$f@$f@$f@$§tt@0@5000@120@0@100@1@0@0@@@@@false@0@-1@0@-1@-1@$f@$f@$f@$f@$f@$§¶KC¶#VE#2#CF#100#CA#0#CM#0#SICT#0#AM#16417#AM2#0#RT#20#¶KRCC¶#VE#1#MRTF#",
+   "duration": "PT10M",
+   "rtDuration": "PT12M",
+   "checksum": "5bd8ba50_3",
+   "checksumDti": "0e7bf139_3",
+   "checksumSave": "e6f3d2c9_3"
+  }
+ ],
+ "ResultStatus": {
+  "timeDiffCritical": false
+ },
+ "TechnicalMessages": {
+  "TechnicalMessage": [
+   {
+    "value": "2026-12-14 16:40:14",
+    "key": "requestTime"
+   }
+  ]
+ },
+ "serverVersion": "2.57.4.0",
+ "dialectVersion": "2.57-Rejseplanen",
+ "planRtTs": "2026-12-14T16:40:02.000+01:00",
+ "requestId": "9ck82qqi648tp6wx",
+ "scrB": "3|OB|MTµ14µ3880µ3880µ3889µ3889µ0µ0µ66021µ3880µ1µ0µ10µ0µ0µ-2147483648µ1µ2|PDHµb0b16599c8f28506eeb231890c7c57f2|RDµ14122026|RTµ164014|USµ1|RSµINIT",
+ "scrF": "3|OF|MTµ14µ3880µ3880µ3889µ3890µ0µ0µ485µ3880µ2µ0µ98µ0µ0µ-2147483648µ1µ2|PDHµb0b16599c8f28506eeb231890c7c57f2|RDµ14122026|RTµ164014|USµ1|RSµINIT"
+}

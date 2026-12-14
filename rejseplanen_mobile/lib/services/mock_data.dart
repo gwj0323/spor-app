@@ -328,40 +328,16 @@ class MockData {
             type: "S-TOG",
             name: "A",
             direction: "Hillerød",
-            origin: TripStop(
-              name: "København H",
-              time: t(5),
-              date: dStr,
-              track: "9",
-              rtTime: t(5),
-            ),
-            destination: TripStop(
-              name: "Nørreport St.",
-              time: t(9),
-              date: dStr,
-              track: "1",
-              rtTime: t(9),
-            ),
+            origin: TripStop(name: "København H", time: t(5), date: dStr, track: "9", rtTime: t(5)),
+            destination: TripStop(name: "Nørreport St.", time: t(9), date: dStr, track: "1", rtTime: t(9)),
             notes: "",
           ),
           TripLeg(
             type: "METRO",
             name: "M2",
             direction: "CPH Lufthavn",
-            origin: TripStop(
-              name: "Nørreport St.",
-              time: t(11),
-              date: dStr,
-              track: "M2",
-              rtTime: t(11),
-            ),
-            destination: TripStop(
-              name: "CPH Lufthavn",
-              time: t(23),
-              date: dStr,
-              track: "M2",
-              rtTime: t(23),
-            ),
+            origin: TripStop(name: "Nørreport St.", time: t(11), date: dStr, track: "M2", rtTime: t(11)),
+            destination: TripStop(name: "CPH Lufthavn", time: t(23), date: dStr, track: "M2", rtTime: t(23)),
             notes: "Hurtig forbindelse til lufthavnen",
           ),
         ],
@@ -377,20 +353,8 @@ class MockData {
             type: "RE",
             name: "RE 1342",
             direction: "Østerport St.",
-            origin: TripStop(
-              name: "København H",
-              time: t(15),
-              date: dStr,
-              track: "5",
-              rtTime: t(15),
-            ),
-            destination: TripStop(
-              name: "Østerport St.",
-              time: t(21),
-              date: dStr,
-              track: "2",
-              rtTime: t(21),
-            ),
+            origin: TripStop(name: "København H", time: t(15), date: dStr, track: "5", rtTime: t(15)),
+            destination: TripStop(name: "Østerport St.", time: t(21), date: dStr, track: "2", rtTime: t(21)),
             notes: "",
           ),
         ],
@@ -406,40 +370,16 @@ class MockData {
             type: "S-TOG",
             name: "B",
             direction: "Farum",
-            origin: TripStop(
-              name: "København H",
-              time: t(28),
-              date: dStr,
-              track: "10",
-              rtTime: t(30),
-            ),
-            destination: TripStop(
-              name: "Nørreport St.",
-              time: t(34),
-              date: dStr,
-              track: "2",
-              rtTime: t(36),
-            ),
+            origin: TripStop(name: "København H", time: t(28), date: dStr, track: "10", rtTime: t(30)),
+            destination: TripStop(name: "Nørreport St.", time: t(34), date: dStr, track: "2", rtTime: t(36)),
             notes: "2 min forsinkelse",
           ),
           TripLeg(
             type: "BUS",
             name: "5C",
             direction: "Sundbyvester Plads",
-            origin: TripStop(
-              name: "Nørreport St.",
-              time: t(40),
-              date: dStr,
-              track: "-",
-              rtTime: t(40),
-            ),
-            destination: TripStop(
-              name: "Kongens Nytorv St.",
-              time: t(54),
-              date: dStr,
-              track: "-",
-              rtTime: t(54),
-            ),
+            origin: TripStop(name: "Nørreport St.", time: t(40), date: dStr, track: "-", rtTime: t(40)),
+            destination: TripStop(name: "Kongens Nytorv St.", time: t(54), date: dStr, track: "-", rtTime: t(54)),
             notes: "",
             journeyDetailRef: "mock_5c",
           ),
@@ -458,9 +398,7 @@ class MockData {
   }) {
     final now = DateTime.now();
     final dStr = dateStr ?? DateFormat('yyyy-MM-dd').format(now);
-    final baseTime = (timeStr != null && timeStr.contains(':'))
-        ? timeStr
-        : DateFormat('HH:mm').format(now);
+    final baseTime = (timeStr != null && timeStr.contains(':')) ? timeStr : DateFormat('HH:mm').format(now);
 
     int startHour = 12, startMin = 0;
     try {
@@ -470,9 +408,9 @@ class MockData {
     } catch (_) {}
 
     String addMin(int delta) {
-      int total = startHour * 60 + startMin + delta;
-      int h = (total ~/ 60) % 24;
-      int m = total % 60;
+      final int total = startHour * 60 + startMin + delta;
+      final int h = (total ~/ 60) % 24;
+      final int m = total % 60;
       return "${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}";
     }
 
@@ -481,7 +419,14 @@ class MockData {
     final name = (legName ?? "").toUpperCase();
 
     // 1. S-tog (A, B, C, E, F, H)
-    if (name.contains("S-TOG") || name.contains("TOG A") || name.contains("TOG B") || name.contains("TOG C") || name.contains("TOG E") || name.contains("TOG F") || name.contains("TOG H") || (orig.contains("København") && dest.contains("Nørreport"))) {
+    if (name.contains("S-TOG") ||
+        name.contains("TOG A") ||
+        name.contains("TOG B") ||
+        name.contains("TOG C") ||
+        name.contains("TOG E") ||
+        name.contains("TOG F") ||
+        name.contains("TOG H") ||
+        (orig.contains("København") && dest.contains("Nørreport"))) {
       return [
         TripStop(name: "København H", time: addMin(0), date: dStr, track: "9", rtTime: addMin(0)),
         TripStop(name: "Vesterport St.", time: addMin(2), date: dStr, track: "1", rtTime: addMin(2)),
@@ -494,9 +439,20 @@ class MockData {
     }
 
     // 2. Metro (M1, M2, M3, M4)
-    if (name.contains("M1") || name.contains("M2") || name.contains("M3") || name.contains("M4") || name.contains("METRO") || dest.contains("Lufthavn")) {
+    if (name.contains("M1") ||
+        name.contains("M2") ||
+        name.contains("M3") ||
+        name.contains("M4") ||
+        name.contains("METRO") ||
+        dest.contains("Lufthavn")) {
       return [
-        TripStop(name: orig.isNotEmpty ? orig : "Nørreport St.", time: addMin(0), date: dStr, track: "M", rtTime: addMin(0)),
+        TripStop(
+          name: orig.isNotEmpty ? orig : "Nørreport St.",
+          time: addMin(0),
+          date: dStr,
+          track: "M",
+          rtTime: addMin(0),
+        ),
         TripStop(name: "Kongens Nytorv St.", time: addMin(2), date: dStr, track: "M", rtTime: addMin(2)),
         TripStop(name: "Christianshavn St.", time: addMin(4), date: dStr, track: "M", rtTime: addMin(4)),
         TripStop(name: "Amagerbro St.", time: addMin(6), date: dStr, track: "M", rtTime: addMin(6)),
@@ -507,7 +463,11 @@ class MockData {
     }
 
     // 3. Regionaltog / IC (København H - Aarhus / Odense)
-    if (name.contains("IC") || name.contains("RE") || dest.contains("Aarhus") || dest.contains("Odense") || dest.contains("Østerport")) {
+    if (name.contains("IC") ||
+        name.contains("RE") ||
+        dest.contains("Aarhus") ||
+        dest.contains("Odense") ||
+        dest.contains("Østerport")) {
       return [
         TripStop(name: "København H", time: addMin(0), date: dStr, track: "5", rtTime: addMin(0)),
         TripStop(name: "Vesterport St.", time: addMin(2), date: dStr, track: "2", rtTime: addMin(2)),

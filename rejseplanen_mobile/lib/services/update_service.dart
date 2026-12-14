@@ -58,10 +58,9 @@ class UpdateService {
   static Future<UpdateCheckResult> checkUpdate() async {
     try {
       final url = Uri.parse('https://api.github.com/repos/$repoOwner/$repoName/releases/latest');
-      final resp = await http.get(url, headers: {
-        'Accept': 'application/vnd.github+json',
-        'User-Agent': 'Spor-Mobile-App',
-      }).timeout(const Duration(seconds: 10));
+      final resp = await http
+          .get(url, headers: {'Accept': 'application/vnd.github+json', 'User-Agent': 'Spor-Mobile-App'})
+          .timeout(const Duration(seconds: 10));
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
@@ -89,10 +88,7 @@ class UpdateService {
       } else if (resp.statusCode == 404) {
         return UpdateCheckResult(success: true, release: null);
       }
-      return UpdateCheckResult(
-        success: false,
-        error: 'HTTP ${resp.statusCode}',
-      );
+      return UpdateCheckResult(success: false, error: 'HTTP ${resp.statusCode}');
     } catch (e) {
       debugPrint('[UpdateService] Check update error: $e');
       return UpdateCheckResult(success: false, error: e.toString());

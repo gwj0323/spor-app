@@ -1,10 +1,18 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'config/app_config.dart';
 import 'screens/main_navigation.dart';
+import 'screens/onboarding_screen.dart';
+import 'services/api/response_cache.dart';
+import 'services/api_client.dart';
 import 'services/notification_service.dart';
+import 'state/favorites_store.dart';
+import 'state/habits_store.dart';
+import 'state/navigation_controller.dart';
+import 'state/trip_alerts_store.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,11 +20,27 @@ void main() async {
     debugPrint = (String? message, {int? wrapWidth}) {};
   }
   final config = AppConfig();
+  final favorites = FavoritesStore();
+  final habits = HabitsStore();
+  final tripAlerts = TripAlertsStore();
   await config.loadSettings();
-  await NotificationService().init();
+  await Future.wait([favorites.load(), habits.load()]);
+  await NotificationService().init(lang: config.effectiveLanguage);
+  await tripAlerts.load(lang: config.effectiveLanguage);
+
+  // Keep the Android notification channel names in the app language.
+  config.addListener(() => NotificationService().updateLanguage(config.effectiveLanguage));
+
   runApp(
-    ChangeNotifierProvider.value(
-      value: config,
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: config),
+        ChangeNotifierProvider.value(value: favorites),
+        ChangeNotifierProvider.value(value: habits),
+        ChangeNotifierProvider.value(value: tripAlerts),
+        ChangeNotifierProvider(create: (_) => NavigationController()),
+        Provider<RejseplanenApiClient>(create: (_) => RejseplanenApiClient(config, cache: FileResponseCache())),
+      ],
       child: const SporApp(),
     ),
   );
@@ -41,14 +65,8 @@ class SporApp extends StatelessWidget {
         } else {
           // Custom accent color or fallback Danish red
           final seed = config.customAccentColor;
-          lightColorScheme = ColorScheme.fromSeed(
-            seedColor: seed,
-            brightness: Brightness.light,
-          );
-          darkColorScheme = ColorScheme.fromSeed(
-            seedColor: seed,
-            brightness: Brightness.dark,
-          );
+          lightColorScheme = ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light);
+          darkColorScheme = ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark);
         }
 
         return MaterialApp(
@@ -59,10 +77,7 @@ class SporApp extends StatelessWidget {
             useMaterial3: true,
             colorScheme: lightColorScheme,
             scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-            cardTheme: const CardTheme(
-              color: Colors.white,
-              elevation: 1,
-            ),
+            cardTheme: const CardThemeData(color: Colors.white, elevation: 1),
             appBarTheme: AppBarTheme(
               centerTitle: false,
               elevation: 0,
@@ -80,9 +95,7 @@ class SporApp extends StatelessWidget {
           darkTheme: ThemeData(
             useMaterial3: true,
             colorScheme: darkColorScheme,
-            cardTheme: const CardTheme(
-              elevation: 1,
-            ),
+            cardTheme: const CardThemeData(elevation: 1),
             appBarTheme: AppBarTheme(
               centerTitle: false,
               elevation: 0,
@@ -97,7 +110,7 @@ class SporApp extends StatelessWidget {
               },
             ),
           ),
-          home: const MainNavigation(),
+          home: config.needsOnboarding ? const OnboardingScreen() : const MainNavigation(),
         );
       },
     );

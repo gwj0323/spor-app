@@ -1,0 +1,1483 @@
+{
+ "stopLocationOrCoordLocation": [
+  {
+   "StopLocation": {
+    "LocationNotes": {
+     "LocationNote": [
+      {
+       "value": "",
+       "key": "FB",
+       "type": "A",
+       "txtN": ""
+      },
+      {
+       "value": "FL",
+       "key": "OZ",
+       "type": "I",
+       "txtN": "FL"
+      },
+      {
+       "value": "8600646///741,74/",
+       "key": "TE",
+       "type": "I",
+       "txtN": "8600646///741,74/"
+      },
+      {
+       "value": "1001",
+       "key": "TN",
+       "type": "I",
+       "txtN": "1001"
+      },
+      {
+       "value": "TH",
+       "key": "TP",
+       "type": "I",
+       "txtN": "TH"
+      },
+      {
+       "value": "DOT 1",
+       "key": "TR",
+       "type": "I",
+       "txtN": "DOT 1"
+      },
+      {
+       "value": "1",
+       "key": "TW",
+       "type": "I",
+       "txtN": "1"
+      }
+     ]
+    },
+    "productAtStop": [
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 236,
+        "g": 52,
+        "b": 0,
+        "hex": "#EC3400"
+       },
+       "res": "prod_ic"
+      },
+      "name": "IC",
+      "internalName": "IC",
+      "line": "827",
+      "lineId": "001_000002_827",
+      "catOut": "IC",
+      "catIn": "001",
+      "catCode": "0",
+      "cls": "1",
+      "catOutS": "001",
+      "catOutL": "IC"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 80,
+        "g": 174,
+        "b": 48,
+        "hex": "#50AE30"
+       },
+       "res": "prod_ic"
+      },
+      "name": "Re",
+      "internalName": "Re",
+      "line": "2205",
+      "lineId": "004_000002_2205",
+      "catOut": "Re",
+      "catIn": "004",
+      "catCode": "2",
+      "cls": "4",
+      "catOutS": "004",
+      "catOutL": "Re"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 80,
+        "g": 174,
+        "b": 48,
+        "hex": "#50AE30"
+       },
+       "res": "prod_ic"
+      },
+      "name": "Re",
+      "internalName": "Re",
+      "line": "1188",
+      "lineId": "029_001202_1188",
+      "catOut": "Re",
+      "catIn": "029",
+      "catCode": "2",
+      "cls": "4",
+      "catOutS": "029",
+      "catOutL": "Re"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 164,
+        "b": 235,
+        "hex": "#00A4EB"
+       },
+       "res": "prod_comm"
+      },
+      "name": "A",
+      "internalName": "A",
+      "line": "A",
+      "lineId": "006_000022_A",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 80,
+        "g": 174,
+        "b": 48,
+        "hex": "#50AE30"
+       },
+       "res": "prod_comm"
+      },
+      "name": "B",
+      "internalName": "B",
+      "line": "B",
+      "lineId": "006_000022_B",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 173,
+        "g": 206,
+        "b": 109,
+        "hex": "#ADCE6D"
+       },
+       "res": "prod_comm"
+      },
+      "name": "Bx",
+      "internalName": "Bx",
+      "line": "Bx",
+      "lineId": "006_000022_Bx",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 246,
+        "g": 139,
+        "b": 31,
+        "hex": "#F68B1F"
+       },
+       "res": "prod_comm"
+      },
+      "name": "C",
+      "internalName": "C",
+      "line": "C",
+      "lineId": "006_000022_C",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 118,
+        "g": 112,
+        "b": 179,
+        "hex": "#7670B3"
+       },
+       "res": "prod_comm"
+      },
+      "name": "E",
+      "internalName": "E",
+      "line": "E",
+      "lineId": "006_000022_E",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 236,
+        "g": 52,
+        "b": 0,
+        "hex": "#EC3400"
+       },
+       "res": "prod_comm"
+      },
+      "name": "H",
+      "internalName": "H",
+      "line": "H",
+      "lineId": "006_000022_H",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 130,
+        "b": 101,
+        "hex": "#008265"
+       },
+       "res": "prod_sub"
+      },
+      "name": "Metro M1",
+      "internalName": "Metro M1",
+      "line": "M1",
+      "lineId": "034_000082_M1",
+      "catOut": "MET",
+      "catIn": "034",
+      "catCode": "10",
+      "cls": "1024",
+      "catOutS": "034",
+      "catOutL": "Metro"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "hex": "#000000"
+       },
+       "backgroundColor": {
+        "r": 255,
+        "g": 196,
+        "b": 37,
+        "hex": "#FFC425"
+       },
+       "res": "prod_sub"
+      },
+      "name": "Metro M2",
+      "internalName": "Metro M2",
+      "line": "M2",
+      "lineId": "034_000082_M2",
+      "catOut": "MET",
+      "catIn": "034",
+      "catCode": "10",
+      "cls": "1024",
+      "catOutS": "034",
+      "catOutL": "Metro"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 130,
+        "b": 101,
+        "hex": "#008265"
+       },
+       "res": "prod_sub"
+      },
+      "name": "Metro-togbus M1",
+      "internalName": "Metro-togbus M1",
+      "line": "M1",
+      "lineId": "058_000083_M1",
+      "catOut": "Togbus",
+      "catIn": "058",
+      "catCode": "10",
+      "cls": "1024",
+      "catOutS": "058",
+      "catOutL": "Metro-togbus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "hex": "#000000"
+       },
+       "backgroundColor": {
+        "r": 255,
+        "g": 196,
+        "b": 37,
+        "hex": "#FFC425"
+       },
+       "res": "prod_sub"
+      },
+      "name": "Metro-togbus M2",
+      "internalName": "Metro-togbus M2",
+      "line": "M2",
+      "lineId": "058_000083_M2",
+      "catOut": "Togbus",
+      "catIn": "058",
+      "catCode": "10",
+      "cls": "1024",
+      "catOutS": "058",
+      "catOutL": "Metro-togbus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 165,
+        "b": 204,
+        "hex": "#00A5CC"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 5C",
+      "internalName": "Bus 5C",
+      "line": "5C",
+      "lineId": "DK:MOV:Line:0005",
+      "catOut": "C-Bus",
+      "catIn": "154",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "154",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 184,
+        "g": 33,
+        "b": 28,
+        "hex": "#B8211C"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 6A",
+      "internalName": "Bus 6A",
+      "line": "6A",
+      "lineId": "DK:MOV:Line:0006",
+      "catOut": "Bus",
+      "catIn": "043",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "043",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 253,
+        "g": 174,
+        "b": 0,
+        "hex": "#FDAE00"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 14",
+      "internalName": "Bus 14",
+      "line": "14",
+      "lineId": "DK:MOV:Line:0014",
+      "catOut": "Bus",
+      "catIn": "013",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "013",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 178,
+        "b": 107,
+        "hex": "#00B26B"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 15E",
+      "internalName": "Bus 15E",
+      "line": "15E",
+      "lineId": "DK:MOV:Line:0015",
+      "catOut": "E-Bus",
+      "catIn": "151",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "151",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 253,
+        "g": 174,
+        "b": 0,
+        "hex": "#FDAE00"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 184",
+      "internalName": "Bus 184",
+      "line": "184",
+      "lineId": "DK:MOV:Line:0184",
+      "catOut": "Bus",
+      "catIn": "013",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "013",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 253,
+        "g": 174,
+        "b": 0,
+        "hex": "#FDAE00"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 185",
+      "internalName": "Bus 185",
+      "line": "185",
+      "lineId": "DK:MOV:Line:0185",
+      "catOut": "Bus",
+      "catIn": "013",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "013",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 101,
+        "b": 170,
+        "hex": "#0065AA"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 150S",
+      "internalName": "Bus 150S",
+      "line": "150S",
+      "lineId": "DK:MOV:Line:0150",
+      "catOut": "Bus",
+      "catIn": "020",
+      "catCode": "6",
+      "cls": "64",
+      "catOutS": "020",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 101,
+        "b": 170,
+        "hex": "#0065AA"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 350S",
+      "internalName": "Bus 350S",
+      "line": "350S",
+      "lineId": "DK:MOV:Line:0350",
+      "catOut": "Bus",
+      "catIn": "020",
+      "catCode": "6",
+      "cls": "64",
+      "catOutS": "020",
+      "catOutL": "Bus"
+     }
+    ],
+    "timezoneOffset": 60,
+    "id": "A=1@O=Nørreport St.@X=12571351@Y=55683050@U=86@L=8600646@p=1797252765@",
+    "extId": "8600646",
+    "isMainMast": true,
+    "name": "Nørreport St.",
+    "lon": 12.571351,
+    "lat": 55.68305,
+    "weight": 19362,
+    "products": 1141,
+    "minimumChangeDuration": "PT4M"
+   }
+  },
+  {
+   "StopLocation": {
+    "LocationNotes": {
+     "LocationNote": [
+      {
+       "value": "",
+       "key": "FB",
+       "type": "A",
+       "txtN": ""
+      },
+      {
+       "value": "Nørreport",
+       "key": "MX",
+       "type": "I",
+       "txtN": "Nørreport"
+      },
+      {
+       "value": "FL",
+       "key": "OZ",
+       "type": "I",
+       "txtN": "FL"
+      },
+      {
+       "value": "1001",
+       "key": "TN",
+       "type": "I",
+       "txtN": "1001"
+      },
+      {
+       "value": "TH",
+       "key": "TP",
+       "type": "I",
+       "txtN": "TH"
+      },
+      {
+       "value": "DOT 1",
+       "key": "TR",
+       "type": "I",
+       "txtN": "DOT 1"
+      },
+      {
+       "value": "1",
+       "key": "TW",
+       "type": "I",
+       "txtN": "1"
+      }
+     ]
+    },
+    "productAtStop": [
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 236,
+        "g": 52,
+        "b": 0,
+        "hex": "#EC3400"
+       },
+       "res": "prod_ic"
+      },
+      "name": "IC",
+      "internalName": "IC",
+      "line": "827",
+      "lineId": "001_000002_827",
+      "catOut": "IC",
+      "catIn": "001",
+      "catCode": "0",
+      "cls": "1",
+      "catOutS": "001",
+      "catOutL": "IC"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 80,
+        "g": 174,
+        "b": 48,
+        "hex": "#50AE30"
+       },
+       "res": "prod_ic"
+      },
+      "name": "Re",
+      "internalName": "Re",
+      "line": "2205",
+      "lineId": "004_000002_2205",
+      "catOut": "Re",
+      "catIn": "004",
+      "catCode": "2",
+      "cls": "4",
+      "catOutS": "004",
+      "catOutL": "Re"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 80,
+        "g": 174,
+        "b": 48,
+        "hex": "#50AE30"
+       },
+       "res": "prod_ic"
+      },
+      "name": "Re",
+      "internalName": "Re",
+      "line": "1188",
+      "lineId": "029_001202_1188",
+      "catOut": "Re",
+      "catIn": "029",
+      "catCode": "2",
+      "cls": "4",
+      "catOutS": "029",
+      "catOutL": "Re"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 164,
+        "b": 235,
+        "hex": "#00A4EB"
+       },
+       "res": "prod_comm"
+      },
+      "name": "A",
+      "internalName": "A",
+      "line": "A",
+      "lineId": "006_000022_A",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 80,
+        "g": 174,
+        "b": 48,
+        "hex": "#50AE30"
+       },
+       "res": "prod_comm"
+      },
+      "name": "B",
+      "internalName": "B",
+      "line": "B",
+      "lineId": "006_000022_B",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 173,
+        "g": 206,
+        "b": 109,
+        "hex": "#ADCE6D"
+       },
+       "res": "prod_comm"
+      },
+      "name": "Bx",
+      "internalName": "Bx",
+      "line": "Bx",
+      "lineId": "006_000022_Bx",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 246,
+        "g": 139,
+        "b": 31,
+        "hex": "#F68B1F"
+       },
+       "res": "prod_comm"
+      },
+      "name": "C",
+      "internalName": "C",
+      "line": "C",
+      "lineId": "006_000022_C",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 118,
+        "g": 112,
+        "b": 179,
+        "hex": "#7670B3"
+       },
+       "res": "prod_comm"
+      },
+      "name": "E",
+      "internalName": "E",
+      "line": "E",
+      "lineId": "006_000022_E",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 236,
+        "g": 52,
+        "b": 0,
+        "hex": "#EC3400"
+       },
+       "res": "prod_comm"
+      },
+      "name": "H",
+      "internalName": "H",
+      "line": "H",
+      "lineId": "006_000022_H",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 130,
+        "b": 101,
+        "hex": "#008265"
+       },
+       "res": "prod_sub"
+      },
+      "name": "Metro M1",
+      "internalName": "Metro M1",
+      "line": "M1",
+      "lineId": "034_000082_M1",
+      "catOut": "MET",
+      "catIn": "034",
+      "catCode": "10",
+      "cls": "1024",
+      "catOutS": "034",
+      "catOutL": "Metro"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "hex": "#000000"
+       },
+       "backgroundColor": {
+        "r": 255,
+        "g": 196,
+        "b": 37,
+        "hex": "#FFC425"
+       },
+       "res": "prod_sub"
+      },
+      "name": "Metro M2",
+      "internalName": "Metro M2",
+      "line": "M2",
+      "lineId": "034_000082_M2",
+      "catOut": "MET",
+      "catIn": "034",
+      "catCode": "10",
+      "cls": "1024",
+      "catOutS": "034",
+      "catOutL": "Metro"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 130,
+        "b": 101,
+        "hex": "#008265"
+       },
+       "res": "prod_sub"
+      },
+      "name": "Metro-togbus M1",
+      "internalName": "Metro-togbus M1",
+      "line": "M1",
+      "lineId": "058_000083_M1",
+      "catOut": "Togbus",
+      "catIn": "058",
+      "catCode": "10",
+      "cls": "1024",
+      "catOutS": "058",
+      "catOutL": "Metro-togbus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "hex": "#000000"
+       },
+       "backgroundColor": {
+        "r": 255,
+        "g": 196,
+        "b": 37,
+        "hex": "#FFC425"
+       },
+       "res": "prod_sub"
+      },
+      "name": "Metro-togbus M2",
+      "internalName": "Metro-togbus M2",
+      "line": "M2",
+      "lineId": "058_000083_M2",
+      "catOut": "Togbus",
+      "catIn": "058",
+      "catCode": "10",
+      "cls": "1024",
+      "catOutS": "058",
+      "catOutL": "Metro-togbus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 165,
+        "b": 204,
+        "hex": "#00A5CC"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 5C",
+      "internalName": "Bus 5C",
+      "line": "5C",
+      "lineId": "DK:MOV:Line:0005",
+      "catOut": "C-Bus",
+      "catIn": "154",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "154",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 184,
+        "g": 33,
+        "b": 28,
+        "hex": "#B8211C"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 6A",
+      "internalName": "Bus 6A",
+      "line": "6A",
+      "lineId": "DK:MOV:Line:0006",
+      "catOut": "Bus",
+      "catIn": "043",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "043",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 253,
+        "g": 174,
+        "b": 0,
+        "hex": "#FDAE00"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 14",
+      "internalName": "Bus 14",
+      "line": "14",
+      "lineId": "DK:MOV:Line:0014",
+      "catOut": "Bus",
+      "catIn": "013",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "013",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 178,
+        "b": 107,
+        "hex": "#00B26B"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 15E",
+      "internalName": "Bus 15E",
+      "line": "15E",
+      "lineId": "DK:MOV:Line:0015",
+      "catOut": "E-Bus",
+      "catIn": "151",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "151",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 253,
+        "g": 174,
+        "b": 0,
+        "hex": "#FDAE00"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 184",
+      "internalName": "Bus 184",
+      "line": "184",
+      "lineId": "DK:MOV:Line:0184",
+      "catOut": "Bus",
+      "catIn": "013",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "013",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 253,
+        "g": 174,
+        "b": 0,
+        "hex": "#FDAE00"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 185",
+      "internalName": "Bus 185",
+      "line": "185",
+      "lineId": "DK:MOV:Line:0185",
+      "catOut": "Bus",
+      "catIn": "013",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "013",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 101,
+        "b": 170,
+        "hex": "#0065AA"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 150S",
+      "internalName": "Bus 150S",
+      "line": "150S",
+      "lineId": "DK:MOV:Line:0150",
+      "catOut": "Bus",
+      "catIn": "020",
+      "catCode": "6",
+      "cls": "64",
+      "catOutS": "020",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 101,
+        "b": 170,
+        "hex": "#0065AA"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 350S",
+      "internalName": "Bus 350S",
+      "line": "350S",
+      "lineId": "DK:MOV:Line:0350",
+      "catOut": "Bus",
+      "catIn": "020",
+      "catCode": "6",
+      "cls": "64",
+      "catOutS": "020",
+      "catOutL": "Bus"
+     }
+    ],
+    "timezoneOffset": 60,
+    "id": "A=1@O=Nørreport St. (Metro)@X=12571001@Y=55683886@U=86@L=8603307@p=1797252765@",
+    "extId": "8603307",
+    "name": "Nørreport St. (Metro)",
+    "lon": 12.571001,
+    "lat": 55.683886,
+    "weight": 1515,
+    "products": 1141,
+    "minimumChangeDuration": "PT4M"
+   }
+  },
+  {
+   "StopLocation": {
+    "LocationNotes": {
+     "LocationNote": [
+      {
+       "value": "",
+       "key": "FB",
+       "type": "A",
+       "txtN": ""
+      },
+      {
+       "value": "4240",
+       "key": "TN",
+       "type": "I",
+       "txtN": "4240"
+      },
+      {
+       "value": "MTM",
+       "key": "TP",
+       "type": "I",
+       "txtN": "MTM"
+      },
+      {
+       "value": "MT 240",
+       "key": "TR",
+       "type": "I",
+       "txtN": "MT 240"
+      },
+      {
+       "value": "240",
+       "key": "TW",
+       "type": "I",
+       "txtN": "240"
+      }
+     ]
+    },
+    "productAtStop": [
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 122,
+        "b": 194,
+        "hex": "#007AC2"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 40",
+      "internalName": "Bus 40",
+      "line": "40",
+      "lineId": "013_275_20_40",
+      "catOut": "Bus",
+      "catIn": "013",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "013",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 122,
+        "b": 194,
+        "hex": "#007AC2"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 420",
+      "internalName": "Bus 420",
+      "line": "420",
+      "lineId": "013_275_20_420",
+      "catOut": "Bus",
+      "catIn": "013",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "013",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 122,
+        "b": 194,
+        "hex": "#007AC2"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 441",
+      "internalName": "Bus 441",
+      "line": "441",
+      "lineId": "013_275_20_441",
+      "catOut": "Bus",
+      "catIn": "013",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "013",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 122,
+        "b": 194,
+        "hex": "#007AC2"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Bus 442",
+      "internalName": "Bus 442",
+      "line": "442",
+      "lineId": "013_275_20_442",
+      "catOut": "Bus",
+      "catIn": "013",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "013",
+      "catOutL": "Bus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 0,
+        "b": 1,
+        "hex": "#000001"
+       },
+       "res": "prod_bus"
+      },
+      "name": "Natbus 840",
+      "internalName": "Natbus 840",
+      "line": "840",
+      "lineId": "022_275_20_840",
+      "catOut": "Bus",
+      "catIn": "022",
+      "catCode": "7",
+      "cls": "128",
+      "catOutS": "022",
+      "catOutL": "Natbus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 102,
+        "g": 66,
+        "b": 143,
+        "hex": "#66428F"
+       },
+       "res": "prod_flextur"
+      },
+      "name": "Flexbus 442",
+      "internalName": "Flexbus 442",
+      "line": "442",
+      "lineId": "056_275_20_442",
+      "catOut": "Flexbus",
+      "catIn": "056",
+      "catCode": "8",
+      "cls": "256",
+      "catOutS": "056",
+      "catOutL": "Flexbus"
+     }
+    ],
+    "timezoneOffset": 60,
+    "id": "A=1@O=Nørreport (Skive kom)@X=9029997@Y=56569917@U=86@L=779000402@p=1797252765@",
+    "extId": "779000402",
+    "name": "Nørreport (Skive kom)",
+    "lon": 9.029997,
+    "lat": 56.569917,
+    "weight": 462,
+    "products": 416,
+    "minimumChangeDuration": "PT4M"
+   }
+  }
+ ],
+ "TechnicalMessages": {
+  "TechnicalMessage": [
+   {
+    "value": "2026-12-14 16:39:32",
+    "key": "requestTime"
+   }
+  ]
+ },
+ "serverVersion": "2.57.4.0",
+ "dialectVersion": "2.57-Rejseplanen",
+ "requestId": "avw4aqqi44xspk8x"
+}
