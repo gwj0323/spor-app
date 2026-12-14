@@ -33,34 +33,33 @@ jobs:
       - name: Set up Flutter SDK
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.x'
+          flutter-version: '3.50.x'
           channel: 'stable'
           cache: true
 
       - name: Verify Flutter installation
         run: flutter doctor -v
 
-      - name: Install Android 16 SDK (API 36)
+      - name: Install Android SDK platforms
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "platforms;android-36" "platforms;android-35" "build-tools;36.0.0" "build-tools;35.0.0" || true
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "platforms;android-37" "platforms;android-36"
 
-      - name: Initialize Android Platform
+      - name: Decode release keystore
+        if: github.event_name != 'pull_request'
         working-directory: rejseplanen_mobile
         env:
-          ANDROID_KEYSTORE_BASE64: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          rm -rf android
-          flutter create . --platforms=android --org com.spor --project-name mobile
-          python3 ../.github/scripts/patch_android.py
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/spor-release.jks
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 is not set; release builds use the debug key."
+          fi
 
       - name: Install dependencies
         working-directory: rejseplanen_mobile
         run: flutter pub get
-
-      - name: Run unit tests
-        working-directory: rejseplanen_mobile
-        run: flutter test test/transit_ml_engine_test.dart
 
       - name: Build Android Release APK
         working-directory: rejseplanen_mobile
