@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'services/background_refresh.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'config/app_config.dart';
 import 'screens/main_navigation.dart';
@@ -27,6 +29,10 @@ void main() async {
   await Future.wait([favorites.load(), habits.load()]);
   await NotificationService().init(lang: config.effectiveLanguage);
   await tripAlerts.load(lang: config.effectiveLanguage);
+
+  // Widget refresh and saved-route alerts run in the background. Without an
+  // API key there is nothing real to show, so nothing is scheduled.
+  if (config.hasApiKey) unawaited(BackgroundRefresh.schedule());
 
   // Keep the Android notification channel names in the app language.
   config.addListener(() => NotificationService().updateLanguage(config.effectiveLanguage));

@@ -1,31 +1,35 @@
-## v1.3.0 更新内容 / What's New
+## v1.4.0 更新内容 / What's New
 
 ### 🇨🇳 中文
-- **数据更可信**：
-  - 填写了 API Key 后，请求失败不再悄悄显示演示数据，而是说明原因（Key 无效、配额用尽、网络中断等），并提供重试或前往设置。
-  - 网络故障时显示最近一次缓存结果，并标注获取时间。
-  - 显示 Rejseplanen 的停运、部分停运和运营通告；没有实时数据的车次标为「计划时刻」，不再误标为准点。
-  - 行程时长与换乘次数直接采用 API 数据，跨午夜行程计算正确。
-- **提醒与实时卡片**：提醒和乘车中的通知卡片在重启后仍会保留；Android 上卡片会按行程阶段自动切换并在到达后消失，无需打开 App。
-- **首次启动引导**：可填写 API Key（保存前先验证），或明确进入演示模式。
-- **安全**：API Key 改为存放在系统安全存储（Android Keystore / iOS Keychain）。
-- **体验**：实时大屏仅在页面可见时自动刷新；快速连续搜索不会再被旧结果覆盖；深色模式对比度与读屏标签改进；通知渠道名称跟随 App 语言。
+- **全新布局**：
+  - 底部导航精简为「行程规划 / 实时大屏 / 收藏」，设置移到右上角齿轮。
+  - 行程规划：搜索卡片只保留起点、终点和「出发时间」「交通方式」两个按钮；修改任何条件都会自动重新查询；出结果后卡片折叠成一行摘要，结果占满屏幕。
+  - 车站大屏：车站名放进标题栏，出发/到达和交通方式筛选合并成一行，下滑时自动收起；每行时间在左、显示「几分钟后」，站台在右。
+  - 从收藏页打开车站或路线，会直接切换到对应页面，不再叠出第二个页面。
+  - 查询前优先显示你的收藏路线和常走路线；API 设置移到设置页底部的「高级」。
+- **一键回家 / 去公司**：设置一次家和公司，以后点一下就从你附近的车站规划路线。
+- **附近发车**：车站大屏点定位按钮，把附近几个站点的车次合并在一个列表里，并标出该去哪个站。
+- **车站地图**：在地图上查看周围车站，点击即可查看发车、步行导航或收藏。
+- **收藏路线异常提醒**（需在设置中开启，需要 API Key）：后台约每 30 分钟检查收藏路线和回家/去公司路线，90 分钟内有车次取消或晚点 5 分钟以上时通知你，夜间不打扰。
+- **桌面小组件（Android）**：在桌面显示常用车站接下来的车次，可在车站大屏菜单里更换车站。
 
 ### 🇬🇧 English
-- **Trustworthy data**:
-  - With an API key set, a failed request no longer falls back to demo data silently. The app says why (invalid key, quota, network…) and offers retry or Settings.
-  - On network failures the last cached result is shown with its time.
-  - Shows Rejseplanen cancellations, partial cancellations and service messages; departures without real-time data are marked "scheduled" instead of "on time".
-  - Trip duration and transfers come straight from the API, and trips past midnight are calculated correctly.
-- **Reminders and live card**: reminders and the live trip notification survive restarts. On Android the card advances through the trip and disappears after arrival without the app running.
-- **First-run setup**: enter an API key (checked before saving) or choose demo mode explicitly.
-- **Security**: the API key is stored in Android Keystore / iOS Keychain.
-- **Polish**: the departure board only auto-refreshes while visible; quick repeated searches can no longer show stale results; better dark-mode contrast and screen reader labels; notification channel names follow the app language.
+- **New layout**:
+  - The bottom bar is now Trip / Board / Favourites; settings open from the gear at the top right.
+  - Trip planner: the search card keeps only origin, destination and two buttons (time, modes). Any change searches again automatically, and once results show the card folds into a one-line summary.
+  - Board: the station name is the title, departures/arrivals and the mode filter share one row and hide while scrolling, and each row shows the time and "in N min" on the left and the platform on the right.
+  - Opening a station or route from Favourites switches to that tab instead of stacking a second screen.
+  - Your saved and frequent routes come first before a search; API settings moved to "Advanced" at the end of Settings.
+- **One-tap Home / Work**: set them once, then plan from the stop nearest to you with one tap.
+- **Nearby departures**: the location button on the board merges the departures of the stops around you into one list, showing which stop to go to.
+- **Stop map**: see the stops around you on a map; tap one to show its departures, walk there or save it.
+- **Saved-route alerts** (turn on in Settings, needs an API key): about every 30 minutes the app checks your saved routes and home/work in the background and notifies you when a trip in the next 90 minutes is cancelled or 5+ minutes late. Quiet at night.
+- **Home-screen widget (Android)**: the next departures from your station on the home screen; change the station from the board's menu.
 
 ### 🇩🇰 Dansk
-- **Pålidelige data**: Med en API-nøgle vises der aldrig demodata i stilhed ved fejl. Appen forklarer årsagen og tilbyder at prøve igen. Ved netværksfejl vises det seneste gemte resultat.
-- Aflysninger, delvise aflysninger og driftsmeddelelser vises; afgange uden realtidsdata markeres som "planlagt".
-- **Påmindelser og live-kort** overlever genstart, og live-kortet følger rejsen på Android uden at appen kører.
-- **Første opstart**: indtast en API-nøgle (testes før den gemmes) eller vælg demotilstand.
-- **Sikkerhed**: API-nøglen gemmes i Android Keystore / iOS Keychain.
-- Bedre kontrast i mørk tilstand, skærmlæser-etiketter og notifikationskanaler på appens sprog.
+- **Nyt layout**: Bundmenuen er nu Rejse / Tavle / Favoritter, og indstillinger åbnes fra tandhjulet. Søgekortet er enklere, søger automatisk og foldes sammen, når resultaterne vises. Tavlen viser tiden og "om N min" til venstre og sporet til højre.
+- **Hjem / Arbejde med ét tryk** fra stoppestedet nærmest dig.
+- **Afgange i nærheden**: afgange fra flere nære stoppesteder i én liste.
+- **Stoppestedskort** med afgange, gåvej og favoritter.
+- **Advarsler for gemte ruter** (slås til i Indstillinger, kræver API-nøgle): besked ved aflysning eller 5+ minutters forsinkelse inden for 90 minutter.
+- **Widget på startskærmen (Android)** med de næste afgange fra din station.

@@ -361,4 +361,38 @@ const Map<String, String> zhCN = {
   "board_in_min": "{min} 分钟后",
   "a11y_more": "更多",
   "settings_advanced_group": "高级：API 连接",
+
+  // Home / work
+  "hw_home": "回家",
+  "hw_work": "去公司",
+  "hw_pick_home": "设置家的位置",
+  "hw_pick_work": "设置公司位置",
+  "hw_tap_to_set": "点击设置",
+  "hw_long_press_hint": "长按修改位置",
+  "hw_already_there": "你已经在附近了",
+
+  // Nearby departures
+  "board_nearby": "附近发车",
+  "board_nearby_title": "附近 {count} 个站",
+
+  // Map
+  "map_title": "车站地图",
+  "map_show_board": "查看发车",
+  "map_search_here": "搜索此区域",
+
+  // Background alerts and widget
+  "widget_updated": "更新于",
+  "alert_cancelled_title": "{route}：车次取消",
+  "alert_cancelled_body": "{time} 的 {line} 已取消。",
+  "alert_cancelled_body_next": "{time} 的 {line} 已取消，下一班 {next} 出发。",
+  "alert_delayed_title": "{route}：晚点 {min} 分钟",
+  "alert_delayed_body": "{time} 的 {line} 预计晚点 {min} 分钟。",
+  "settings_background_group": "后台提醒与小组件",
+  "settings_route_alerts": "收藏路线异常提醒",
+  "settings_route_alerts_desc": "约每 30 分钟在后台检查收藏路线和回家/去公司路线，接下来 90 分钟内有车次取消或晚点 5 分钟以上时通知你。夜间（23 点到 5 点）不提醒。需要 API Key。",
+  "settings_widget_station": "桌面小组件车站",
+  "settings_widget_desc": "在手机桌面长按空白处，添加 Spor 小组件，即可看到这个车站接下来的车次。在车站大屏的菜单里可以更换车站。",
+  "settings_widget_none": "未设置（先收藏一个车站）",
+  "board_set_widget": "显示在桌面小组件",
+  "board_widget_set_snack": "桌面小组件将显示 {station}",
 };

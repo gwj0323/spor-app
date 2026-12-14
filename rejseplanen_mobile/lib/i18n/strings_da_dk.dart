@@ -365,4 +365,40 @@ const Map<String, String> daDK = {
   "board_in_min": "om {min} min",
   "a11y_more": "Mere",
   "settings_advanced_group": "Avanceret: API-forbindelse",
+
+  // Home / work
+  "hw_home": "Hjem",
+  "hw_work": "Arbejde",
+  "hw_pick_home": "Vælg hjem",
+  "hw_pick_work": "Vælg arbejde",
+  "hw_tap_to_set": "Tryk for at vælge",
+  "hw_long_press_hint": "Tryk længe for at ændre",
+  "hw_already_there": "Du er allerede i nærheden",
+
+  // Nearby departures
+  "board_nearby": "Afgange i nærheden",
+  "board_nearby_title": "{count} stoppesteder i nærheden",
+
+  // Map
+  "map_title": "Stoppestedskort",
+  "map_show_board": "Vis afgange",
+  "map_search_here": "Søg i dette område",
+
+  // Background alerts and widget
+  "widget_updated": "Opdateret",
+  "alert_cancelled_title": "{route}: aflyst",
+  "alert_cancelled_body": "{line} kl. {time} er aflyst.",
+  "alert_cancelled_body_next": "{line} kl. {time} er aflyst. Næste afgang er kl. {next}.",
+  "alert_delayed_title": "{route}: {min} min forsinket",
+  "alert_delayed_body": "{line} kl. {time} ventes {min} min forsinket.",
+  "settings_background_group": "Advarsler og widget",
+  "settings_route_alerts": "Advarsler for gemte ruter",
+  "settings_route_alerts_desc":
+      "Tjekker cirka hver 30. minut dine gemte ruter og hjem/arbejde i baggrunden og giver besked, hvis en afgang inden for 90 minutter er aflyst eller 5+ minutter forsinket. Stille fra 23 til 5. Kræver en API-nøgle.",
+  "settings_widget_station": "Widget-station",
+  "settings_widget_desc":
+      "Tryk længe på startskærmen og tilføj Spor-widgetten for at se de næste afgange. Skift station fra tavlens menu.",
+  "settings_widget_none": "Ikke valgt (gem en station først)",
+  "board_set_widget": "Vis i widget",
+  "board_widget_set_snack": "Widgetten viser nu {station}",
 };

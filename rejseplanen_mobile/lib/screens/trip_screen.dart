@@ -17,6 +17,7 @@ import '../widgets/suggested_routes.dart';
 import '../theme/status_palette.dart';
 import '../state/navigation_controller.dart';
 import '../widgets/settings_action.dart';
+import '../widgets/home_work_bar.dart';
 
 class TripScreen extends StatefulWidget {
   final Station? initialOrigin;
@@ -118,6 +119,23 @@ class _TripScreenState extends State<TripScreen> {
   /// field refreshes the results without a separate search tap.
   void _maybeSearch() {
     if (_origin.id.isNotEmpty && _destination.id.isNotEmpty) _searchTrips();
+  }
+
+  /// "Go home" / "go to work": from the stop nearest to the user, leaving now.
+  Future<void> _goFromHere(Station destination) async {
+    setState(() {
+      _destination = destination;
+      _resetToNow();
+      _collapsed = true;
+    });
+    await _autoLocateOrigin();
+    if (!mounted) return;
+    if (_origin.id == destination.id) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(I18n.t(context, "hw_already_there"))));
+      setState(() => _collapsed = false);
+      return;
+    }
+    await _searchTrips();
   }
 
   Future<void> _autoLocateOrigin() async {
@@ -378,6 +396,7 @@ class _TripScreenState extends State<TripScreen> {
 
               // Recommendations vs Results
               if (!_hasSearched) ...[
+                HomeWorkBar(onGo: _goFromHere),
                 SuggestedRoutes(
                   currentLat: _currentLat,
                   currentLon: _currentLon,

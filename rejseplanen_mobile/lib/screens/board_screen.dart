@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +13,9 @@ import '../state/navigation_controller.dart';
 import '../widgets/data_status_banner.dart';
 import '../widgets/settings_action.dart';
 import '../services/api/hafas_parser.dart';
+import '../services/nearby_board.dart';
+import '../services/home_widget_service.dart';
+import 'station_map_screen.dart';
 import '../i18n/translations.dart';
 import '../widgets/station_picker.dart';
 import '../widgets/transit_badge.dart';
@@ -30,6 +34,13 @@ class BoardScreen extends StatefulWidget {
 class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
   /// False shows departures, true shows arrivals.
   bool _showArrivals = false;
+
+  /// "Nearby" mode merges the boards of the closest stops into one list.
+  bool _nearbyMode = false;
+  List<Station> _nearbyStops = [];
+
+  /// Which nearby stop each row in nearby mode comes from.
+  Map<Departure, Station> _stopOf = {};
   Station _currentStation = Station(id: "8600626", name: "København H", lat: 55.673063, lon: 12.565562);
 
   List<Departure> _departures = [];
@@ -110,8 +121,20 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
 
   void _selectStation(Station s) {
     context.read<HabitsStore>().recordBoardStationView(s);
-    setState(() => _currentStation = s);
+    setState(() {
+      _currentStation = s;
+      _nearbyMode = false;
+    });
     unawaited(_fetchBoard());
+  }
+
+  /// Sends fresh departures to the home-screen widget when this board is
+  /// the widget's station, so the widget is current after each visit.
+  void _pushWidget() {
+    final res = _lastResult;
+    if (_nearbyMode || _showArrivals || res == null || res.hasFailure || res.isMock) return;
+    if (!context.read<FavoritesStore>().isWidgetStation(_currentStation.id)) return;
+    unawaited(HomeWidgetService.update(_currentStation, _departures, context.read<AppConfig>().effectiveLanguage));
   }
 
   /// Repaints the "in N min" countdowns while the board is on screen.
@@ -152,41 +175,48 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
 
   bool _locatingGps = false;
 
-  Future<void> _locateCurrentStation() async {
+  /// Finds the closest stops and shows their departures together.
+  Future<void> _showNearby() async {
     setState(() => _locatingGps = true);
     final loc = await LocationService.getCurrentPosition();
     if (!mounted) return;
-
-    if (loc.isSuccess && loc.lat != null && loc.lon != null) {
-      final habits = context.read<HabitsStore>();
-      final client = context.read<RejseplanenApiClient>();
-      final res = await client.nearbyStops(loc.lat!, loc.lon!, maxNo: 6);
-      if (!mounted) return;
-      if (mounted) {
-        setState(() => _locatingGps = false);
-        if (res.data.isNotEmpty) {
-          final nearest = res.data.first;
-          habits.recordBoardStationView(nearest);
-          setState(() => _currentStation = nearest);
-          unawaited(_fetchBoard());
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("${I18n.t(context, "station_get_current_location")}: ${nearest.name}"),
-              duration: const Duration(seconds: 2),
-            ),
-          );
-        } else {
-          final key = res.failure?.messageKey ?? "station_empty_nearby";
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(I18n.t(context, key))));
-        }
-      }
-    } else {
-      if (mounted) {
-        setState(() => _locatingGps = false);
-        final errKey = loc.errorKey ?? "location_error";
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(I18n.t(context, errKey))));
-      }
+    if (!loc.isSuccess || loc.lat == null || loc.lon == null) {
+      setState(() => _locatingGps = false);
+      final errKey = loc.errorKey ?? "location_error";
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(I18n.t(context, errKey))));
+      return;
     }
+    final client = context.read<RejseplanenApiClient>();
+    final res = await client.nearbyStops(loc.lat!, loc.lon!, maxNo: 6, radiusMeters: 1000);
+    if (!mounted) return;
+    setState(() => _locatingGps = false);
+    if (res.data.isEmpty) {
+      final key = res.failure?.messageKey ?? "station_empty_nearby";
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(I18n.t(context, key))));
+      return;
+    }
+    setState(() {
+      _nearbyMode = true;
+      // A few stops keep the list readable and the API calls modest.
+      _nearbyStops = res.data.take(4).toList();
+    });
+    unawaited(_fetchBoard());
+  }
+
+  /// Fetches every nearby stop's board in parallel and merges them.
+  Future<ApiResult<List<Departure>>> _fetchNearby(RejseplanenApiClient client, bool isArrival) async {
+    final stops = _nearbyStops;
+    final results = await Future.wait(
+      stops.map((s) => isArrival ? client.getArrivalBoard(s.id) : client.getDepartureBoard(s.id)),
+    );
+    final merged = mergeNearbyBoards([for (var i = 0; i < stops.length; i++) (stops[i], results[i].data)]);
+    _stopOf = {for (final r in merged) r.departure: r.stop};
+    final data = merged.map((r) => r.departure).toList();
+    // Report a failure only if it left the list empty; otherwise show what came back.
+    final failed = results.where((r) => r.hasFailure).firstOrNull;
+    final source = results.any((r) => r.isMock) ? DataSource.demo : DataSource.live;
+    if (data.isEmpty && failed != null) return ApiResult.failed(data, failed.failure!);
+    return ApiResult(data, source: source);
   }
 
   Future<void> _fetchBoard({bool showIndicator = true}) async {
@@ -199,7 +229,9 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
     final isArrival = _showArrivals;
 
     // Always fetch all transit modes so the filter chips switch instantly.
-    final res = isArrival
+    final res = _nearbyMode
+        ? await _fetchNearby(client, isArrival)
+        : isArrival
         ? await client.getArrivalBoard(_currentStation.id)
         : await client.getDepartureBoard(_currentStation.id);
 
@@ -218,6 +250,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
       _lastFetch = DateTime.now();
       _isLoading = false;
     });
+    _pushWidget();
   }
 
   bool _matchesMode(Departure item, String mode) {
@@ -304,7 +337,9 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                       children: [
                         Flexible(
                           child: Text(
-                            _currentStation.name,
+                            _nearbyMode
+                                ? I18n.t(context, "board_nearby_title", {"count": "${_nearbyStops.length}"})
+                                : _currentStation.name,
                             style: const TextStyle(fontWeight: FontWeight.bold),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -317,26 +352,29 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
               ),
               actions: [
                 IconButton(
+                  isSelected: _nearbyMode,
                   icon: _locatingGps
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.my_location),
-                  tooltip: I18n.t(context, "station_get_current_location"),
-                  onPressed: _locatingGps ? null : _locateCurrentStation,
+                      : const Icon(Icons.near_me_outlined),
+                  selectedIcon: Icon(Icons.near_me, color: theme.colorScheme.primary),
+                  tooltip: I18n.t(context, "board_nearby"),
+                  onPressed: _locatingGps ? null : _showNearby,
                 ),
-                IconButton(
-                  icon: Icon(isFavorite ? Icons.star : Icons.star_border, color: isFavorite ? Colors.amber : null),
-                  tooltip: I18n.t(context, isFavorite ? "a11y_remove_favorite" : "board_add_fav"),
-                  onPressed: () {
-                    if (isFavorite) {
-                      config.removeFavoriteStation(_currentStation.id);
-                    } else {
-                      config.addFavoriteStation(_currentStation);
-                      ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(SnackBar(content: Text(I18n.t(context, "saved_to_fav"))));
-                    }
-                  },
-                ),
+                if (!_nearbyMode)
+                  IconButton(
+                    icon: Icon(isFavorite ? Icons.star : Icons.star_border, color: isFavorite ? Colors.amber : null),
+                    tooltip: I18n.t(context, isFavorite ? "a11y_remove_favorite" : "board_add_fav"),
+                    onPressed: () {
+                      if (isFavorite) {
+                        config.removeFavoriteStation(_currentStation.id);
+                      } else {
+                        config.addFavoriteStation(_currentStation);
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(I18n.t(context, "saved_to_fav"))));
+                      }
+                    },
+                  ),
                 PopupMenuButton<String>(
                   tooltip: I18n.t(context, "a11y_more"),
                   onSelected: (value) {
@@ -346,10 +384,14 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                       case "auto":
                         _toggleAutoRefresh(!_autoRefresh);
                       case "map":
-                        LocationService.openInMaps(
-                          _currentStation.lat,
-                          _currentStation.lon,
-                          name: _currentStation.name,
+                        StationMapScreen.show(context, center: _nearbyMode ? null : _currentStation);
+                      case "widget":
+                        config.setWidgetStation(_currentStation);
+                        _pushWidget();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(I18n.t(context, "board_widget_set_snack", {"station": _currentStation.name})),
+                          ),
                         );
                       case "settings":
                         openSettings(context);
@@ -365,13 +407,20 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                       checked: _autoRefresh,
                       child: Text(I18n.t(context, "board_auto_refresh")),
                     ),
-                    PopupMenuItem(
-                      value: "map",
-                      child: ListTile(
-                        leading: const Icon(Icons.map_outlined),
-                        title: Text(I18n.t(context, "station_open_in_maps")),
+                    if (!_nearbyMode)
+                      PopupMenuItem(
+                        value: "map",
+                        child: ListTile(
+                          leading: const Icon(Icons.map_outlined),
+                          title: Text(I18n.t(context, "map_title")),
+                        ),
                       ),
-                    ),
+                    if (!_nearbyMode && Platform.isAndroid)
+                      CheckedPopupMenuItem(
+                        value: "widget",
+                        checked: config.isWidgetStation(_currentStation.id),
+                        child: Text(I18n.t(context, "board_set_widget")),
+                      ),
                     PopupMenuItem(
                       value: "settings",
                       child: ListTile(
@@ -564,6 +613,24 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                       ),
                     ],
                   ),
+                  // In nearby mode, say which stop to walk to.
+                  if (_nearbyMode && _stopOf[item] != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Row(
+                        children: [
+                          Icon(Icons.place_outlined, size: 14, color: muted),
+                          const SizedBox(width: 3),
+                          Expanded(
+                            child: Text(
+                              [_stopOf[item]!.name, ?_stopOf[item]!.distance].join(" · "),
+                              style: TextStyle(fontSize: 12, color: muted),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   if (statusText != null || (isLate && countdown != null) || item.messages.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),

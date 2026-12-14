@@ -6,6 +6,7 @@ import '../services/api_client.dart';
 import '../i18n/translations.dart';
 import 'settings/about_section.dart';
 import 'settings/smart_learning_section.dart';
+import 'settings/background_section.dart';
 import '../theme/status_palette.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -319,6 +320,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 20),
 
+          const BackgroundSection(),
+          const SizedBox(height: 20),
           const SmartLearningSection(),
           const SizedBox(height: 20),
           const AboutSection(),

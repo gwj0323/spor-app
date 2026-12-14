@@ -179,6 +179,22 @@ void main() {
       store.removeRecentStation('A');
       expect(store.recentStations.map((s) => s.name), ['C']);
     });
+
+    test('home and work are saved and restored', () async {
+      SharedPreferences.setMockInitialValues({});
+      final store = FavoritesStore();
+      await store.load();
+      expect(store.home, isNull);
+      store.setHome(_a);
+      store.setWork(_c);
+      await Future<void>.delayed(Duration.zero);
+      final reloaded = FavoritesStore();
+      await reloaded.load();
+      expect(reloaded.home?.name, 'A');
+      expect(reloaded.work?.name, 'C');
+      reloaded.setHome(null);
+      expect(reloaded.toJson().containsKey('home'), isFalse);
+    });
   });
 
   group('TripAlertsStore', () {
