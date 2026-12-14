@@ -42,8 +42,12 @@ jobs:
 
       - name: Install Android SDK platforms
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "platforms;android-37" "platforms;android-36"
+          SDKMANAGER=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          yes | $SDKMANAGER --licenses > /dev/null || true
+          # The API 37 package id carries a minor version (e.g. android-37.0); look it up.
+          PKG37=$($SDKMANAGER --list 2>/dev/null | grep -oE 'platforms;android-37[^ |]*' | sort -u | tail -1)
+          echo "Installing ${PKG37:-<none found, AGP will download it>} and platforms;android-36"
+          $SDKMANAGER --install "platforms;android-36" ${PKG37:+"$PKG37"}
 
       - name: Decode release keystore
         if: github.event_name != 'pull_request'
