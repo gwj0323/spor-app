@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../config/app_config.dart';
 import '../i18n/translations.dart';
+import '../state/navigation_controller.dart';
 import 'trip_screen.dart';
 import 'board_screen.dart';
 import 'favorites_screen.dart';
@@ -19,7 +20,12 @@ class MainNavigation extends StatefulWidget {
 
 class _MainNavigationState extends State<MainNavigation>
     with SingleTickerProviderStateMixin {
-  int _currentIndex = 0;
+  late final NavigationController _nav;
+
+  // The selected tab lives in NavigationController so other screens can
+  // switch tabs and know whether they are visible.
+  int get _currentIndex => _nav.index;
+  set _currentIndex(int value) => _nav.selectIndex(value);
 
   late final AnimationController _dropletController;
   double _fromIndex = 0.0;
@@ -36,6 +42,8 @@ class _MainNavigationState extends State<MainNavigation>
   @override
   void initState() {
     super.initState();
+    _nav = context.read<NavigationController>();
+    _nav.addListener(_onExternalTabChange);
     _dropletController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 420),
@@ -44,6 +52,7 @@ class _MainNavigationState extends State<MainNavigation>
 
   @override
   void dispose() {
+    _nav.removeListener(_onExternalTabChange);
     _dropletController.dispose();
     super.dispose();
   }
@@ -58,6 +67,20 @@ class _MainNavigationState extends State<MainNavigation>
       _dragIndex = null;
     });
     _dropletController.forward(from: 0.0);
+  }
+
+  /// Animates the indicator when another screen switches tabs.
+  void _onExternalTabChange() {
+    if (!mounted) return;
+    if (_dragIndex == null && _toIndex != _nav.index.toDouble()) {
+      setState(() {
+        _fromIndex = _currentAnimatedIndex;
+        _toIndex = _nav.index.toDouble();
+      });
+      _dropletController.forward(from: 0.0);
+    } else {
+      setState(() {});
+    }
   }
 
   double get _currentAnimatedIndex {

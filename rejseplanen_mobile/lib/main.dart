@@ -5,7 +5,10 @@ import 'package:provider/provider.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'config/app_config.dart';
 import 'screens/main_navigation.dart';
+import 'services/api/response_cache.dart';
+import 'services/api_client.dart';
 import 'services/notification_service.dart';
+import 'state/navigation_controller.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,8 +19,14 @@ void main() async {
   await config.loadSettings();
   await NotificationService().init();
   runApp(
-    ChangeNotifierProvider.value(
-      value: config,
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: config),
+        ChangeNotifierProvider(create: (_) => NavigationController()),
+        Provider<RejseplanenApiClient>(
+          create: (_) => RejseplanenApiClient(config, cache: FileResponseCache()),
+        ),
+      ],
       child: const SporApp(),
     ),
   );

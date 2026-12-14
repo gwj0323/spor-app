@@ -1,0 +1,1688 @@
+{
+ "Stops": {
+  "Stop": [
+   {
+    "Notes": {
+     "Note": [
+      {
+       "key": "FB",
+       "type": "A"
+      },
+      {
+       "value": "RK+OD",
+       "key": "AS",
+       "type": "I",
+       "txtN": "RK+OD"
+      },
+      {
+       "value": "ST+OVD",
+       "key": "AS",
+       "type": "I",
+       "txtN": "ST+OVD"
+      },
+      {
+       "value": "FL",
+       "key": "OZ",
+       "type": "I",
+       "txtN": "FL"
+      },
+      {
+       "value": "8600858//1//",
+       "key": "TE",
+       "type": "I",
+       "txtN": "8600858//1//"
+      },
+      {
+       "value": "1004",
+       "key": "TN",
+       "type": "I",
+       "txtN": "1004"
+      },
+      {
+       "value": "TH",
+       "key": "TP",
+       "type": "I",
+       "txtN": "TH"
+      },
+      {
+       "value": "DOT 4",
+       "key": "TR",
+       "type": "I",
+       "txtN": "DOT 4"
+      },
+      {
+       "value": "4",
+       "key": "TW",
+       "type": "I",
+       "txtN": "4"
+      },
+      {
+       "value": "Kører som ICL 63 mod Struer St. og Aalborg St. herfra",
+       "key": "text.journeystop.product.or.direction.changes.stop.message",
+       "type": "A",
+       "txtN": "Kører som ICL 63 mod Struer St. og Aalborg St. herfra"
+      }
+     ]
+    },
+    "depPlatform": {
+     "type": "PL",
+     "text": "11"
+    },
+    "rtDepPlatform": {
+     "type": "PL",
+     "text": "11"
+    },
+    "name": "Københavns Lufthavn St. (tog)",
+    "id": "A=1@O=Københavns Lufthavn St. (tog)@X=12647688@Y=55629565@U=86@L=8600858@",
+    "extId": "8600858",
+    "routeIdx": 0,
+    "lon": 12.647688,
+    "lat": 55.629565,
+    "depPrognosisType": "PROGNOSED",
+    "depTime": "16:26:00",
+    "depDate": "2026-12-14",
+    "depTrack": "11",
+    "rtDepTime": "16:38:00",
+    "rtDepDate": "2026-12-14",
+    "rtDepTrack": "11",
+    "depDir": "Struer St. og Aalborg St.",
+    "minimumChangeDuration": "PT4M"
+   },
+   {
+    "Notes": {
+     "Note": [
+      {
+       "key": "FB",
+       "type": "A"
+      },
+      {
+       "value": "FL",
+       "key": "OZ",
+       "type": "I",
+       "txtN": "FL"
+      },
+      {
+       "value": "8600626///741,74/",
+       "key": "TE",
+       "type": "I",
+       "txtN": "8600626///741,74/"
+      },
+      {
+       "value": "1001",
+       "key": "TN",
+       "type": "I",
+       "txtN": "1001"
+      },
+      {
+       "value": "TH",
+       "key": "TP",
+       "type": "I",
+       "txtN": "TH"
+      },
+      {
+       "value": "DOT 1",
+       "key": "TR",
+       "type": "I",
+       "txtN": "DOT 1"
+      },
+      {
+       "value": "1",
+       "key": "TW",
+       "type": "I",
+       "txtN": "1"
+      }
+     ]
+    },
+    "arrPlatform": {
+     "type": "PL",
+     "text": "5"
+    },
+    "rtArrPlatform": {
+     "type": "PL",
+     "text": "4"
+    },
+    "depPlatform": {
+     "type": "PL",
+     "text": "5"
+    },
+    "rtDepPlatform": {
+     "type": "PL",
+     "text": "4"
+    },
+    "name": "København H",
+    "id": "A=1@O=København H@X=12565472@Y=55672911@U=86@L=8600626@",
+    "extId": "8600626",
+    "routeIdx": 3,
+    "lon": 12.565472,
+    "lat": 55.672911,
+    "arrPrognosisType": "PROGNOSED",
+    "depPrognosisType": "PROGNOSED",
+    "depTime": "16:52:00",
+    "depDate": "2026-12-14",
+    "arrTime": "16:40:00",
+    "arrDate": "2026-12-14",
+    "arrTrack": "5",
+    "depTrack": "5",
+    "rtDepTime": "16:53:00",
+    "rtDepDate": "2026-12-14",
+    "rtArrTime": "16:52:00",
+    "rtArrDate": "2026-12-14",
+    "rtArrTrack": "4",
+    "rtDepTrack": "4",
+    "minimumChangeDuration": "PT6M"
+   },
+   {
+    "Notes": {
+     "Note": [
+      {
+       "key": "FB",
+       "type": "A"
+      },
+      {
+       "value": "8600512///741,74/",
+       "key": "TE",
+       "type": "I",
+       "txtN": "8600512///741,74/"
+      },
+      {
+       "value": "2001",
+       "key": "TN",
+       "type": "I",
+       "txtN": "2001"
+      },
+      {
+       "value": "FYNTOG",
+       "key": "TP",
+       "type": "I",
+       "txtN": "FYNTOG"
+      },
+      {
+       "value": "FYN 001",
+       "key": "TR",
+       "type": "I",
+       "txtN": "FYN 001"
+      },
+      {
+       "value": "1",
+       "key": "TW",
+       "type": "I",
+       "txtN": "1"
+      },
+      {
+       "value": "200",
+       "key": "en",
+       "type": "I",
+       "txtN": "200"
+      },
+      {
+       "value": "200",
+       "key": "ev",
+       "type": "I",
+       "txtN": "200"
+      }
+     ]
+    },
+    "arrPlatform": {
+     "type": "PL",
+     "text": "5"
+    },
+    "rtArrPlatform": {
+     "type": "PL",
+     "text": "5"
+    },
+    "depPlatform": {
+     "type": "PL",
+     "text": "5"
+    },
+    "rtDepPlatform": {
+     "type": "PL",
+     "text": "5"
+    },
+    "name": "Odense St.",
+    "id": "A=1@O=Odense St.@X=10386739@Y=55401778@U=86@L=8600512@",
+    "extId": "8600512",
+    "routeIdx": 12,
+    "lon": 10.386739,
+    "lat": 55.401778,
+    "arrPrognosisType": "PROGNOSED",
+    "depPrognosisType": "PROGNOSED",
+    "depTime": "18:05:00",
+    "depDate": "2026-12-14",
+    "arrTime": "18:02:00",
+    "arrDate": "2026-12-14",
+    "arrTrack": "5",
+    "depTrack": "5",
+    "rtArrTime": "18:03:00",
+    "rtArrDate": "2026-12-14",
+    "rtArrTrack": "5",
+    "rtDepTrack": "5",
+    "minimumChangeDuration": "PT5M"
+   },
+   {
+    "Notes": {
+     "Note": [
+      {
+       "key": "FB",
+       "type": "A"
+      },
+      {
+       "value": "8600079///741,74/",
+       "key": "TE",
+       "type": "I",
+       "txtN": "8600079///741,74/"
+      },
+      {
+       "value": "3530",
+       "key": "TN",
+       "type": "I",
+       "txtN": "3530"
+      },
+      {
+       "value": "SYD",
+       "key": "TP",
+       "type": "I",
+       "txtN": "SYD"
+      },
+      {
+       "value": "ST 530",
+       "key": "TR",
+       "type": "I",
+       "txtN": "ST 530"
+      },
+      {
+       "value": "530",
+       "key": "TW",
+       "type": "I",
+       "txtN": "530"
+      },
+      {
+       "value": "200",
+       "key": "en",
+       "type": "I",
+       "txtN": "200"
+      },
+      {
+       "value": "200",
+       "key": "ev",
+       "type": "I",
+       "txtN": "200"
+      },
+      {
+       "value": "Kører som ICL 63 mod Aalborg St. herfra",
+       "key": "text.journeystop.product.or.direction.changes.stop.message",
+       "type": "A",
+       "txtN": "Kører som ICL 63 mod Aalborg St. herfra"
+      }
+     ]
+    },
+    "arrPlatform": {
+     "type": "PL",
+     "text": "4"
+    },
+    "rtArrPlatform": {
+     "type": "PL",
+     "text": "4"
+    },
+    "depPlatform": {
+     "type": "PL",
+     "text": "4"
+    },
+    "rtDepPlatform": {
+     "type": "PL",
+     "text": "4"
+    },
+    "name": "Fredericia St.",
+    "id": "A=1@O=Fredericia St.@X=9740639@Y=55568213@U=86@L=8600079@",
+    "extId": "8600079",
+    "routeIdx": 23,
+    "lon": 9.740639,
+    "lat": 55.568213,
+    "arrPrognosisType": "PROGNOSED",
+    "depPrognosisType": "PROGNOSED",
+    "depTime": "18:38:00",
+    "depDate": "2026-12-14",
+    "arrTime": "18:34:00",
+    "arrDate": "2026-12-14",
+    "arrTrack": "4",
+    "depTrack": "4",
+    "rtArrTrack": "4",
+    "rtDepTrack": "4",
+    "depDir": "Aalborg St.",
+    "minimumChangeDuration": "PT5M"
+   },
+   {
+    "Notes": {
+     "Note": [
+      {
+       "key": "FB",
+       "type": "A"
+      },
+      {
+       "value": "8600073///741,74/",
+       "key": "TE",
+       "type": "I",
+       "txtN": "8600073///741,74/"
+      },
+      {
+       "value": "3520",
+       "key": "TN",
+       "type": "I",
+       "txtN": "3520"
+      },
+      {
+       "value": "SYD",
+       "key": "TP",
+       "type": "I",
+       "txtN": "SYD"
+      },
+      {
+       "value": "ST 520",
+       "key": "TR",
+       "type": "I",
+       "txtN": "ST 520"
+      },
+      {
+       "value": "520",
+       "key": "TW",
+       "type": "I",
+       "txtN": "520"
+      }
+     ]
+    },
+    "arrPlatform": {
+     "type": "PL",
+     "text": "6"
+    },
+    "rtArrPlatform": {
+     "type": "PL",
+     "text": "6"
+    },
+    "depPlatform": {
+     "type": "PL",
+     "text": "6"
+    },
+    "rtDepPlatform": {
+     "type": "PL",
+     "text": "6"
+    },
+    "name": "Vejle St.",
+    "id": "A=1@O=Vejle St.@X=9536485@Y=55706737@U=86@L=8600073@",
+    "extId": "8600073",
+    "routeIdx": 26,
+    "lon": 9.536485,
+    "lat": 55.706737,
+    "arrPrognosisType": "PROGNOSED",
+    "depPrognosisType": "PROGNOSED",
+    "depTime": "18:53:00",
+    "depDate": "2026-12-14",
+    "arrTime": "18:51:00",
+    "arrDate": "2026-12-14",
+    "arrTrack": "6",
+    "depTrack": "6",
+    "rtArrTrack": "6",
+    "rtDepTrack": "6",
+    "minimumChangeDuration": "PT5M"
+   },
+   {
+    "Notes": {
+     "Note": [
+      {
+       "key": "FB",
+       "type": "A"
+      },
+      {
+       "value": "8600066///741,74/",
+       "key": "TE",
+       "type": "I",
+       "txtN": "8600066///741,74/"
+      },
+      {
+       "value": "4510",
+       "key": "TN",
+       "type": "I",
+       "txtN": "4510"
+      },
+      {
+       "value": "MTS",
+       "key": "TP",
+       "type": "I",
+       "txtN": "MTS"
+      },
+      {
+       "value": "MT 510",
+       "key": "TR",
+       "type": "I",
+       "txtN": "MT 510"
+      },
+      {
+       "value": "510",
+       "key": "TW",
+       "type": "I",
+       "txtN": "510"
+      }
+     ]
+    },
+    "arrPlatform": {
+     "type": "PL",
+     "text": "2"
+    },
+    "rtArrPlatform": {
+     "type": "PL",
+     "text": "2"
+    },
+    "depPlatform": {
+     "type": "PL",
+     "text": "2"
+    },
+    "rtDepPlatform": {
+     "type": "PL",
+     "text": "2"
+    },
+    "name": "Horsens St.",
+    "id": "A=1@O=Horsens St.@X=9836536@Y=55862763@U=86@L=8600066@",
+    "extId": "8600066",
+    "routeIdx": 28,
+    "lon": 9.836536,
+    "lat": 55.862763,
+    "arrPrognosisType": "PROGNOSED",
+    "depPrognosisType": "PROGNOSED",
+    "depTime": "19:10:00",
+    "depDate": "2026-12-14",
+    "arrTime": "19:08:00",
+    "arrDate": "2026-12-14",
+    "arrTrack": "2",
+    "depTrack": "2",
+    "rtArrTrack": "2",
+    "rtDepTrack": "2",
+    "minimumChangeDuration": "PT4M"
+   },
+   {
+    "Notes": {
+     "Note": [
+      {
+       "key": "FB",
+       "type": "A"
+      },
+      {
+       "value": "8600061///741,74/",
+       "key": "TE",
+       "type": "I",
+       "txtN": "8600061///741,74/"
+      },
+      {
+       "value": "4340",
+       "key": "TN",
+       "type": "I",
+       "txtN": "4340"
+      },
+      {
+       "value": "MTO",
+       "key": "TP",
+       "type": "I",
+       "txtN": "MTO"
+      },
+      {
+       "value": "MT 340",
+       "key": "TR",
+       "type": "I",
+       "txtN": "MT 340"
+      },
+      {
+       "value": "340",
+       "key": "TW",
+       "type": "I",
+       "txtN": "340"
+      }
+     ]
+    },
+    "arrPlatform": {
+     "type": "PL",
+     "text": "1"
+    },
+    "rtArrPlatform": {
+     "type": "PL",
+     "text": "1"
+    },
+    "depPlatform": {
+     "type": "PL",
+     "text": "1"
+    },
+    "rtDepPlatform": {
+     "type": "PL",
+     "text": "1"
+    },
+    "name": "Skanderborg St.",
+    "id": "A=1@O=Skanderborg St.@X=9925359@Y=56043374@U=86@L=8600061@",
+    "extId": "8600061",
+    "routeIdx": 29,
+    "lon": 9.925359,
+    "lat": 56.043374,
+    "arrPrognosisType": "PROGNOSED",
+    "depPrognosisType": "PROGNOSED",
+    "depTime": "19:25:00",
+    "depDate": "2026-12-14",
+    "arrTime": "19:24:00",
+    "arrDate": "2026-12-14",
+    "arrTrack": "1",
+    "depTrack": "1",
+    "rtArrTrack": "1",
+    "rtDepTrack": "1",
+    "minimumChangeDuration": "PT5M"
+   },
+   {
+    "Notes": {
+     "Note": [
+      {
+       "key": "FB",
+       "type": "A"
+      },
+      {
+       "value": "8600053///741,74/",
+       "key": "TE",
+       "type": "I",
+       "txtN": "8600053///741,74/"
+      },
+      {
+       "value": "4301",
+       "key": "TN",
+       "type": "I",
+       "txtN": "4301"
+      },
+      {
+       "value": "MTO",
+       "key": "TP",
+       "type": "I",
+       "txtN": "MTO"
+      },
+      {
+       "value": "MT 301",
+       "key": "TR",
+       "type": "I",
+       "txtN": "MT 301"
+      },
+      {
+       "value": "301",
+       "key": "TW",
+       "type": "I",
+       "txtN": "301"
+      },
+      {
+       "value": "200",
+       "key": "en",
+       "type": "I",
+       "txtN": "200"
+      },
+      {
+       "value": "200",
+       "key": "ev",
+       "type": "I",
+       "txtN": "200"
+      }
+     ]
+    },
+    "arrPlatform": {
+     "type": "PL",
+     "text": "2"
+    },
+    "rtArrPlatform": {
+     "type": "PL",
+     "text": "2"
+    },
+    "depPlatform": {
+     "type": "PL",
+     "text": "2"
+    },
+    "rtDepPlatform": {
+     "type": "PL",
+     "text": "2"
+    },
+    "name": "Aarhus H",
+    "id": "A=1@O=Aarhus H@X=10204761@Y=56150444@U=86@L=8600053@",
+    "extId": "8600053",
+    "routeIdx": 32,
+    "lon": 10.204761,
+    "lat": 56.150444,
+    "arrPrognosisType": "PROGNOSED",
+    "depPrognosisType": "PROGNOSED",
+    "depTime": "19:45:00",
+    "depDate": "2026-12-14",
+    "arrTime": "19:38:00",
+    "arrDate": "2026-12-14",
+    "arrTrack": "2",
+    "depTrack": "2",
+    "rtArrTrack": "2",
+    "rtDepTrack": "2",
+    "minimumChangeDuration": "PT6M"
+   },
+   {
+    "Notes": {
+     "Note": [
+      {
+       "key": "FB",
+       "type": "A"
+      },
+      {
+       "value": "4380",
+       "key": "TN",
+       "type": "I",
+       "txtN": "4380"
+      },
+      {
+       "value": "MTO",
+       "key": "TP",
+       "type": "I",
+       "txtN": "MTO"
+      },
+      {
+       "value": "MT 380",
+       "key": "TR",
+       "type": "I",
+       "txtN": "MT 380"
+      },
+      {
+       "value": "380",
+       "key": "TW",
+       "type": "I",
+       "txtN": "380"
+      }
+     ]
+    },
+    "arrPlatform": {
+     "type": "PL",
+     "text": "1"
+    },
+    "rtArrPlatform": {
+     "type": "PL",
+     "text": "1"
+    },
+    "depPlatform": {
+     "type": "PL",
+     "text": "1"
+    },
+    "rtDepPlatform": {
+     "type": "PL",
+     "text": "1"
+    },
+    "name": "Randers St.",
+    "id": "A=1@O=Randers St.@X=10022011@Y=56461858@U=86@L=8600040@",
+    "extId": "8600040",
+    "routeIdx": 36,
+    "lon": 10.022011,
+    "lat": 56.461858,
+    "arrPrognosisType": "PROGNOSED",
+    "depPrognosisType": "PROGNOSED",
+    "depTime": "20:15:00",
+    "depDate": "2026-12-14",
+    "arrTime": "20:13:00",
+    "arrDate": "2026-12-14",
+    "arrTrack": "1",
+    "depTrack": "1",
+    "rtArrTrack": "1",
+    "rtDepTrack": "1",
+    "minimumChangeDuration": "PT2M"
+   },
+   {
+    "Notes": {
+     "Note": [
+      {
+       "key": "FB",
+       "type": "A"
+      },
+      {
+       "value": "5029",
+       "key": "TN",
+       "type": "I",
+       "txtN": "5029"
+      },
+      {
+       "value": "NT",
+       "key": "TP",
+       "type": "I",
+       "txtN": "NT"
+      },
+      {
+       "value": "NT 029",
+       "key": "TR",
+       "type": "I",
+       "txtN": "NT 029"
+      },
+      {
+       "value": "29",
+       "key": "TW",
+       "type": "I",
+       "txtN": "29"
+      }
+     ]
+    },
+    "arrPlatform": {
+     "type": "PL",
+     "text": "2"
+    },
+    "rtArrPlatform": {
+     "type": "PL",
+     "text": "2"
+    },
+    "depPlatform": {
+     "type": "PL",
+     "text": "2"
+    },
+    "rtDepPlatform": {
+     "type": "PL",
+     "text": "2"
+    },
+    "name": "Hobro St.",
+    "id": "A=1@O=Hobro St.@X=9782790@Y=56643539@U=86@L=8600032@",
+    "extId": "8600032",
+    "routeIdx": 37,
+    "lon": 9.78279,
+    "lat": 56.643539,
+    "arrPrognosisType": "PROGNOSED",
+    "depPrognosisType": "PROGNOSED",
+    "depTime": "20:30:00",
+    "depDate": "2026-12-14",
+    "arrTime": "20:29:00",
+    "arrDate": "2026-12-14",
+    "arrTrack": "2",
+    "depTrack": "2",
+    "rtArrTrack": "2",
+    "rtDepTrack": "2",
+    "minimumChangeDuration": "PT2M"
+   },
+   {
+    "Notes": {
+     "Note": [
+      {
+       "key": "FB",
+       "type": "A"
+      },
+      {
+       "value": "5001",
+       "key": "TN",
+       "type": "I",
+       "txtN": "5001"
+      },
+      {
+       "value": "NT",
+       "key": "TP",
+       "type": "I",
+       "txtN": "NT"
+      },
+      {
+       "value": "NT 001",
+       "key": "TR",
+       "type": "I",
+       "txtN": "NT 001"
+      },
+      {
+       "value": "1",
+       "key": "TW",
+       "type": "I",
+       "txtN": "1"
+      },
+      {
+       "value": "200",
+       "key": "en",
+       "type": "I",
+       "txtN": "200"
+      },
+      {
+       "value": "200",
+       "key": "ev",
+       "type": "I",
+       "txtN": "200"
+      }
+     ]
+    },
+    "arrPlatform": {
+     "type": "PL",
+     "text": "3"
+    },
+    "rtArrPlatform": {
+     "type": "PL",
+     "text": "3"
+    },
+    "name": "Aalborg St.",
+    "id": "A=1@O=Aalborg St.@X=9917044@Y=57043037@U=86@L=8600020@",
+    "extId": "8600020",
+    "routeIdx": 43,
+    "lon": 9.917044,
+    "lat": 57.043037,
+    "arrPrognosisType": "PROGNOSED",
+    "arrTime": "20:53:00",
+    "arrDate": "2026-12-14",
+    "arrTrack": "3",
+    "rtArrTrack": "3",
+    "minimumChangeDuration": "PT3M"
+   }
+  ]
+ },
+ "Names": {
+  "Name": [
+   {
+    "Product": {
+     "icon": {
+      "foregroundColor": {
+       "r": 0,
+       "g": 0,
+       "b": 0,
+       "hex": "#000000"
+      },
+      "backgroundColor": {
+       "r": 253,
+       "g": 186,
+       "b": 88,
+       "hex": "#FDBA58"
+      },
+      "res": "prod_ic"
+     },
+     "operatorInfo": {
+      "name": "DSB",
+      "nameS": "DSB",
+      "nameN": "DSB",
+      "nameL": "DSB"
+     },
+     "himId": [
+      "RP_HIM5_FREETEXT_132125",
+      "RP_HIM5_FREETEXT_155237",
+      "RP_HIM5_FREETEXT_155380",
+      "RP_HIM5_FREETEXT_155877",
+      "RP_HIM5_FREETEXT_156241",
+      "RP_HIM5_FREETEXT_156353",
+      "RP_HIM5_FREETEXT_156385"
+     ],
+     "name": "ICL 63",
+     "internalName": "ICL 63",
+     "displayNumber": "63",
+     "num": "63",
+     "line": "63",
+     "lineId": "002_000002_63",
+     "lineHidden": true,
+     "catOut": "ICL",
+     "catIn": "002",
+     "catCode": "1",
+     "cls": "2",
+     "catOutS": "002",
+     "catOutL": "ICL",
+     "operatorCode": "DSB",
+     "operator": "DSB",
+     "admin": "000002",
+     "matchId": "63"
+    },
+    "name": "ICL 63",
+    "number": "63",
+    "category": "002",
+    "routeIdxFrom": 0,
+    "routeIdxTo": 43
+   }
+  ]
+ },
+ "Product": [
+  {
+   "icon": {
+    "foregroundColor": {
+     "r": 0,
+     "g": 0,
+     "b": 0,
+     "hex": "#000000"
+    },
+    "backgroundColor": {
+     "r": 253,
+     "g": 186,
+     "b": 88,
+     "hex": "#FDBA58"
+    },
+    "res": "prod_ic"
+   },
+   "operatorInfo": {
+    "name": "DSB",
+    "nameS": "DSB",
+    "nameN": "DSB",
+    "nameL": "DSB"
+   },
+   "himId": [
+    "RP_HIM5_FREETEXT_132125",
+    "RP_HIM5_FREETEXT_155237",
+    "RP_HIM5_FREETEXT_155380",
+    "RP_HIM5_FREETEXT_155877",
+    "RP_HIM5_FREETEXT_156241",
+    "RP_HIM5_FREETEXT_156353",
+    "RP_HIM5_FREETEXT_156385"
+   ],
+   "name": "ICL 63",
+   "internalName": "ICL 63",
+   "displayNumber": "63",
+   "num": "63",
+   "line": "63",
+   "lineId": "002_000002_63",
+   "lineHidden": true,
+   "catOut": "ICL",
+   "catIn": "002",
+   "catCode": "1",
+   "cls": "2",
+   "catOutS": "002",
+   "catOutL": "ICL",
+   "operatorCode": "DSB",
+   "operator": "DSB",
+   "admin": "000002",
+   "routeIdxFrom": 0,
+   "routeIdxTo": 23,
+   "matchId": "63"
+  },
+  {
+   "icon": {
+    "foregroundColor": {
+     "r": 0,
+     "g": 0,
+     "b": 0,
+     "hex": "#000000"
+    },
+    "backgroundColor": {
+     "r": 253,
+     "g": 186,
+     "b": 88,
+     "hex": "#FDBA58"
+    },
+    "res": "prod_ic"
+   },
+   "operatorInfo": {
+    "name": "DSB",
+    "nameS": "DSB",
+    "nameN": "DSB",
+    "nameL": "DSB"
+   },
+   "himId": [
+    "RP_HIM5_FREETEXT_132125",
+    "RP_HIM5_FREETEXT_155237",
+    "RP_HIM5_FREETEXT_155380",
+    "RP_HIM5_FREETEXT_155877",
+    "RP_HIM5_FREETEXT_156241",
+    "RP_HIM5_FREETEXT_156353",
+    "RP_HIM5_FREETEXT_156385"
+   ],
+   "name": "ICL 63",
+   "internalName": "ICL 63",
+   "displayNumber": "63",
+   "num": "63",
+   "line": "63",
+   "lineId": "002_000002_63",
+   "lineHidden": true,
+   "catOut": "ICL",
+   "catIn": "002",
+   "catCode": "1",
+   "cls": "2",
+   "catOutS": "002",
+   "catOutL": "ICL",
+   "operatorCode": "DSB",
+   "operator": "DSB",
+   "admin": "000002",
+   "routeIdxFrom": 23,
+   "routeIdxTo": 43,
+   "matchId": "63"
+  }
+ ],
+ "Directions": {
+  "Direction": [
+   {
+    "value": "Struer St. og Aalborg St.",
+    "flag": "1",
+    "routeIdxFrom": 0,
+    "routeIdxTo": 23
+   },
+   {
+    "value": "Aalborg St.",
+    "flag": "1",
+    "routeIdxFrom": 23,
+    "routeIdxTo": 43
+   }
+  ]
+ },
+ "Notes": {
+  "Note": [
+   {
+    "value": "Cykelreservering kræves",
+    "key": "CR",
+    "type": "A",
+    "priority": 0,
+    "routeIdxFrom": 0,
+    "routeIdxTo": 43,
+    "txtN": "Cykelreservering kræves"
+   },
+   {
+    "value": "Reservering anbefales",
+    "key": "RE",
+    "type": "A",
+    "priority": 0,
+    "routeIdxFrom": 0,
+    "routeIdxTo": 43,
+    "txtN": "Reservering anbefales"
+   },
+   {
+    "value": "Mulighed for internet",
+    "key": "TD",
+    "type": "A",
+    "priority": 200,
+    "routeIdxFrom": 0,
+    "routeIdxTo": 43,
+    "txtN": "Mulighed for internet"
+   },
+   {
+    "value": "63",
+    "key": "FD",
+    "type": "I",
+    "routeIdxFrom": 0,
+    "routeIdxTo": 43,
+    "txtN": "63"
+   },
+   {
+    "value": "fdba58",
+    "key": "CT",
+    "type": "I",
+    "routeIdxFrom": 0,
+    "routeIdxTo": 43,
+    "txtN": "fdba58"
+   },
+   {
+    "value": "000000",
+    "key": "CF",
+    "type": "I",
+    "routeIdxFrom": 0,
+    "routeIdxTo": 43,
+    "txtN": "000000"
+   }
+  ]
+ },
+ "Messages": {
+  "Message": [
+   {
+    "affectedStops": {
+     "StopLocation": [
+      {
+       "LocationNotes": {
+        "LocationNote": [
+         {
+          "value": "",
+          "key": "FB",
+          "type": "A",
+          "txtN": ""
+         },
+         {
+          "value": "8600079///741,74/",
+          "key": "TE",
+          "type": "I",
+          "txtN": "8600079///741,74/"
+         },
+         {
+          "value": "3530",
+          "key": "TN",
+          "type": "I",
+          "txtN": "3530"
+         },
+         {
+          "value": "SYD",
+          "key": "TP",
+          "type": "I",
+          "txtN": "SYD"
+         },
+         {
+          "value": "ST 530",
+          "key": "TR",
+          "type": "I",
+          "txtN": "ST 530"
+         },
+         {
+          "value": "530",
+          "key": "TW",
+          "type": "I",
+          "txtN": "530"
+         },
+         {
+          "value": "200",
+          "key": "en",
+          "type": "I",
+          "txtN": "200"
+         },
+         {
+          "value": "200",
+          "key": "ev",
+          "type": "I",
+          "txtN": "200"
+         }
+        ]
+       },
+       "id": "A=1@O=Fredericia St.@X=9740639@Y=55568213@U=86@L=8600079@",
+       "extId": "8600079",
+       "name": "Fredericia St.",
+       "lon": 9.740639,
+       "lat": 55.568213,
+       "products": 15
+      },
+      {
+       "LocationNotes": {
+        "LocationNote": [
+         {
+          "value": "",
+          "key": "FB",
+          "type": "A",
+          "txtN": ""
+         },
+         {
+          "value": "8600079///741,74/",
+          "key": "TE",
+          "type": "I",
+          "txtN": "8600079///741,74/"
+         },
+         {
+          "value": "3530",
+          "key": "TN",
+          "type": "I",
+          "txtN": "3530"
+         },
+         {
+          "value": "SYD",
+          "key": "TP",
+          "type": "I",
+          "txtN": "SYD"
+         },
+         {
+          "value": "ST 530",
+          "key": "TR",
+          "type": "I",
+          "txtN": "ST 530"
+         },
+         {
+          "value": "530",
+          "key": "TW",
+          "type": "I",
+          "txtN": "530"
+         },
+         {
+          "value": "200",
+          "key": "en",
+          "type": "I",
+          "txtN": "200"
+         },
+         {
+          "value": "200",
+          "key": "ev",
+          "type": "I",
+          "txtN": "200"
+         }
+        ]
+       },
+       "id": "A=1@O=Fredericia St.@X=9740639@Y=55568213@U=86@L=8600079@",
+       "extId": "8600079",
+       "name": "Fredericia St.",
+       "lon": 9.740639,
+       "lat": 55.568213,
+       "products": 15
+      }
+     ]
+    },
+    "validFromStop": {
+     "name": "Fredericia St.",
+     "id": "A=1@O=Fredericia St.@X=9740639@Y=55568213@U=86@L=8600079@",
+     "extId": "8600079",
+     "routeIdx": 23,
+     "lon": 9.740639,
+     "lat": 55.568213,
+     "minimumChangeDuration": "PT5M"
+    },
+    "validToStop": {
+     "name": "Fredericia St.",
+     "id": "A=1@O=Fredericia St.@X=9740639@Y=55568213@U=86@L=8600079@",
+     "extId": "8600079",
+     "routeIdx": 23,
+     "lon": 9.740639,
+     "lat": 55.568213,
+     "minimumChangeDuration": "PT5M"
+    },
+    "channel": [
+     {
+      "name": "TIMETABLE",
+      "url": [
+       {
+        "name": "Læs om handicapservice",
+        "url": "https://www.dsb.dk/find-produkter-og-services/handicapservice-i-dsb/"
+       }
+      ],
+      "validFromTime": "22:07:14",
+      "validFromDate": "2026-12-10",
+      "validToTime": "04:59:00",
+      "validToDate": "2026-12-19"
+     }
+    ],
+    "messageCategory": [
+     {
+      "id": 0,
+      "name": "generel information"
+     }
+    ],
+    "validityDays": {
+     "planningPeriodBegin": "2026-12-10",
+     "planningPeriodEnd": "2026-12-18",
+     "sDaysB": "0080"
+    },
+    "id": "155380",
+    "act": true,
+    "head": "Elevatoren på Fredericia er ude af drift",
+    "text": "Elevatoren på Fredericia  spor 9-10 er ude af drift til og med 18. december. (Fredericia St.)",
+    "company": "DSB",
+    "category": "0",
+    "products": 15,
+    "icon": "him_gen_info",
+    "routeIdxFrom": 23,
+    "routeIdxTo": 23,
+    "sTime": "22:03:00",
+    "sDate": "2026-12-10",
+    "eTime": "23:59:00",
+    "eDate": "2026-12-18",
+    "modTime": "22:08:11",
+    "modDate": "2026-12-10",
+    "dailyStartingAt": "00:00:00",
+    "dailyDuration": "PT23H59M0S"
+   },
+   {
+    "affectedStops": {
+     "StopLocation": [
+      {
+       "LocationNotes": {
+        "LocationNote": [
+         {
+          "value": "",
+          "key": "FB",
+          "type": "A",
+          "txtN": ""
+         },
+         {
+          "value": "8600079///741,74/",
+          "key": "TE",
+          "type": "I",
+          "txtN": "8600079///741,74/"
+         },
+         {
+          "value": "3530",
+          "key": "TN",
+          "type": "I",
+          "txtN": "3530"
+         },
+         {
+          "value": "SYD",
+          "key": "TP",
+          "type": "I",
+          "txtN": "SYD"
+         },
+         {
+          "value": "ST 530",
+          "key": "TR",
+          "type": "I",
+          "txtN": "ST 530"
+         },
+         {
+          "value": "530",
+          "key": "TW",
+          "type": "I",
+          "txtN": "530"
+         },
+         {
+          "value": "200",
+          "key": "en",
+          "type": "I",
+          "txtN": "200"
+         },
+         {
+          "value": "200",
+          "key": "ev",
+          "type": "I",
+          "txtN": "200"
+         }
+        ]
+       },
+       "id": "A=1@O=Fredericia St.@X=9740639@Y=55568213@U=86@L=8600079@",
+       "extId": "8600079",
+       "name": "Fredericia St.",
+       "lon": 9.740639,
+       "lat": 55.568213,
+       "products": 15
+      },
+      {
+       "LocationNotes": {
+        "LocationNote": [
+         {
+          "value": "",
+          "key": "FB",
+          "type": "A",
+          "txtN": ""
+         },
+         {
+          "value": "8600079///741,74/",
+          "key": "TE",
+          "type": "I",
+          "txtN": "8600079///741,74/"
+         },
+         {
+          "value": "3530",
+          "key": "TN",
+          "type": "I",
+          "txtN": "3530"
+         },
+         {
+          "value": "SYD",
+          "key": "TP",
+          "type": "I",
+          "txtN": "SYD"
+         },
+         {
+          "value": "ST 530",
+          "key": "TR",
+          "type": "I",
+          "txtN": "ST 530"
+         },
+         {
+          "value": "530",
+          "key": "TW",
+          "type": "I",
+          "txtN": "530"
+         },
+         {
+          "value": "200",
+          "key": "en",
+          "type": "I",
+          "txtN": "200"
+         },
+         {
+          "value": "200",
+          "key": "ev",
+          "type": "I",
+          "txtN": "200"
+         }
+        ]
+       },
+       "id": "A=1@O=Fredericia St.@X=9740639@Y=55568213@U=86@L=8600079@",
+       "extId": "8600079",
+       "name": "Fredericia St.",
+       "lon": 9.740639,
+       "lat": 55.568213,
+       "products": 15
+      }
+     ]
+    },
+    "validFromStop": {
+     "name": "Fredericia St.",
+     "id": "A=1@O=Fredericia St.@X=9740639@Y=55568213@U=86@L=8600079@",
+     "extId": "8600079",
+     "routeIdx": 23,
+     "lon": 9.740639,
+     "lat": 55.568213,
+     "minimumChangeDuration": "PT5M"
+    },
+    "validToStop": {
+     "name": "Fredericia St.",
+     "id": "A=1@O=Fredericia St.@X=9740639@Y=55568213@U=86@L=8600079@",
+     "extId": "8600079",
+     "routeIdx": 23,
+     "lon": 9.740639,
+     "lat": 55.568213,
+     "minimumChangeDuration": "PT5M"
+    },
+    "channel": [
+     {
+      "name": "TIMETABLE",
+      "url": [
+       {
+        "name": "Læs om handicapservice",
+        "url": "https://www.dsb.dk/find-produkter-og-services/handicapservice-i-dsb/"
+       }
+      ],
+      "validFromTime": "22:40:00",
+      "validFromDate": "2026-12-11",
+      "validToTime": "04:59:00",
+      "validToDate": "2026-12-19"
+     }
+    ],
+    "messageCategory": [
+     {
+      "id": 0,
+      "name": "generel information"
+     }
+    ],
+    "validityDays": {
+     "planningPeriodBegin": "2026-12-11",
+     "planningPeriodEnd": "2026-12-18",
+     "sDaysB": "00"
+    },
+    "id": "155877",
+    "act": true,
+    "head": "Elevatoren på Fredericia er ude af drift",
+    "text": "Elevatoren på Fredericia spor 9/10 er ude af drift til og med 18. december. (Fredericia St.)",
+    "company": "DSB",
+    "category": "0",
+    "products": 15,
+    "icon": "him_gen_info",
+    "routeIdxFrom": 23,
+    "routeIdxTo": 23,
+    "sTime": "22:38:00",
+    "sDate": "2026-12-11",
+    "eTime": "23:59:00",
+    "eDate": "2026-12-18",
+    "modTime": "22:40:01",
+    "modDate": "2026-12-11",
+    "dailyStartingAt": "00:00:00",
+    "dailyDuration": "PT23H59M0S"
+   },
+   {
+    "affectedStops": {
+     "StopLocation": [
+      {
+       "LocationNotes": {
+        "LocationNote": [
+         {
+          "value": "",
+          "key": "FB",
+          "type": "A",
+          "txtN": ""
+         },
+         {
+          "value": "RK+OD",
+          "key": "AS",
+          "type": "I",
+          "txtN": "RK+OD"
+         },
+         {
+          "value": "ST+OVD",
+          "key": "AS",
+          "type": "I",
+          "txtN": "ST+OVD"
+         },
+         {
+          "value": "FL",
+          "key": "OZ",
+          "type": "I",
+          "txtN": "FL"
+         },
+         {
+          "value": "8600858//1//",
+          "key": "TE",
+          "type": "I",
+          "txtN": "8600858//1//"
+         },
+         {
+          "value": "1004",
+          "key": "TN",
+          "type": "I",
+          "txtN": "1004"
+         },
+         {
+          "value": "TH",
+          "key": "TP",
+          "type": "I",
+          "txtN": "TH"
+         },
+         {
+          "value": "DOT 4",
+          "key": "TR",
+          "type": "I",
+          "txtN": "DOT 4"
+         },
+         {
+          "value": "4",
+          "key": "TW",
+          "type": "I",
+          "txtN": "4"
+         }
+        ]
+       },
+       "id": "A=1@O=Københavns Lufthavn St. (tog)@X=12647688@Y=55629565@U=86@L=8600858@",
+       "extId": "8600858",
+       "name": "Københavns Lufthavn St. (tog)",
+       "lon": 12.647688,
+       "lat": 55.629565,
+       "products": 15
+      },
+      {
+       "LocationNotes": {
+        "LocationNote": [
+         {
+          "value": "",
+          "key": "FB",
+          "type": "A",
+          "txtN": ""
+         },
+         {
+          "value": "8600053///741,74/",
+          "key": "TE",
+          "type": "I",
+          "txtN": "8600053///741,74/"
+         },
+         {
+          "value": "4301",
+          "key": "TN",
+          "type": "I",
+          "txtN": "4301"
+         },
+         {
+          "value": "MTO",
+          "key": "TP",
+          "type": "I",
+          "txtN": "MTO"
+         },
+         {
+          "value": "MT 301",
+          "key": "TR",
+          "type": "I",
+          "txtN": "MT 301"
+         },
+         {
+          "value": "301",
+          "key": "TW",
+          "type": "I",
+          "txtN": "301"
+         },
+         {
+          "value": "200",
+          "key": "en",
+          "type": "I",
+          "txtN": "200"
+         },
+         {
+          "value": "200",
+          "key": "ev",
+          "type": "I",
+          "txtN": "200"
+         }
+        ]
+       },
+       "id": "A=1@O=Aarhus H@X=10204761@Y=56150444@U=86@L=8600053@",
+       "extId": "8600053",
+       "name": "Aarhus H",
+       "lon": 10.204761,
+       "lat": 56.150444,
+       "products": 15
+      }
+     ]
+    },
+    "validFromStop": {
+     "name": "Københavns Lufthavn St. (tog)",
+     "id": "A=1@O=Københavns Lufthavn St. (tog)@X=12647688@Y=55629565@U=86@L=8600858@",
+     "extId": "8600858",
+     "routeIdx": 0,
+     "lon": 12.647688,
+     "lat": 55.629565,
+     "minimumChangeDuration": "PT4M"
+    },
+    "validToStop": {
+     "name": "Aarhus H",
+     "id": "A=1@O=Aarhus H@X=10204761@Y=56150444@U=86@L=8600053@",
+     "extId": "8600053",
+     "routeIdx": 32,
+     "lon": 10.204761,
+     "lat": 56.150444,
+     "minimumChangeDuration": "PT6M"
+    },
+    "channel": [
+     {
+      "name": "TIMETABLE",
+      "validFromTime": "16:05:58",
+      "validFromDate": "2026-12-14",
+      "validToTime": "01:53:00",
+      "validToDate": "2026-12-15"
+     }
+    ],
+    "messageCategory": [
+     {
+      "id": 0,
+      "name": "generel information"
+     }
+    ],
+    "id": "156385",
+    "act": true,
+    "head": "ICL63kører med færre vogne mellem Kbh. Lufthavn og Aarhus H",
+    "text": "ICL 63 kører uden vognene 96-96 mellemKbh. Lufthavn og Aarhus H. Har du pladsbillet til én af disse vogne, kan du læse om dine muligheder på www.dsb.dk/aflystplads (Københavns Lufthavn St. (tog) - Aarhus H)",
+    "company": "DSB",
+    "category": "0",
+    "products": 2,
+    "icon": "him_gen_info",
+    "routeIdxFrom": 0,
+    "routeIdxTo": 32,
+    "sTime": "16:26:00",
+    "sDate": "2026-12-14",
+    "eTime": "20:53:00",
+    "eDate": "2026-12-14",
+    "modTime": "16:05:59",
+    "modDate": "2026-12-14",
+    "dailyStartingAt": "00:00:00",
+    "dailyDuration": "PT23H59M0S"
+   }
+  ]
+ },
+ "JourneyStatus": "P",
+ "ServiceDays": [
+  {
+   "planningPeriodBegin": "2026-12-14",
+   "planningPeriodEnd": "2027-03-10",
+   "sDaysR": "daglig",
+   "sDaysI": "ikke 24., 31. dec, 23., 24. jan, 27., 28. feb, 7. mar",
+   "sDaysB": "FFDFBFFFFF3FFFFFFFE7EE",
+   "routeIdxFrom": 0,
+   "routeIdxTo": 43
+  }
+ ],
+ "lastPos": {
+  "lon": 12.612414,
+  "lat": 55.629987
+ },
+ "TechnicalMessages": {
+  "TechnicalMessage": [
+   {
+    "value": "2026-12-14 16:40:13",
+    "key": "requestTime"
+   }
+  ]
+ },
+ "serverVersion": "2.57.4.0",
+ "dialectVersion": "2.57-Rejseplanen",
+ "planRtTs": "2026-12-14T16:40:02.000+01:00",
+ "requestId": "6h488qeq448k8kwg",
+ "reachable": true,
+ "dayOfOperation": "2026-12-14",
+ "ref": "2|#VN#1#ST#1797252765#PI#0#ZI#1494#TA#0#DA#141226#1S#8600858#1T#1626#LS#8600020#LT#2053#PU#86#RT#1#CA#002#ZE#63#ZB#ICL 63#PC#1#FR#8600858#FT#1626#TO#8600020#TT#2053#"
+}

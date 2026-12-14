@@ -24,6 +24,7 @@ dependencies:
   material_ui: ^1.13.0
   cupertino_ui: ^1.1.8
   flutter_secure_storage: ^11.2.0
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

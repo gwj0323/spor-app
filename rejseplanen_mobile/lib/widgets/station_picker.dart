@@ -31,6 +31,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
   List<Station> _suggestedResults = [];
   List<Station> _searchResults = [];
   bool _loading = false;
+  ApiFailure? _searchFailure;
   bool _locatingGps = false;
 
   @override
@@ -50,7 +51,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
   }
 
   void _loadInitialSuggestions() {
-    final client = RejseplanenApiClient(Provider.of<AppConfig>(context, listen: false));
+    final client = context.read<RejseplanenApiClient>();
     client.searchLocations("").then((res) {
       if (mounted) {
         setState(() {
@@ -75,11 +76,12 @@ class _StationPickerModalState extends State<StationPickerModal> {
     setState(() => _loading = true);
     _debounceTimer = Timer(const Duration(milliseconds: 280), () {
       if (!mounted) return;
-      final client = RejseplanenApiClient(Provider.of<AppConfig>(context, listen: false));
+      final client = context.read<RejseplanenApiClient>();
       client.searchLocations(q).then((res) {
         if (mounted && _searchCtrl.text.trim() == q) {
           setState(() {
             _searchResults = res.data;
+            _searchFailure = res.failure;
             _loading = false;
           });
         }
@@ -93,7 +95,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
     if (!mounted) return;
 
     if (loc.isSuccess && loc.lat != null && loc.lon != null) {
-      final client = RejseplanenApiClient(Provider.of<AppConfig>(context, listen: false));
+      final client = context.read<RejseplanenApiClient>();
       final res = await client.nearbyStops(loc.lat!, loc.lon!, maxNo: 15);
       if (mounted) {
         setState(() {
@@ -401,11 +403,19 @@ class _StationPickerModalState extends State<StationPickerModal> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.search_off, size: 48, color: Colors.grey.shade400),
+            Icon(
+              _searchFailure != null ? Icons.cloud_off_outlined : Icons.search_off,
+              size: 48,
+              color: Colors.grey.shade400,
+            ),
             const SizedBox(height: 8),
-            Text(
-              I18n.t(context, "station_empty_nearby"),
-              style: TextStyle(color: Colors.grey.shade600),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Text(
+                I18n.t(context, _searchFailure?.messageKey ?? "station_empty_nearby"),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+              ),
             ),
           ],
         ),

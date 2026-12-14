@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../models/departure.dart';
 import '../models/trip.dart';
-import '../config/app_config.dart';
 import '../services/api_client.dart';
 import '../services/location_service.dart';
 import '../i18n/translations.dart';
@@ -57,8 +56,7 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
       _error = null;
     });
 
-    final config = Provider.of<AppConfig>(context, listen: false);
-    final client = RejseplanenApiClient(config);
+    final client = context.read<RejseplanenApiClient>();
 
     final res = await client.getJourneyDetail(
       widget.departure.journeyDetailRef ?? '',
@@ -73,7 +71,7 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
       setState(() {
         _stops = res.data;
         _loading = false;
-        _error = res.error;
+        _error = res.failure != null ? I18n.t(context, res.failure!.messageKey) : null;
       });
     }
   }

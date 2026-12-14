@@ -5,12 +5,18 @@ class TripStop {
   final String track;
   final String rtTime;
 
+  /// Real-time date, when it differs from [date] (e.g. a delay past midnight).
+  final String rtDate;
+  final bool cancelled;
+
   TripStop({
     required this.name,
     required this.time,
     required this.date,
     required this.track,
     required this.rtTime,
+    this.rtDate = '',
+    this.cancelled = false,
   });
 
   factory TripStop.fromJson(Map<String, dynamic> json) {
@@ -18,21 +24,37 @@ class TripStop {
       name: json['name']?.toString() ?? '',
       time: json['time']?.toString() ?? '',
       date: json['date']?.toString() ?? '',
-      track: json['track']?.toString() ?? json['rtTrack']?.toString() ?? '-',
+      track: json['track']?.toString() ?? '-',
       rtTime: json['rtTime']?.toString() ?? json['time']?.toString() ?? '',
+      rtDate: json['rtDate']?.toString() ?? '',
+      cancelled: json['cancelled'] == true,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'time': time,
+        'date': date,
+        'track': track,
+        'rtTime': rtTime,
+        if (rtDate.isNotEmpty) 'rtDate': rtDate,
+        if (cancelled) 'cancelled': true,
+      };
 }
 
 class TripLeg {
+  /// Product category (e.g. 'IC', 'S-Tog', 'MET', 'Bus') or 'WALK'.
   final String type;
   final String name;
   final String direction;
   final TripStop origin;
   final TripStop destination;
+
+  /// User-facing notes and service messages for this leg, one per line.
   final String notes;
   final String? journeyDetailRef;
   final List<TripStop>? stops;
+  final bool cancelled;
 
   TripLeg({
     required this.type,
@@ -43,40 +65,49 @@ class TripLeg {
     required this.notes,
     this.journeyDetailRef,
     this.stops,
+    this.cancelled = false,
   });
 
   factory TripLeg.fromJson(Map<String, dynamic> json) {
-    String? jRef;
-    if (json['journeyDetailRef'] != null) {
-      jRef = json['journeyDetailRef']?.toString();
-    } else if (json['JourneyDetailRef'] != null) {
-      if (json['JourneyDetailRef'] is Map) {
-        jRef = json['JourneyDetailRef']['ref']?.toString();
-      } else {
-        jRef = json['JourneyDetailRef']?.toString();
-      }
-    }
-
     List<TripStop>? parsedStops;
-    if (json['stops'] != null && json['stops'] is List) {
+    if (json['stops'] is List) {
       parsedStops = (json['stops'] as List)
-          .map((s) => TripStop.fromJson(s as Map<String, dynamic>))
+          .whereType<Map<dynamic, dynamic>>()
+          .map((s) => TripStop.fromJson(Map<String, dynamic>.from(s)))
           .toList();
     }
+
+    Map<String, dynamic> asMap(dynamic v) =>
+        v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};
 
     return TripLeg(
       type: json['type']?.toString() ?? 'TOG',
       name: json['name']?.toString() ?? 'Leg',
       direction: json['direction']?.toString() ?? '',
-      origin: TripStop.fromJson(json['origin'] is Map<String, dynamic> ? json['origin'] : {}),
-      destination: TripStop.fromJson(json['destination'] is Map<String, dynamic> ? json['destination'] : {}),
+      origin: TripStop.fromJson(asMap(json['origin'])),
+      destination: TripStop.fromJson(asMap(json['destination'])),
       notes: json['notes']?.toString() ?? '',
-      journeyDetailRef: jRef,
+      journeyDetailRef: json['journeyDetailRef']?.toString(),
       stops: parsedStops,
+      cancelled: json['cancelled'] == true,
     );
   }
 
-  bool get isWalk => type.toUpperCase() == 'WALK';
+  Map<String, dynamic> toJson() => {
+        'type': type,
+        'name': name,
+        'direction': direction,
+        'origin': origin.toJson(),
+        'destination': destination.toJson(),
+        'notes': notes,
+        if (journeyDetailRef != null) 'journeyDetailRef': journeyDetailRef,
+        if (stops != null) 'stops': stops!.map((s) => s.toJson()).toList(),
+        if (cancelled) 'cancelled': true,
+      };
+
+  static const Set<String> walkTypes = {'WALK', 'TRSF'};
+
+  bool get isWalk => walkTypes.contains(type.toUpperCase());
 }
 
 class TripProposal {
@@ -98,9 +129,10 @@ class TripProposal {
 
   factory TripProposal.fromJson(Map<String, dynamic> json) {
     List<TripLeg> parsedLegs = [];
-    if (json['legs'] != null && json['legs'] is List) {
+    if (json['legs'] is List) {
       parsedLegs = (json['legs'] as List)
-          .map((item) => TripLeg.fromJson(item as Map<String, dynamic>))
+          .whereType<Map<dynamic, dynamic>>()
+          .map((item) => TripLeg.fromJson(Map<String, dynamic>.from(item)))
           .toList();
     }
     return TripProposal(
@@ -112,4 +144,15 @@ class TripProposal {
       legs: parsedLegs,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'idx': idx,
+        'duration_min': durationMin,
+        'dep_time': depTime,
+        'arr_time': arrTime,
+        'changes': changes,
+        'legs': legs.map((l) => l.toJson()).toList(),
+      };
+
+  bool get hasCancelledLeg => legs.any((l) => l.cancelled);
 }

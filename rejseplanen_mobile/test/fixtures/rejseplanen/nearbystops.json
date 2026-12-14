@@ -1,0 +1,641 @@
+{
+ "stopLocationOrCoordLocation": [
+  {
+   "StopLocation": {
+    "LocationNotes": {
+     "LocationNote": [
+      {
+       "value": "FL",
+       "key": "OZ",
+       "type": "I",
+       "txtN": "FL"
+      },
+      {
+       "value": "8600646///741,74/",
+       "key": "TE",
+       "type": "I",
+       "txtN": "8600646///741,74/"
+      },
+      {
+       "value": "1001",
+       "key": "TN",
+       "type": "I",
+       "txtN": "1001"
+      },
+      {
+       "value": "TH",
+       "key": "TP",
+       "type": "I",
+       "txtN": "TH"
+      },
+      {
+       "value": "DOT 1",
+       "key": "TR",
+       "type": "I",
+       "txtN": "DOT 1"
+      },
+      {
+       "value": "1",
+       "key": "TW",
+       "type": "I",
+       "txtN": "1"
+      }
+     ]
+    },
+    "productAtStop": [
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 236,
+        "g": 52,
+        "b": 0,
+        "hex": "#EC3400"
+       },
+       "res": "prod_ic"
+      },
+      "himId": [
+       "RP_HIM5_FREETEXT_132125",
+       "RP_HIM5_FREETEXT_148005",
+       "RP_HIM5_FREETEXT_155237",
+       "RP_HIM5_FREETEXT_155380",
+       "RP_HIM5_FREETEXT_155877",
+       "RP_HIM5_FREETEXT_156241",
+       "RP_HIM5_FREETEXT_156353",
+       "RP_HIM5_FREETEXT_156360",
+       "RP_HIM5_FREETEXT_156372"
+      ],
+      "name": "IC",
+      "internalName": "IC",
+      "line": "827",
+      "lineId": "001_000002_827",
+      "catOut": "IC",
+      "catIn": "001",
+      "catCode": "0",
+      "cls": "1",
+      "catOutS": "001",
+      "catOutL": "IC"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 80,
+        "g": 174,
+        "b": 48,
+        "hex": "#50AE30"
+       },
+       "res": "prod_ic"
+      },
+      "himId": [
+       "RP_HIM5_FREETEXT_132125",
+       "RP_HIM5_FREETEXT_148005",
+       "RP_HIM5_FREETEXT_155237",
+       "RP_HIM5_FREETEXT_155380",
+       "RP_HIM5_FREETEXT_155877",
+       "RP_HIM5_FREETEXT_156210",
+       "RP_HIM5_FREETEXT_156211",
+       "RP_HIM5_FREETEXT_156212",
+       "RP_HIM5_FREETEXT_156213",
+       "RP_HIM5_FREETEXT_156241",
+       "RP_HIM5_FREETEXT_156320",
+       "RP_HIM5_FREETEXT_156321",
+       "RP_HIM5_FREETEXT_156322"
+      ],
+      "name": "Re",
+      "internalName": "Re",
+      "line": "2205",
+      "lineId": "004_000002_2205",
+      "catOut": "Re",
+      "catIn": "004",
+      "catCode": "2",
+      "cls": "4",
+      "catOutS": "004",
+      "catOutL": "Re"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 80,
+        "g": 174,
+        "b": 48,
+        "hex": "#50AE30"
+       },
+       "res": "prod_ic"
+      },
+      "name": "Re",
+      "internalName": "Re",
+      "line": "1188",
+      "lineId": "029_001202_1188",
+      "catOut": "Re",
+      "catIn": "029",
+      "catCode": "2",
+      "cls": "4",
+      "catOutS": "029",
+      "catOutL": "Re"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 164,
+        "b": 235,
+        "hex": "#00A4EB"
+       },
+       "res": "prod_comm"
+      },
+      "himId": [
+       "RP_HIM5_FREETEXT_132125",
+       "RP_HIM5_FREETEXT_154582",
+       "RP_HIM5_FREETEXT_156241",
+       "RP_HIM5_FREETEXT_156296",
+       "RP_HIM5_FREETEXT_156297",
+       "RP_HIM5_FREETEXT_156303"
+      ],
+      "name": "A",
+      "internalName": "A",
+      "line": "A",
+      "lineId": "006_000022_A",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 80,
+        "g": 174,
+        "b": 48,
+        "hex": "#50AE30"
+       },
+       "res": "prod_comm"
+      },
+      "himId": [
+       "RP_HIM5_FREETEXT_132125",
+       "RP_HIM5_FREETEXT_154582",
+       "RP_HIM5_FREETEXT_156241",
+       "RP_HIM5_FREETEXT_156296",
+       "RP_HIM5_FREETEXT_156297",
+       "RP_HIM5_FREETEXT_156303"
+      ],
+      "name": "B",
+      "internalName": "B",
+      "line": "B",
+      "lineId": "006_000022_B",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 173,
+        "g": 206,
+        "b": 109,
+        "hex": "#ADCE6D"
+       },
+       "res": "prod_comm"
+      },
+      "himId": [
+       "RP_HIM5_FREETEXT_132125",
+       "RP_HIM5_FREETEXT_154582",
+       "RP_HIM5_FREETEXT_156241",
+       "RP_HIM5_FREETEXT_156296",
+       "RP_HIM5_FREETEXT_156297",
+       "RP_HIM5_FREETEXT_156303"
+      ],
+      "name": "Bx",
+      "internalName": "Bx",
+      "line": "Bx",
+      "lineId": "006_000022_Bx",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 246,
+        "g": 139,
+        "b": 31,
+        "hex": "#F68B1F"
+       },
+       "res": "prod_comm"
+      },
+      "himId": [
+       "RP_HIM5_FREETEXT_132125",
+       "RP_HIM5_FREETEXT_154582",
+       "RP_HIM5_FREETEXT_156241",
+       "RP_HIM5_FREETEXT_156296",
+       "RP_HIM5_FREETEXT_156297",
+       "RP_HIM5_FREETEXT_156303"
+      ],
+      "name": "C",
+      "internalName": "C",
+      "line": "C",
+      "lineId": "006_000022_C",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 118,
+        "g": 112,
+        "b": 179,
+        "hex": "#7670B3"
+       },
+       "res": "prod_comm"
+      },
+      "himId": [
+       "RP_HIM5_FREETEXT_132125",
+       "RP_HIM5_FREETEXT_154582",
+       "RP_HIM5_FREETEXT_156241",
+       "RP_HIM5_FREETEXT_156296",
+       "RP_HIM5_FREETEXT_156297",
+       "RP_HIM5_FREETEXT_156303"
+      ],
+      "name": "E",
+      "internalName": "E",
+      "line": "E",
+      "lineId": "006_000022_E",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 236,
+        "g": 52,
+        "b": 0,
+        "hex": "#EC3400"
+       },
+       "res": "prod_comm"
+      },
+      "himId": [
+       "RP_HIM5_FREETEXT_132125",
+       "RP_HIM5_FREETEXT_154582",
+       "RP_HIM5_FREETEXT_156241",
+       "RP_HIM5_FREETEXT_156296",
+       "RP_HIM5_FREETEXT_156297",
+       "RP_HIM5_FREETEXT_156303"
+      ],
+      "name": "H",
+      "internalName": "H",
+      "line": "H",
+      "lineId": "006_000022_H",
+      "catOut": "S-Tog",
+      "catIn": "006",
+      "catCode": "4",
+      "cls": "16",
+      "catOutS": "006",
+      "catOutL": "S-Tog"
+     }
+    ],
+    "timezoneOffset": 60,
+    "id": "A=1@O=Nørreport St.@X=12571351@Y=55683050@U=86@L=8600646@",
+    "extId": "8600646",
+    "isMainMast": true,
+    "name": "Nørreport St.",
+    "lon": 12.571351,
+    "lat": 55.68305,
+    "weight": 19362,
+    "dist": 17,
+    "products": 21,
+    "minimumChangeDuration": "PT4M"
+   }
+  },
+  {
+   "StopLocation": {
+    "LocationNotes": {
+     "LocationNote": [
+      {
+       "value": "FL",
+       "key": "OZ",
+       "type": "I",
+       "txtN": "FL"
+      },
+      {
+       "value": "1001",
+       "key": "TN",
+       "type": "I",
+       "txtN": "1001"
+      },
+      {
+       "value": "TH",
+       "key": "TP",
+       "type": "I",
+       "txtN": "TH"
+      },
+      {
+       "value": "DOT 1",
+       "key": "TR",
+       "type": "I",
+       "txtN": "DOT 1"
+      },
+      {
+       "value": "1",
+       "key": "TW",
+       "type": "I",
+       "txtN": "1"
+      }
+     ]
+    },
+    "productAtStop": [
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 165,
+        "b": 204,
+        "hex": "#00A5CC"
+       },
+       "res": "prod_bus"
+      },
+      "himId": [
+       "RP_HIM5_FREETEXT_152635",
+       "RP_HIM5_FREETEXT_152692"
+      ],
+      "name": "Bus 5C",
+      "internalName": "Bus 5C",
+      "line": "5C",
+      "lineId": "DK:MOV:Line:0005",
+      "catOut": "C-Bus",
+      "catIn": "154",
+      "catCode": "5",
+      "cls": "32",
+      "catOutS": "154",
+      "catOutL": "Bus"
+     }
+    ],
+    "timezoneOffset": 60,
+    "id": "A=1@O=Nørreport St. (Nørre Voldgade)@X=12571594@Y=55683446@U=86@L=50461@",
+    "extId": "50461",
+    "name": "Nørreport St. (Nørre Voldgade)",
+    "lon": 12.571594,
+    "lat": 55.683446,
+    "weight": 708,
+    "dist": 62,
+    "products": 96,
+    "minimumChangeDuration": "PT4M"
+   }
+  },
+  {
+   "StopLocation": {
+    "LocationNotes": {
+     "LocationNote": [
+      {
+       "value": "Nørreport",
+       "key": "MX",
+       "type": "I",
+       "txtN": "Nørreport"
+      },
+      {
+       "value": "FL",
+       "key": "OZ",
+       "type": "I",
+       "txtN": "FL"
+      },
+      {
+       "value": "1001",
+       "key": "TN",
+       "type": "I",
+       "txtN": "1001"
+      },
+      {
+       "value": "TH",
+       "key": "TP",
+       "type": "I",
+       "txtN": "TH"
+      },
+      {
+       "value": "DOT 1",
+       "key": "TR",
+       "type": "I",
+       "txtN": "DOT 1"
+      },
+      {
+       "value": "1",
+       "key": "TW",
+       "type": "I",
+       "txtN": "1"
+      }
+     ]
+    },
+    "productAtStop": [
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 130,
+        "b": 101,
+        "hex": "#008265"
+       },
+       "res": "prod_sub"
+      },
+      "himId": [
+       "RP_HIM5_FREETEXT_154973",
+       "RP_HIM5_FREETEXT_156375"
+      ],
+      "name": "Metro M1",
+      "internalName": "Metro M1",
+      "line": "M1",
+      "lineId": "034_000082_M1",
+      "catOut": "MET",
+      "catIn": "034",
+      "catCode": "10",
+      "cls": "1024",
+      "catOutS": "034",
+      "catOutL": "Metro"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "hex": "#000000"
+       },
+       "backgroundColor": {
+        "r": 255,
+        "g": 196,
+        "b": 37,
+        "hex": "#FFC425"
+       },
+       "res": "prod_sub"
+      },
+      "himId": [
+       "RP_HIM5_FREETEXT_154973"
+      ],
+      "name": "Metro M2",
+      "internalName": "Metro M2",
+      "line": "M2",
+      "lineId": "034_000082_M2",
+      "catOut": "MET",
+      "catIn": "034",
+      "catCode": "10",
+      "cls": "1024",
+      "catOutS": "034",
+      "catOutL": "Metro"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "hex": "#FFFFFF"
+       },
+       "backgroundColor": {
+        "r": 0,
+        "g": 130,
+        "b": 101,
+        "hex": "#008265"
+       },
+       "res": "prod_sub"
+      },
+      "name": "Metro-togbus M1",
+      "internalName": "Metro-togbus M1",
+      "line": "M1",
+      "lineId": "058_000083_M1",
+      "catOut": "Togbus",
+      "catIn": "058",
+      "catCode": "10",
+      "cls": "1024",
+      "catOutS": "058",
+      "catOutL": "Metro-togbus"
+     },
+     {
+      "icon": {
+       "foregroundColor": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "hex": "#000000"
+       },
+       "backgroundColor": {
+        "r": 255,
+        "g": 196,
+        "b": 37,
+        "hex": "#FFC425"
+       },
+       "res": "prod_sub"
+      },
+      "name": "Metro-togbus M2",
+      "internalName": "Metro-togbus M2",
+      "line": "M2",
+      "lineId": "058_000083_M2",
+      "catOut": "Togbus",
+      "catIn": "058",
+      "catCode": "10",
+      "cls": "1024",
+      "catOutS": "058",
+      "catOutL": "Metro-togbus"
+     }
+    ],
+    "timezoneOffset": 60,
+    "id": "A=1@O=Nørreport St. (Metro)@X=12571001@Y=55683886@U=86@L=8603307@",
+    "extId": "8603307",
+    "name": "Nørreport St. (Metro)",
+    "lon": 12.571001,
+    "lat": 55.683886,
+    "weight": 1515,
+    "dist": 81,
+    "products": 1024,
+    "minimumChangeDuration": "PT4M"
+   }
+  }
+ ],
+ "TechnicalMessages": {
+  "TechnicalMessage": [
+   {
+    "value": "2026-12-14 16:39:40",
+    "key": "requestTime"
+   }
+  ]
+ },
+ "serverVersion": "2.57.4.0",
+ "dialectVersion": "2.57-Rejseplanen",
+ "requestId": "5um4qqqi64xsp68g"
+}

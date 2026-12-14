@@ -6,6 +6,8 @@ import '../models/station.dart';
 import '../models/departure.dart';
 import '../services/api_client.dart';
 import '../services/location_service.dart';
+import '../state/navigation_controller.dart';
+import '../widgets/data_status_banner.dart';
 import '../i18n/translations.dart';
 import '../widgets/station_picker.dart';
 import '../widgets/transit_badge.dart';
@@ -20,19 +22,29 @@ class BoardScreen extends StatefulWidget {
   State<BoardScreen> createState() => _BoardScreenState();
 }
 
-class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStateMixin {
+class _BoardScreenState extends State<BoardScreen>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late TabController _tabController;
   Station _currentStation = Station(id: "8600626", name: "København H", lat: 55.673063, lon: 12.565562);
 
   List<Departure> _departures = [];
   List<Departure> _arrivals = [];
   bool _isLoading = false;
-  bool _isMock = true;
-  String? _errorMessage;
+
+  /// Source/failure of the list currently shown, for the status banner.
+  ApiResult<List<Departure>>? _lastResult;
   String _selectedMode = "ALL";
 
   bool _autoRefresh = false;
   Timer? _refreshTimer;
+  DateTime? _lastFetch;
+
+  /// Increases with every request so a slow, older response never
+  /// overwrites a newer one (e.g. after switching station).
+  int _requestSeq = 0;
+
+  NavigationController? _nav;
+  bool _appInForeground = true;
 
   double? _currentLat;
   double? _currentLon;
@@ -63,26 +75,54 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
         _fetchBoard();
       }
     });
+    WidgetsBinding.instance.addObserver(this);
+    _nav = context.read<NavigationController>();
+    _nav!.addListener(_updateRefreshTimer);
     _fetchBoard();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _nav?.removeListener(_updateRefreshTimer);
     _refreshTimer?.cancel();
     _tabController.dispose();
     super.dispose();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appInForeground = state == AppLifecycleState.resumed;
+    _updateRefreshTimer();
+  }
+
+  /// Auto-refresh only runs while the board tab is on screen and the app is
+  /// in the foreground, so a board left open never spends API quota unseen.
+  bool get _isVisible => _appInForeground && _nav?.current == AppTab.board;
+
+  void _updateRefreshTimer() {
+    if (!mounted) return;
+    final shouldRun = _autoRefresh && _isVisible;
+    if (!shouldRun) {
+      _refreshTimer?.cancel();
+      _refreshTimer = null;
+      return;
+    }
+    if (_refreshTimer != null) return;
+    final interval = Duration(seconds: context.read<AppConfig>().autoRefreshInterval);
+    _refreshTimer = Timer.periodic(interval, (_) => _fetchBoard(showIndicator: false));
+    // Catch up straight away when coming back to a stale board.
+    final last = _lastFetch;
+    if (last == null || DateTime.now().difference(last) >= interval) {
+      _fetchBoard(showIndicator: false);
+    }
+  }
+
   void _toggleAutoRefresh(bool val) {
     setState(() => _autoRefresh = val);
     _refreshTimer?.cancel();
-    if (_autoRefresh) {
-      final config = Provider.of<AppConfig>(context, listen: false);
-      _refreshTimer = Timer.periodic(
-        Duration(seconds: config.autoRefreshInterval),
-        (_) => _fetchBoard(showIndicator: false),
-      );
-    }
+    _refreshTimer = null;
+    _updateRefreshTimer();
   }
 
   bool _locatingGps = false;
@@ -96,15 +136,16 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
       _currentLat = loc.lat;
       _currentLon = loc.lon;
       final config = Provider.of<AppConfig>(context, listen: false);
-      final client = RejseplanenApiClient(config);
+      final client = context.read<RejseplanenApiClient>();
       final res = await client.nearbyStops(loc.lat!, loc.lon!, maxNo: 6);
+      if (!mounted) return;
       if (mounted) {
         setState(() => _locatingGps = false);
         if (res.data.isNotEmpty) {
           final nearest = res.data.first;
           config.recordBoardStationView(nearest);
           setState(() => _currentStation = nearest);
-          _fetchBoard();
+          unawaited(_fetchBoard());
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text("${I18n.t(context, "station_get_current_location")}: ${nearest.name}"),
@@ -112,8 +153,9 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
             ),
           );
         } else {
+          final key = res.failure?.messageKey ?? "station_empty_nearby";
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(I18n.t(context, "station_empty_nearby"))),
+            SnackBar(content: Text(I18n.t(context, key))),
           );
         }
       }
@@ -129,49 +171,34 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
   }
 
   Future<void> _fetchBoard({bool showIndicator = true}) async {
+    final seq = ++_requestSeq;
     if (showIndicator) {
-      setState(() {
-        _isLoading = true;
-        _errorMessage = null;
-      });
+      setState(() => _isLoading = true);
     }
 
-    final config = Provider.of<AppConfig>(context, listen: false);
-    final client = RejseplanenApiClient(config);
+    final client = context.read<RejseplanenApiClient>();
     final isArrival = _tabController.index == 1;
 
-    // Always fetch all transit modes so client-side filter chips switch instantaneously
-    if (isArrival) {
-      final res = await client.getArrivalBoard(
-        _currentStation.id,
-        useTrain: true,
-        useMetro: true,
-        useBus: true,
-      );
-      if (mounted) {
-        setState(() {
+    // Always fetch all transit modes so the filter chips switch instantly.
+    final res = isArrival
+        ? await client.getArrivalBoard(_currentStation.id)
+        : await client.getDepartureBoard(_currentStation.id);
+
+    if (!mounted || seq != _requestSeq) return;
+    setState(() {
+      // On a failed refresh keep showing the previous list, but surface the failure.
+      final keepOld = res.hasFailure && res.data.isEmpty && !showIndicator;
+      if (!keepOld) {
+        if (isArrival) {
           _arrivals = res.data;
-          _isMock = res.isMock;
-          _errorMessage = res.error;
-          _isLoading = false;
-        });
-      }
-    } else {
-      final res = await client.getDepartureBoard(
-        _currentStation.id,
-        useTrain: true,
-        useMetro: true,
-        useBus: true,
-      );
-      if (mounted) {
-        setState(() {
+        } else {
           _departures = res.data;
-          _isMock = res.isMock;
-          _errorMessage = res.error;
-          _isLoading = false;
-        });
+        }
       }
-    }
+      _lastResult = res;
+      _lastFetch = DateTime.now();
+      _isLoading = false;
+    });
   }
 
   bool _matchesMode(Departure item, String mode) {
@@ -269,12 +296,12 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
                         onTap: () async {
                           final s = await StationPickerModal.show(context,
                               title: I18n.t(context, "board_station"));
-                          if (s != null) {
+                          if (s != null && context.mounted) {
                             final config = Provider.of<AppConfig>(context, listen: false);
                             config.addRecentStation(s);
                             config.recordBoardStationView(s);
                             setState(() => _currentStation = s);
-                            _fetchBoard();
+                            unawaited(_fetchBoard());
                           }
                         },
                         child: Container(
@@ -426,22 +453,30 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
 
           if (_isLoading) const LinearProgressIndicator(),
 
-          if (_errorMessage != null)
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
-            ),
+          if (_lastResult != null)
+            DataStatusBanner.of(_lastResult!, onRetry: () => _fetchBoard()),
 
           // Board list
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => _fetchBoard(),
               child: filteredList.isEmpty && !_isLoading
-                  ? Center(
-                      child: Text(
-                        I18n.t(context, "board_no_departures"),
-                        style: TextStyle(color: Colors.grey.shade600),
-                      ),
+                  ? ListView(
+                      // Scrollable so pull-to-refresh also works on an empty board.
+                      children: [
+                        const SizedBox(height: 120),
+                        Center(
+                          child: Text(
+                            I18n.t(
+                              context,
+                              _lastResult?.hasFailure == true
+                                  ? "board_no_departures"
+                                  : "board_no_departures_live",
+                            ),
+                            style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+                          ),
+                        ),
+                      ],
                     )
                   : ListView.separated(
                       padding: const EdgeInsets.only(bottom: 100),
@@ -460,12 +495,19 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
   }
 
   Widget _buildBoardTile(BuildContext context, Departure item) {
-    Color statusColor = Colors.green;
+    Color statusColor = Colors.green.shade700;
     String statusText = I18n.t(context, "status_ontime");
 
     if (item.isCancelled) {
       statusColor = Colors.red;
       statusText = I18n.t(context, "status_cancelled");
+    } else if (item.isPartCancelled) {
+      statusColor = Colors.red;
+      statusText = I18n.t(context, "status_part_cancelled");
+    } else if (!item.hasRealtime) {
+      // No prognosis from the API: we do not know whether it is on time.
+      statusColor = Theme.of(context).colorScheme.onSurfaceVariant;
+      statusText = I18n.t(context, "status_scheduled");
     } else if (item.isDelayed) {
       statusColor = Colors.red;
       statusText = "+${item.delay}m";

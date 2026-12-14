@@ -73,18 +73,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
 
     final config = Provider.of<AppConfig>(context, listen: false);
-    final client = RejseplanenApiClient(config);
+    final client = context.read<RejseplanenApiClient>();
     final res = await client.testConnection(
       apiKey: _keyCtrl.text,
       baseUrl: _urlCtrl.text,
     );
 
     if (mounted) {
-      final success = res["success"] as bool;
+      final success = res.success;
+      final message = success
+          ? (res.sampleName != null
+              ? I18n.t(context, "conn_test_success", {"sample": res.sampleName!})
+              : I18n.t(context, "conn_ok"))
+          : I18n.t(context, "conn_test_failed", {
+              "reason": I18n.t(context, res.failure?.messageKey ?? "api_err_network"),
+            });
       setState(() {
         _testing = false;
         _testSuccess = success;
-        _testResult = res["message"] as String;
+        _testResult = message;
       });
       if (success) {
         config.setApiKey(_keyCtrl.text);

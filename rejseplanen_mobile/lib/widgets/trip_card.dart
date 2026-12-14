@@ -716,12 +716,42 @@ class _TripCardState extends State<TripCard> {
                 ),
             ],
           ),
+          if (leg.cancelled) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Icon(Icons.cancel_outlined, size: 14, color: Theme.of(context).colorScheme.error),
+                const SizedBox(width: 4),
+                Text(
+                  I18n.t(context, "trip_leg_cancelled"),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+              ],
+            ),
+          ],
           if (leg.notes.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text(
-              leg.notes,
-              style: TextStyle(fontSize: 11, color: Colors.orange.shade800),
-            ),
+            for (final note in leg.notes.split('\n'))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.info_outline, size: 13, color: Colors.orange.shade800),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        note,
+                        style: TextStyle(fontSize: 11.5, color: Colors.orange.shade900),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
           // Intermediate Stops Section (journeyDetail)
           if (!leg.isWalk) ...[
@@ -754,7 +784,7 @@ class _TripCardState extends State<TripCard> {
                   setState(() => _legStopsCache[legIdx] = leg.stops!);
                 } else {
                   setState(() => _loadingLegs.add(legIdx));
-                  final client = RejseplanenApiClient(Provider.of<AppConfig>(context, listen: false));
+                  final client = context.read<RejseplanenApiClient>();
                   final res = await client.getJourneyDetail(
                     leg.journeyDetailRef ?? '',
                     legName: leg.name,

@@ -10,6 +10,7 @@ import '../widgets/transit_badge.dart';
 import '../i18n/translations.dart';
 import '../widgets/station_picker.dart';
 import '../widgets/trip_card.dart';
+import '../widgets/data_status_banner.dart';
 import '../services/notification_service.dart';
 
 class TripScreen extends StatefulWidget {
@@ -42,7 +43,13 @@ class _TripScreenState extends State<TripScreen> {
 
   bool _isLoading = false;
   List<TripProposal> _trips = [];
-  String? _errorMessage;
+
+  /// Source/failure of the shown results, for the status banner.
+  ApiResult<List<TripProposal>>? _lastResult;
+
+  /// Increases with every search so an older, slower response can never
+  /// replace the results of a newer search.
+  int _searchSeq = 0;
 
   @override
   void initState() {
@@ -70,8 +77,7 @@ class _TripScreenState extends State<TripScreen> {
     if (loc.isSuccess && loc.lat != null && loc.lon != null) {
       _currentLat = loc.lat;
       _currentLon = loc.lon;
-      final config = Provider.of<AppConfig>(context, listen: false);
-      final client = RejseplanenApiClient(config);
+      final client = context.read<RejseplanenApiClient>();
       final res = await client.nearbyStops(loc.lat!, loc.lon!, maxNo: 6);
       if (mounted) {
         setState(() => _locatingOrigin = false);
@@ -140,9 +146,9 @@ class _TripScreenState extends State<TripScreen> {
       return;
     }
 
+    final seq = ++_searchSeq;
     setState(() {
       _isLoading = true;
-      _errorMessage = null;
       _hasSearched = true;
     });
 
@@ -150,7 +156,7 @@ class _TripScreenState extends State<TripScreen> {
     config.addRecentStation(_origin);
     config.addRecentStation(_destination);
     config.recordRouteSearch(_origin, _destination);
-    final client = RejseplanenApiClient(config);
+    final client = context.read<RejseplanenApiClient>();
 
     final dateStr = DateFormat('yyyy-MM-dd').format(_selectedDate);
     final timeStr =
@@ -167,13 +173,12 @@ class _TripScreenState extends State<TripScreen> {
       useMetro: _filterMetro,
     );
 
-    if (mounted) {
-      setState(() {
-        _trips = res.data;
-        _errorMessage = res.error;
-        _isLoading = false;
-      });
-    }
+    if (!mounted || seq != _searchSeq) return;
+    setState(() {
+      _trips = res.data;
+      _lastResult = res;
+      _isLoading = false;
+    });
   }
 
   bool _tripMatchesFilters(TripProposal trip) {
@@ -713,12 +718,12 @@ class _TripScreenState extends State<TripScreen> {
               _buildSuggestedRoutesSection(context),
             ] else ...[
               // Results Section
-              if (_errorMessage != null)
+              if (_lastResult != null && !_isLoading)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Text(
-                    _errorMessage!,
-                    style: const TextStyle(color: Colors.red),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: DataStatusBanner.of(_lastResult!, onRetry: _searchTrips),
                   ),
                 ),
 
@@ -773,7 +778,7 @@ class _TripScreenState extends State<TripScreen> {
                       );
                     },
                   ),
-              ] else if (!_isLoading) ...[
+              ] else if (!_isLoading && !(_lastResult?.hasFailure ?? false)) ...[
                 Center(
                   child: Padding(
                     padding: const EdgeInsets.all(32.0),

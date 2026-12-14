@@ -5,10 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/station.dart';
 import '../models/trip.dart';
+import '../services/api_client.dart';
 import '../services/notification_service.dart';
 import '../services/smart_transit_service.dart';
 
-class AppConfig extends ChangeNotifier {
+class AppConfig extends ChangeNotifier implements ApiCredentials {
   static const String appVersion = '1.2.5';
   static const int appBuildNumber = 26;
   static const String androidPackageName = 'com.spor.mobile';
@@ -53,8 +54,11 @@ class AppConfig extends ChangeNotifier {
   List<Station> _recentStations = [];
 
   // Getters
+  @override
   String get apiKey => _apiKey;
+  @override
   String get baseUrl => _baseUrl;
+  @override
   bool get mockFallback => _mockFallback;
   String get language => _language;
   List<Station> get recentStations => _recentStations;
