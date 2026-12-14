@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
-
 import '../i18n/translations.dart';
 import 'ios.dart';
 import '../models/station.dart';
@@ -67,22 +65,16 @@ class SuggestedRoutes extends StatelessWidget {
     // Fixed Copenhagen examples only help a brand-new user with no history.
     final showPopular = savedRoutes.isEmpty && predicted.isEmpty;
 
-    Widget routeRow({required String title, String? subtitle, required VoidCallback onTap}) => GroupedRow(
-      leading: const RowIcon(CupertinoIcons.tram_fill),
-      title: Text(title),
-      subtitle: subtitle == null ? null : Text(subtitle),
-      chevron: true,
-      onTap: onTap,
-    );
+    Widget routeRow({required String title, String? subtitle, required VoidCallback onTap}) =>
+        GroupedRow(title: Text(title), subtitle: subtitle == null ? null : Text(subtitle), chevron: true, onTap: onTap);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 1. The user's saved routes, one tap to search from now.
         if (savedRoutes.isNotEmpty) ...[
-          SectionTitle(I18n.t(context, "fav_trips_title")),
+          SectionTitle(I18n.t(context, "home_saved_routes")),
           GroupedSection(
-            separatorIndent: 60,
             children: [
               for (final t in savedRoutes)
                 routeRow(
@@ -97,7 +89,6 @@ class SuggestedRoutes extends StatelessWidget {
         if (predicted.isNotEmpty) ...[
           SectionTitle(I18n.t(context, "smart_commute_title")),
           GroupedSection(
-            separatorIndent: 60,
             children: [
               for (final pred in predicted)
                 routeRow(
@@ -113,7 +104,6 @@ class SuggestedRoutes extends StatelessWidget {
         if (showPopular) ...[
           SectionTitle(I18n.t(context, "station_suggested")),
           GroupedSection(
-            separatorIndent: 60,
             children: [
               for (final item in popularTrips)
                 routeRow(

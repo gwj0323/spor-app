@@ -574,7 +574,6 @@ class _TripScreenState extends State<TripScreen> {
           final onCount = [_filterTrain, _filterStog, _filterMetro, _filterBus].where((v) => v).length;
 
           Widget modeRow(String labelKey, IconData icon, bool value, void Function(bool) set) => GroupedRow(
-            leading: RowIcon(icon),
             title: Text(I18n.t(context, labelKey)),
             trailing: value
                 ? Icon(CupertinoIcons.checkmark_alt, size: 20, color: theme.colorScheme.primary)

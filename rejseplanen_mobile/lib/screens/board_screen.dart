@@ -548,7 +548,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                 padding: const EdgeInsets.only(bottom: 100),
                 sliver: SliverList.separated(
                   itemCount: filteredList.length,
-                  separatorBuilder: (_, _) => const Divider(height: 0.5, indent: 86),
+                  separatorBuilder: (_, _) => const Divider(height: 0.5, indent: 84),
                   // The first rows arrive one after another when the list changes
                   // (station, departures/arrivals or mode), not on every refresh.
                   itemBuilder: (ctx, i) => i < 12
@@ -597,140 +597,104 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
       statusColor = muted;
       statusText = I18n.t(context, "status_scheduled");
     } else if (item.isDelayed) {
-      statusColor = palette.bad;
-      statusText = "+${item.delay} min";
+      statusColor = palette.warn;
+      statusText = I18n.t(context, "board_late", {"min": "${item.delay}"});
     } else if (item.delay > 0) {
       statusColor = palette.warn;
-      statusText = "+${item.delay} min";
+      statusText = I18n.t(context, "board_late", {"min": "${item.delay}"});
     }
 
     final isLate = item.delay > 0 && !item.isCancelled;
     final mins = item.isCancelled ? null : _minutesUntil(item);
-    final countdown = mins == null
-        ? null
-        : mins == 0
-        ? I18n.t(context, "board_now")
-        : I18n.t(context, "board_in_min", {"min": "$mins"});
     final hasTrack = item.track.isNotEmpty && item.track != "-";
+    final clock = isLate ? item.rtTime : item.time;
+
+    // One line under the destination: platform, then whatever changed.
+    final details = <InlineSpan>[
+      if (hasTrack) TextSpan(text: "${I18n.t(context, "board_col_track")} ${item.track}"),
+      if (_nearbyMode && _stopOf[item] != null) TextSpan(text: _stopOf[item]!.name),
+      if (statusText != null && item.hasRealtime || item.isCancelled || item.isPartCancelled)
+        TextSpan(
+          text: statusText ?? "",
+          style: TextStyle(color: statusColor, fontWeight: FontWeight.w500),
+        ),
+      if (item.messages.isNotEmpty) TextSpan(text: item.messages),
+    ];
+    final detailLine = <InlineSpan>[
+      for (var i = 0; i < details.length; i++) ...[if (i > 0) const TextSpan(text: " · "), details[i]],
+    ];
 
     return InkWell(
       onTap: () {
         JourneyDetailSheet.show(context, departure: item, currentStation: _currentStation.name);
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Time column: the expected time big, the planned time or countdown below.
             SizedBox(
-              width: 62,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isLate ? item.rtTime : item.time,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                      color: isLate ? statusColor : null,
-                      decoration: item.isCancelled ? TextDecoration.lineThrough : null,
-                    ),
-                  ),
-                  if (isLate)
-                    Text(
-                      item.time,
-                      style: TextStyle(fontSize: 12, color: muted, decoration: TextDecoration.lineThrough),
-                    )
-                  else if (countdown != null)
-                    Text(countdown, style: TextStyle(fontSize: 13, color: muted)),
-                ],
+              width: 58,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: TransitBadge(text: item.name, typeCode: item.type),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 84),
-                        child: TransitBadge(text: item.name, typeCode: item.type),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          item.direction.isNotEmpty ? item.direction : item.stop,
-                          style: theme.textTheme.bodyLarge,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                  // In nearby mode, say which stop to walk to.
-                  if (_nearbyMode && _stopOf[item] != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 3),
-                      child: Row(
-                        children: [
-                          Icon(CupertinoIcons.location, size: 13, color: muted),
-                          const SizedBox(width: 3),
-                          Expanded(
-                            child: Text(
-                              [_stopOf[item]!.name, ?_stopOf[item]!.distance].join(" · "),
-                              style: TextStyle(fontSize: 12, color: muted),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
+                  Text(
+                    item.direction.isNotEmpty ? item.direction : item.stop,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      decoration: item.isCancelled ? TextDecoration.lineThrough : null,
                     ),
-                  if (statusText != null || (isLate && countdown != null) || item.messages.isNotEmpty)
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (detailLine.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Row(
-                        children: [
-                          if (statusText != null)
-                            Text(
-                              statusText,
-                              style: TextStyle(fontSize: 13, color: statusColor, fontWeight: FontWeight.w500),
-                            ),
-                          if (isLate && countdown != null) ...[
-                            const SizedBox(width: 6),
-                            Text(countdown, style: TextStyle(fontSize: 13, color: muted)),
-                          ],
-                          if (item.messages.isNotEmpty) ...[
-                            const SizedBox(width: 6),
-                            Icon(CupertinoIcons.exclamationmark_circle, size: 14, color: palette.warn),
-                            const SizedBox(width: 3),
-                            Expanded(
-                              child: Text(
-                                item.messages,
-                                style: TextStyle(fontSize: 12, color: palette.warn),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ],
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text.rich(
+                        TextSpan(children: detailLine),
+                        style: TextStyle(fontSize: 13, color: muted),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                 ],
               ),
             ),
-            // Platform on the right, like a station display.
-            if (hasTrack)
-              Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(I18n.t(context, "board_col_track"), style: TextStyle(fontSize: 11, color: muted)),
-                    Text(item.track, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-                  ],
+            const SizedBox(width: 10),
+            // Minutes to go when soon, otherwise the clock time.
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  mins == null
+                      ? clock
+                      : mins == 0
+                      ? I18n.t(context, "board_now")
+                      : I18n.t(context, "board_in_min", {"min": "$mins"}),
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: item.isCancelled ? muted : (isLate ? statusColor : null),
+                    decoration: item.isCancelled ? TextDecoration.lineThrough : null,
+                  ),
                 ),
-              ),
+                if (mins != null)
+                  Text(
+                    clock,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: isLate ? statusColor : muted,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+              ],
+            ),
           ],
         ),
       ),

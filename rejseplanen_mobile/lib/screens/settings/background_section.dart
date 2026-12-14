@@ -31,7 +31,6 @@ class BackgroundSection extends StatelessWidget {
       children: [
         SwitchRow(
           title: I18n.t(context, "settings_route_alerts"),
-          subtitle: I18n.t(context, "settings_route_alerts_short"),
           value: config.routeAlerts,
           onChanged: config.hasApiKey
               ? (v) async {

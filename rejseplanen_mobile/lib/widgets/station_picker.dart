@@ -246,10 +246,9 @@ class _StationPickerModalState extends State<StationPickerModal> {
     );
   }
 
-  String? _detail(Station s) => s.desc ?? s.distance;
+  String? _detail(Station s) => s.distance;
 
   Widget _stationRow(FavoritesStore config, Station s, IconData icon, {Widget? trailing}) => GroupedRow(
-    leading: RowIcon(icon),
     title: Text(s.name),
     subtitle: _detail(s) == null ? null : Text(_detail(s)!),
     trailing: trailing,

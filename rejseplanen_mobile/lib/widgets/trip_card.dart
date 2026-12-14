@@ -60,7 +60,8 @@ class _TripCardState extends State<TripCard> {
 
     final ios = IosColors.of(context);
     final palette = StatusPalette.of(context);
-    final riskVisible = risk.overallLevel == TransferRiskLevel.high || risk.overallLevel == TransferRiskLevel.medium;
+    // Only a change that is really tight is worth colour.
+    final riskVisible = risk.overallLevel == TransferRiskLevel.high;
 
     // One quiet line of facts under the times: changes, then anything worth
     // a second look (a tight change, an active reminder, the suggestion).
@@ -74,23 +75,10 @@ class _TripCardState extends State<TripCard> {
       ),
       if (riskVisible)
         TextSpan(
-          text:
-              " · ${I18n.t(context, risk.overallLevel == TransferRiskLevel.high ? "transfer_risk_high" : "transfer_risk_medium", {"min": "${risk.minEffectiveBufferMin}"})}",
-          style: TextStyle(
-            color: risk.overallLevel == TransferRiskLevel.high ? palette.bad : palette.warn,
-            fontWeight: FontWeight.w500,
-          ),
+          text: " · ${I18n.t(context, "transfer_risk_high", {"min": "${risk.minEffectiveBufferMin}"})}",
+          style: TextStyle(color: palette.warn, fontWeight: FontWeight.w500),
         ),
-      if (hasAlert)
-        TextSpan(
-          text: " · ${I18n.t(context, "trip_reminder_active")}",
-          style: TextStyle(color: palette.good, fontWeight: FontWeight.w500),
-        ),
-      if (widget.isSmartPick)
-        TextSpan(
-          text: " · ${I18n.t(context, "smart_pick_badge")}",
-          style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.w500),
-        ),
+      if (hasAlert) TextSpan(text: " · ${I18n.t(context, "trip_reminder_active")}"),
     ];
 
     return Card(
@@ -340,8 +328,7 @@ class _TripCardState extends State<TripCard> {
     final palette = StatusPalette.of(context);
     final ios = IosColors.of(context);
     final color = switch (tr.level) {
-      TransferRiskLevel.high => palette.bad,
-      TransferRiskLevel.medium => palette.warn,
+      TransferRiskLevel.high => palette.warn,
       _ => ios.secondaryLabel,
     };
     final text = [

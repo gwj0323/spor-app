@@ -5,7 +5,6 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 
 import '../i18n/translations.dart';
 import '../theme/app_theme.dart';
-import 'ios.dart';
 import '../models/station.dart';
 import '../state/favorites_store.dart';
 import 'station_picker.dart';
@@ -97,12 +96,7 @@ class _PlaceButton extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
             child: Row(
               children: [
-                RowIcon(
-                  icon,
-                  color: theme.colorScheme.primary,
-                  background: theme.colorScheme.primaryContainer,
-                  size: 34,
-                ),
+                Icon(icon, size: 22, color: theme.colorScheme.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(

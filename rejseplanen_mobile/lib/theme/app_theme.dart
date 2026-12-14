@@ -195,6 +195,8 @@ class AppTheme {
       dividerColor: ios.separator,
       iconTheme: IconThemeData(color: tint, size: 22),
       cupertinoOverrideTheme: CupertinoThemeData(primaryColor: tint, brightness: brightness),
+      // iOS back chevron instead of the Material arrow.
+      actionIconTheme: ActionIconThemeData(backButtonIconBuilder: (_) => const Icon(CupertinoIcons.back, size: 26)),
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,

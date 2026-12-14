@@ -136,7 +136,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       padding: const EdgeInsets.only(top: 4, bottom: 110),
       children: [
         GroupedSection(
-          separatorIndent: 60,
           children: [
             for (final station in store.favoriteStations)
               _removable(
@@ -144,7 +143,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 key: ValueKey("fav_${station.id}"),
                 onRemove: () => store.removeFavoriteStation(station.id),
                 child: GroupedRow(
-                  leading: const RowIcon(CupertinoIcons.tram_fill),
                   title: Text(station.name),
                   trailing: _stationMenu(
                     context,
@@ -169,7 +167,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       padding: const EdgeInsets.only(top: 4, bottom: 110),
       children: [
         GroupedSection(
-          separatorIndent: 60,
           children: [
             for (var i = 0; i < store.favoriteTrips.length; i++)
               _removable(
@@ -177,7 +174,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 key: ValueKey("trip_${store.favoriteTrips[i]['origin']!.id}_${store.favoriteTrips[i]['dest']!.id}"),
                 onRemove: () => store.removeFavoriteTrip(i),
                 child: GroupedRow(
-                  leading: const RowIcon(CupertinoIcons.arrow_turn_up_right),
                   title: Text("${store.favoriteTrips[i]['origin']!.name} → ${store.favoriteTrips[i]['dest']!.name}"),
                   chevron: true,
                   onTap: () => context.read<NavigationController>().openTrip(
@@ -204,7 +200,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           trailing: TextButton(onPressed: store.clearRecentStations, child: Text(I18n.t(context, "fav_clear_history"))),
         ),
         GroupedSection(
-          separatorIndent: 60,
           children: [
             for (final station in store.recentStations)
               _removable(
@@ -212,11 +207,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 key: ValueKey("recent_${station.id}"),
                 onRemove: () => store.removeRecentStation(station.id),
                 child: GroupedRow(
-                  leading: const RowIcon(CupertinoIcons.clock),
                   title: Text(station.name),
-                  subtitle: station.desc != null || station.distance != null
-                      ? Text(station.desc ?? station.distance!)
-                      : null,
                   trailing: _stationMenu(
                     context,
                     station,
