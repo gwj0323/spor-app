@@ -25,6 +25,13 @@ class FavoritesStore extends ChangeNotifier {
 
   List<Station> _recentStations = [];
 
+  /// Stations for the one-tap "go home" / "go to work" buttons.
+  Station? _home;
+  Station? _work;
+
+  Station? get home => _home;
+  Station? get work => _work;
+
   List<Station> get favoriteStations => List.unmodifiable(_favoriteStations);
   List<Map<String, Station>> get favoriteTrips => List.unmodifiable(_favoriteTrips);
   List<Station> get recentStations => List.unmodifiable(_recentStations);
@@ -63,6 +70,8 @@ class FavoritesStore extends ChangeNotifier {
           .map((t) => {'origin': s(t['origin']), 'dest': s(t['dest'])})
           .toList();
     }
+    _home = data['home'] is Map ? s(data['home']) : null;
+    _work = data['work'] is Map ? s(data['work']) : null;
     if (data['recent_stations'] is List) {
       _recentStations = (data['recent_stations'] as List).map(s).toList();
     } else if (data['recent_searches'] is List) {
@@ -78,7 +87,19 @@ class FavoritesStore extends ChangeNotifier {
         .map((t) => {'origin': t['origin']!.toJson(), 'dest': t['dest']!.toJson()})
         .toList(),
     'recent_stations': _recentStations.map((s) => s.toJson()).toList(),
+    if (_home != null) 'home': _home!.toJson(),
+    if (_work != null) 'work': _work!.toJson(),
   };
+
+  void setHome(Station? station) {
+    _home = station;
+    _changed();
+  }
+
+  void setWork(Station? station) {
+    _work = station;
+    _changed();
+  }
 
   Future<void> _save([SharedPreferences? prefs]) async {
     try {

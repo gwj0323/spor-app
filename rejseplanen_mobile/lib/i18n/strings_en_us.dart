@@ -366,4 +366,13 @@ const Map<String, String> enUS = {
   "board_in_min": "in {min} min",
   "a11y_more": "More",
   "settings_advanced_group": "Advanced: API connection",
+
+  // Home / work
+  "hw_home": "Home",
+  "hw_work": "Work",
+  "hw_pick_home": "Set home",
+  "hw_pick_work": "Set work",
+  "hw_tap_to_set": "Tap to set",
+  "hw_long_press_hint": "Long press to change",
+  "hw_already_there": "You are already nearby",
 };

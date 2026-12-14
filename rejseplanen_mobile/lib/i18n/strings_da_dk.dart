@@ -365,4 +365,13 @@ const Map<String, String> daDK = {
   "board_in_min": "om {min} min",
   "a11y_more": "Mere",
   "settings_advanced_group": "Avanceret: API-forbindelse",
+
+  // Home / work
+  "hw_home": "Hjem",
+  "hw_work": "Arbejde",
+  "hw_pick_home": "Vælg hjem",
+  "hw_pick_work": "Vælg arbejde",
+  "hw_tap_to_set": "Tryk for at vælge",
+  "hw_long_press_hint": "Tryk længe for at ændre",
+  "hw_already_there": "Du er allerede i nærheden",
 };

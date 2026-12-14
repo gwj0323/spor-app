@@ -361,4 +361,13 @@ const Map<String, String> zhCN = {
   "board_in_min": "{min} 分钟后",
   "a11y_more": "更多",
   "settings_advanced_group": "高级：API 连接",
+
+  // Home / work
+  "hw_home": "回家",
+  "hw_work": "去公司",
+  "hw_pick_home": "设置家的位置",
+  "hw_pick_work": "设置公司位置",
+  "hw_tap_to_set": "点击设置",
+  "hw_long_press_hint": "长按修改位置",
+  "hw_already_there": "你已经在附近了",
 };
