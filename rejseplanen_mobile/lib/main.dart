@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'config/app_config.dart';
 import 'screens/main_navigation.dart';
+import 'screens/onboarding_screen.dart';
 import 'services/api/response_cache.dart';
 import 'services/api_client.dart';
 import 'services/notification_service.dart';
@@ -122,7 +123,7 @@ class SporApp extends StatelessWidget {
               },
             ),
           ),
-          home: const MainNavigation(),
+          home: config.needsOnboarding ? const OnboardingScreen() : const MainNavigation(),
         );
       },
     );

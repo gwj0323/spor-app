@@ -335,6 +335,13 @@ class I18n {
       "notif_channel_ongoing": "实时行程卡片",
       "notif_channel_ongoing_desc": "在通知栏显示正在进行的行程",
       "trip_ongoing_over_snack": "这趟行程已经结束",
+      "onboarding_title": "欢迎使用 Spor",
+      "onboarding_intro": "Spor 使用 Rejseplanen 的实时数据。请输入你在 labs.rejseplanen.dk 免费申请的 API Key，或先用演示数据看看。",
+      "onboarding_use_key": "验证并使用此 Key",
+      "onboarding_checking": "正在验证 Key",
+      "onboarding_key_failed": "无法用此 Key 连接 Rejseplanen。",
+      "onboarding_use_demo": "先用演示数据",
+      "onboarding_demo_note": "演示数据不是真实时刻表，页面顶部会一直显示提示。之后可在设置中填写 Key。",
     },
 
     "en_US": {
@@ -668,6 +675,13 @@ class I18n {
       "notif_channel_ongoing": "Live trip card",
       "notif_channel_ongoing_desc": "Shows the trip in progress in the notification shade",
       "trip_ongoing_over_snack": "This trip is already over",
+      "onboarding_title": "Welcome to Spor",
+      "onboarding_intro": "Spor uses live data from Rejseplanen. Enter the free API key you get at labs.rejseplanen.dk, or look around with demo data first.",
+      "onboarding_use_key": "Check and use this key",
+      "onboarding_checking": "Checking key",
+      "onboarding_key_failed": "Could not connect to Rejseplanen with this key.",
+      "onboarding_use_demo": "Continue with demo data",
+      "onboarding_demo_note": "Demo data is not a real timetable and is always labelled as such. You can add a key later in Settings.",
     },
 
     "da_DK": {
@@ -1001,11 +1015,29 @@ class I18n {
       "notif_channel_ongoing": "Live rejsekort",
       "notif_channel_ongoing_desc": "Viser den igangværende rejse i notifikationslinjen",
       "trip_ongoing_over_snack": "Denne rejse er allerede slut",
+      "onboarding_title": "Velkommen til Spor",
+      "onboarding_intro": "Spor bruger live-data fra Rejseplanen. Indtast den gratis API-nøgle fra labs.rejseplanen.dk, eller kig dig omkring med demodata først.",
+      "onboarding_use_key": "Tjek og brug nøglen",
+      "onboarding_checking": "Tjekker nøgle",
+      "onboarding_key_failed": "Kunne ikke forbinde til Rejseplanen med denne nøgle.",
+      "onboarding_use_demo": "Fortsæt med demodata",
+      "onboarding_demo_note": "Demodata er ikke en rigtig køreplan og er altid markeret. Du kan tilføje en nøgle senere under Indstillinger.",
     }
   };
 
+  /// Only subscribe to language changes while building; Provider asserts
+  /// when listening from event handlers (e.g. a snack bar text in onPressed).
+  static bool _canListen(BuildContext context) {
+    var ok = true;
+    assert(() {
+      ok = context is! Element || (context.owner?.debugBuilding ?? false);
+      return true;
+    }());
+    return ok;
+  }
+
   static String t(BuildContext context, String key, [Map<String, String>? params]) {
-    final lang = Provider.of<AppConfig>(context, listen: true).effectiveLanguage;
+    final lang = Provider.of<AppConfig>(context, listen: _canListen(context)).effectiveLanguage;
     String str = _translations[lang]?[key] ??
         _translations['en_US']?[key] ??
         _translations['zh_CN']?[key] ??
