@@ -30,8 +30,7 @@ class AppConfig extends ChangeNotifier implements ApiCredentials {
 
   final FlutterSecureStorage _secureStorage;
 
-  AppConfig({FlutterSecureStorage? secureStorage})
-      : _secureStorage = secureStorage ?? const FlutterSecureStorage();
+  AppConfig({FlutterSecureStorage? secureStorage}) : _secureStorage = secureStorage ?? const FlutterSecureStorage();
 
   String _apiKey = '';
   String _baseUrl = RejseplanenApiClient.defaultBaseUrl;

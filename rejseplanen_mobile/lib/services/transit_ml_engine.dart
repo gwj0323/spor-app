@@ -50,13 +50,10 @@ class TransitMlEngine {
   int _totalTrainingSteps = 0;
   double _emaPairwiseLoss = 0.6931; // ln(2) initial baseline
 
-  TransitMlEngine({
-    LinUCBRanker? linUcb,
-    PairwiseMlpRankNet? mlp,
-    MarkovTransitionModel? markov,
-  })  : linUcb = linUcb ?? LinUCBRanker(dim: featureDim, priors: defaultPriors),
-        mlp = mlp ?? PairwiseMlpRankNet(inputDim: featureDim, hiddenDim: hiddenDim),
-        markov = markov ?? MarkovTransitionModel();
+  TransitMlEngine({LinUCBRanker? linUcb, PairwiseMlpRankNet? mlp, MarkovTransitionModel? markov})
+    : linUcb = linUcb ?? LinUCBRanker(dim: featureDim, priors: defaultPriors),
+      mlp = mlp ?? PairwiseMlpRankNet(inputDim: featureDim, hiddenDim: hiddenDim),
+      markov = markov ?? MarkovTransitionModel();
 
   int get totalTrainingSteps => _totalTrainingSteps;
   double get emaPairwiseLoss => _emaPairwiseLoss;
@@ -113,10 +110,7 @@ class TransitMlEngine {
 
   /// Perform an online pairwise learning step given the chosen feature vector
   /// and the list of unchosen candidate feature vectors.
-  void trainPairwise({
-    required List<double> chosenFeatures,
-    required List<List<double>> unchosenCandidates,
-  }) {
+  void trainPairwise({required List<double> chosenFeatures, required List<List<double>> unchosenCandidates}) {
     if (unchosenCandidates.isEmpty) return;
 
     // 1. Update Contextual Bandit (LinUCB) against the mean of rejected alternatives
@@ -160,13 +154,13 @@ class TransitMlEngine {
   }
 
   Map<String, dynamic> toJson() => {
-        'version': 2,
-        'steps': _totalTrainingSteps,
-        'emaLoss': _emaPairwiseLoss,
-        'linUcb': linUcb.toJson(),
-        'mlp': mlp.toJson(),
-        'markov': markov.toJson(),
-      };
+    'version': 2,
+    'steps': _totalTrainingSteps,
+    'emaLoss': _emaPairwiseLoss,
+    'linUcb': linUcb.toJson(),
+    'mlp': mlp.toJson(),
+    'markov': markov.toJson(),
+  };
 
   void loadFromJson(Map<String, dynamic> json) {
     _totalTrainingSteps = (json['steps'] as num?)?.toInt() ?? 0;
@@ -222,18 +216,12 @@ class LinUCBRanker {
     -0.05, // delayIntensity
   ];
 
-  LinUCBRanker({
-    required this.dim,
-    required List<double> priors,
-  }) {
+  LinUCBRanker({required this.dim, required List<double> priors}) {
     reset(priors);
   }
 
   void reset(List<double> priors) {
-    _priors = List<double>.generate(
-      dim,
-      (i) => i < priors.length ? priors[i] : 0.0,
-    );
+    _priors = List<double>.generate(dim, (i) => i < priors.length ? priors[i] : 0.0);
     _aInv = List<double>.filled(dim * dim, 0.0);
     for (int i = 0; i < dim; i++) {
       _aInv[i * dim + i] = 1.0; // Identity matrix I_d (Ridge lambda = 1.0)
@@ -341,10 +329,10 @@ class LinUCBRanker {
   }
 
   Map<String, dynamic> toJson() => {
-        'updates': _updates,
-        'aInv': _aInv.map((v) => double.parse(v.toStringAsFixed(5))).toList(),
-        'b': _b.map((v) => double.parse(v.toStringAsFixed(5))).toList(),
-      };
+    'updates': _updates,
+    'aInv': _aInv.map((v) => double.parse(v.toStringAsFixed(5))).toList(),
+    'b': _b.map((v) => double.parse(v.toStringAsFixed(5))).toList(),
+  };
 
   void loadFromJson(Map<String, dynamic> json) {
     _updates = (json['updates'] as num?)?.toInt() ?? 0;
@@ -381,10 +369,7 @@ class PairwiseMlpRankNet {
 
   static const double _leakySlope = 0.1;
 
-  PairwiseMlpRankNet({
-    required this.inputDim,
-    required this.hiddenDim,
-  }) {
+  PairwiseMlpRankNet({required this.inputDim, required this.hiddenDim}) {
     reset();
   }
 
@@ -433,11 +418,7 @@ class PairwiseMlpRankNet {
 
   /// Online Pairwise RankNet Backpropagation step for a (positive, negative) pair.
   /// Returns the pairwise cross-entropy loss $-\ln \sigma(s^+ - s^-)$.
-  double trainPair({
-    required List<double> xPos,
-    required List<double> xNeg,
-    double learningRate = 0.03,
-  }) {
+  double trainPair({required List<double> xPos, required List<double> xNeg, double learningRate = 0.03}) {
     final len = math.min(inputDim, math.min(xPos.length, xNeg.length));
 
     final zPos = List<double>.filled(hiddenDim, 0.0);
@@ -511,11 +492,11 @@ class PairwiseMlpRankNet {
   }
 
   Map<String, dynamic> toJson() => {
-        'w1': _w1.map((v) => double.parse(v.toStringAsFixed(5))).toList(),
-        'b1': _b1.map((v) => double.parse(v.toStringAsFixed(5))).toList(),
-        'w2': _w2.map((v) => double.parse(v.toStringAsFixed(5))).toList(),
-        'b2': double.parse(_b2.toStringAsFixed(5)),
-      };
+    'w1': _w1.map((v) => double.parse(v.toStringAsFixed(5))).toList(),
+    'b1': _b1.map((v) => double.parse(v.toStringAsFixed(5))).toList(),
+    'w2': _w2.map((v) => double.parse(v.toStringAsFixed(5))).toList(),
+    'b2': double.parse(_b2.toStringAsFixed(5)),
+  };
 
   void loadFromJson(Map<String, dynamic> json) {
     if (json['w1'] is List) {
@@ -553,12 +534,7 @@ class MarkovTransitionModel {
   String _normKey(String stationName) => stationName.trim().toLowerCase();
 
   /// Record a directed transition from [originName] to [destName]
-  void recordTransition(
-    String originName,
-    String destName, {
-    double weight = 1.0,
-    required int timestampMs,
-  }) {
+  void recordTransition(String originName, String destName, {double weight = 1.0, required int timestampMs}) {
     final oKey = _normKey(originName);
     final dKey = _normKey(destName);
     if (oKey.isEmpty || dKey.isEmpty || oKey == dKey) return;
@@ -573,8 +549,7 @@ class MarkovTransitionModel {
 
     // Prune tiny weights to bound memory
     if (targets.length > 25) {
-      final entries = targets.entries.toList()
-        ..sort((a, b) => b.value.compareTo(a.value));
+      final entries = targets.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
       targets
         ..clear()
         ..addEntries(entries.take(20));
@@ -619,15 +594,12 @@ class MarkovTransitionModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'lastDest': _lastDestinationKey,
-        'lastTs': _lastTransitionTimestampMs,
-        'matrix': _transitions.map(
-          (k, v) => MapEntry(
-            k,
-            v.map((tk, tv) => MapEntry(tk, double.parse(tv.toStringAsFixed(4)))),
-          ),
-        ),
-      };
+    'lastDest': _lastDestinationKey,
+    'lastTs': _lastTransitionTimestampMs,
+    'matrix': _transitions.map(
+      (k, v) => MapEntry(k, v.map((tk, tv) => MapEntry(tk, double.parse(tv.toStringAsFixed(4))))),
+    ),
+  };
 
   void loadFromJson(Map<String, dynamic> json) {
     _lastDestinationKey = json['lastDest'] as String?;

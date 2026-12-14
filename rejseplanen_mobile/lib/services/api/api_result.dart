@@ -50,16 +50,16 @@ class ApiFailure {
 
   /// i18n key describing this failure to the user.
   String get messageKey => switch (kind) {
-        ApiFailureKind.noApiKey => 'api_err_no_key_no_mock',
-        ApiFailureKind.invalidKey => 'api_err_invalid_key',
-        ApiFailureKind.quotaExceeded => 'api_err_quota',
-        ApiFailureKind.invalidRequest => 'api_err_invalid_request',
-        ApiFailureKind.network => 'api_err_network',
-        ApiFailureKind.timeout => 'api_err_timeout',
-        ApiFailureKind.server => 'api_err_server',
-        ApiFailureKind.badResponse => 'api_err_bad_response',
-        ApiFailureKind.outsideDenmark => 'station_outside_desc',
-      };
+    ApiFailureKind.noApiKey => 'api_err_no_key_no_mock',
+    ApiFailureKind.invalidKey => 'api_err_invalid_key',
+    ApiFailureKind.quotaExceeded => 'api_err_quota',
+    ApiFailureKind.invalidRequest => 'api_err_invalid_request',
+    ApiFailureKind.network => 'api_err_network',
+    ApiFailureKind.timeout => 'api_err_timeout',
+    ApiFailureKind.server => 'api_err_server',
+    ApiFailureKind.badResponse => 'api_err_bad_response',
+    ApiFailureKind.outsideDenmark => 'station_outside_desc',
+  };
 
   /// Whether retrying the same request later can help.
   bool get isTransient =>
@@ -93,9 +93,7 @@ class ApiResult<T> {
 
   const ApiResult(this.data, {this.source = DataSource.live, this.failure, this.fetchedAt});
 
-  const ApiResult.failed(this.data, ApiFailure this.failure)
-      : source = DataSource.live,
-        fetchedAt = null;
+  const ApiResult.failed(this.data, ApiFailure this.failure) : source = DataSource.live, fetchedAt = null;
 
   bool get isMock => source == DataSource.demo;
   bool get isCached => source == DataSource.cache;

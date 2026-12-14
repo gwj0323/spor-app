@@ -21,13 +21,13 @@ Future<AppConfig> _config() async {
 }
 
 Widget _wrap(AppConfig config, Widget child, {http.Client? httpClient}) => MultiProvider(
-      providers: [
-        ChangeNotifierProvider.value(value: config),
-        ChangeNotifierProvider(create: (_) => NavigationController()),
-        Provider(create: (_) => RejseplanenApiClient(config, httpClient: httpClient)),
-      ],
-      child: MaterialApp(home: Scaffold(body: child)),
-    );
+  providers: [
+    ChangeNotifierProvider.value(value: config),
+    ChangeNotifierProvider(create: (_) => NavigationController()),
+    Provider(create: (_) => RejseplanenApiClient(config, httpClient: httpClient)),
+  ],
+  child: MaterialApp(home: Scaffold(body: child)),
+);
 
 void main() {
   testWidgets('onboarding: continue with demo data', (tester) async {
@@ -59,14 +59,16 @@ void main() {
     expect(find.byType(Text), findsWidgets);
 
     var retried = 0;
-    await tester.pumpWidget(_wrap(
-      config,
-      DataStatusBanner(
-        source: DataSource.live,
-        failure: const ApiFailure(ApiFailureKind.network),
-        onRetry: () => retried++,
+    await tester.pumpWidget(
+      _wrap(
+        config,
+        DataStatusBanner(
+          source: DataSource.live,
+          failure: const ApiFailure(ApiFailureKind.network),
+          onRetry: () => retried++,
+        ),
       ),
-    ));
+    );
     await tester.tap(find.byType(TextButton).first);
     expect(retried, 1);
   });

@@ -39,9 +39,7 @@ void main() async {
         ChangeNotifierProvider.value(value: habits),
         ChangeNotifierProvider.value(value: tripAlerts),
         ChangeNotifierProvider(create: (_) => NavigationController()),
-        Provider<RejseplanenApiClient>(
-          create: (_) => RejseplanenApiClient(config, cache: FileResponseCache()),
-        ),
+        Provider<RejseplanenApiClient>(create: (_) => RejseplanenApiClient(config, cache: FileResponseCache())),
       ],
       child: const SporApp(),
     ),
@@ -67,14 +65,8 @@ class SporApp extends StatelessWidget {
         } else {
           // Custom accent color or fallback Danish red
           final seed = config.customAccentColor;
-          lightColorScheme = ColorScheme.fromSeed(
-            seedColor: seed,
-            brightness: Brightness.light,
-          );
-          darkColorScheme = ColorScheme.fromSeed(
-            seedColor: seed,
-            brightness: Brightness.dark,
-          );
+          lightColorScheme = ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light);
+          darkColorScheme = ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark);
         }
 
         return MaterialApp(
@@ -85,10 +77,7 @@ class SporApp extends StatelessWidget {
             useMaterial3: true,
             colorScheme: lightColorScheme,
             scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-            cardTheme: const CardThemeData(
-              color: Colors.white,
-              elevation: 1,
-            ),
+            cardTheme: const CardThemeData(color: Colors.white, elevation: 1),
             appBarTheme: AppBarTheme(
               centerTitle: false,
               elevation: 0,
@@ -106,9 +95,7 @@ class SporApp extends StatelessWidget {
           darkTheme: ThemeData(
             useMaterial3: true,
             colorScheme: darkColorScheme,
-            cardTheme: const CardThemeData(
-              elevation: 1,
-            ),
+            cardTheme: const CardThemeData(elevation: 1),
             appBarTheme: AppBarTheme(
               centerTitle: false,
               elevation: 0,

@@ -32,14 +32,14 @@ class TripStop {
   }
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'time': time,
-        'date': date,
-        'track': track,
-        'rtTime': rtTime,
-        if (rtDate.isNotEmpty) 'rtDate': rtDate,
-        if (cancelled) 'cancelled': true,
-      };
+    'name': name,
+    'time': time,
+    'date': date,
+    'track': track,
+    'rtTime': rtTime,
+    if (rtDate.isNotEmpty) 'rtDate': rtDate,
+    if (cancelled) 'cancelled': true,
+  };
 }
 
 class TripLeg {
@@ -77,8 +77,7 @@ class TripLeg {
           .toList();
     }
 
-    Map<String, dynamic> asMap(dynamic v) =>
-        v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};
+    Map<String, dynamic> asMap(dynamic v) => v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};
 
     return TripLeg(
       type: json['type']?.toString() ?? 'TOG',
@@ -94,16 +93,16 @@ class TripLeg {
   }
 
   Map<String, dynamic> toJson() => {
-        'type': type,
-        'name': name,
-        'direction': direction,
-        'origin': origin.toJson(),
-        'destination': destination.toJson(),
-        'notes': notes,
-        if (journeyDetailRef != null) 'journeyDetailRef': journeyDetailRef,
-        if (stops != null) 'stops': stops!.map((s) => s.toJson()).toList(),
-        if (cancelled) 'cancelled': true,
-      };
+    'type': type,
+    'name': name,
+    'direction': direction,
+    'origin': origin.toJson(),
+    'destination': destination.toJson(),
+    'notes': notes,
+    if (journeyDetailRef != null) 'journeyDetailRef': journeyDetailRef,
+    if (stops != null) 'stops': stops!.map((s) => s.toJson()).toList(),
+    if (cancelled) 'cancelled': true,
+  };
 
   static const Set<String> walkTypes = {'WALK', 'TRSF'};
 
@@ -146,13 +145,13 @@ class TripProposal {
   }
 
   Map<String, dynamic> toJson() => {
-        'idx': idx,
-        'duration_min': durationMin,
-        'dep_time': depTime,
-        'arr_time': arrTime,
-        'changes': changes,
-        'legs': legs.map((l) => l.toJson()).toList(),
-      };
+    'idx': idx,
+    'duration_min': durationMin,
+    'dep_time': depTime,
+    'arr_time': arrTime,
+    'changes': changes,
+    'legs': legs.map((l) => l.toJson()).toList(),
+  };
 
   bool get hasCancelledLeg => legs.any((l) => l.cancelled);
 }

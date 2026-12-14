@@ -14,11 +14,7 @@ class TrackedTrip {
   final Station destination;
   const TrackedTrip(this.trip, this.origin, this.destination);
 
-  Map<String, dynamic> toJson() => {
-        'trip': trip.toJson(),
-        'origin': origin.toJson(),
-        'dest': destination.toJson(),
-      };
+  Map<String, dynamic> toJson() => {'trip': trip.toJson(), 'origin': origin.toJson(), 'dest': destination.toJson()};
 
   static TrackedTrip? fromJson(dynamic json) {
     if (json is! Map) return null;
@@ -34,9 +30,8 @@ class TrackedTrip {
   }
 
   /// Expected end of the trip, or null if it cannot be determined.
-  DateTime? arrival(DateTime now) => trip.legs.isEmpty
-      ? null
-      : NotificationService.stopDateTime(trip.legs.last.destination, now);
+  DateTime? arrival(DateTime now) =>
+      trip.legs.isEmpty ? null : NotificationService.stopDateTime(trip.legs.last.destination, now);
 
   bool isOver(DateTime now) {
     final end = arrival(now);
@@ -53,8 +48,8 @@ class TripAlertsStore extends ChangeNotifier {
   final DateTime Function() _now;
 
   TripAlertsStore({NotificationService? notifications, DateTime Function()? now})
-      : _notifications = notifications ?? NotificationService(),
-        _now = now ?? DateTime.now;
+    : _notifications = notifications ?? NotificationService(),
+      _now = now ?? DateTime.now;
 
   final Map<String, TrackedTrip> _reminders = {};
   TrackedTrip? _ongoing;
@@ -115,10 +110,7 @@ class TripAlertsStore extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
         storageKey,
-        jsonEncode({
-          'reminders': _reminders.values.map((t) => t.toJson()).toList(),
-          'ongoing': _ongoing?.toJson(),
-        }),
+        jsonEncode({'reminders': _reminders.values.map((t) => t.toJson()).toList(), 'ongoing': _ongoing?.toJson()}),
       );
     } catch (e) {
       debugPrint('[TripAlertsStore] save failed: $e');

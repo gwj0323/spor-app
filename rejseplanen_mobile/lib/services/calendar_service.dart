@@ -45,6 +45,7 @@ class CalendarService {
       return false;
     }
   }
+
   static DateTime _parseDateTime(String timeStr, String dateStr, DateTime fallback) {
     try {
       int year = fallback.year;
@@ -107,7 +108,9 @@ class CalendarService {
 
       final buffer = StringBuffer();
       buffer.writeln('${origin.name} ➔ ${destination.name}');
-      buffer.writeln('${I18n.tr("trip_duration", lang)}: ${trip.durationMin} min | ${trip.changes} ${I18n.tr("trip_changes", lang)}');
+      buffer.writeln(
+        '${I18n.tr("trip_duration", lang)}: ${trip.durationMin} min | ${trip.changes} ${I18n.tr("trip_changes", lang)}',
+      );
       buffer.writeln('----------------------------------------');
 
       for (int i = 0; i < trip.legs.length; i++) {
@@ -116,9 +119,13 @@ class CalendarService {
             ? ' (${I18n.tr("trip_platform", lang)} ${leg.origin.track})'
             : '';
         if (leg.isWalk) {
-          buffer.writeln('${i + 1}. [${I18n.tr("trip_walk", lang)}] ${leg.origin.name} ➔ ${leg.destination.name} (${leg.origin.time} - ${leg.destination.time})');
+          buffer.writeln(
+            '${i + 1}. [${I18n.tr("trip_walk", lang)}] ${leg.origin.name} ➔ ${leg.destination.name} (${leg.origin.time} - ${leg.destination.time})',
+          );
         } else {
-          buffer.writeln('${i + 1}. [${leg.name}] ${leg.origin.name}$legPlatform ➔ ${leg.destination.name} (${leg.origin.time} - ${leg.destination.time})');
+          buffer.writeln(
+            '${i + 1}. [${leg.name}] ${leg.origin.name}$legPlatform ➔ ${leg.destination.name} (${leg.origin.time} - ${leg.destination.time})',
+          );
         }
         if (leg.notes.isNotEmpty) {
           buffer.writeln('   ℹ️ ${leg.notes}');
@@ -127,13 +134,15 @@ class CalendarService {
       buffer.writeln('----------------------------------------');
       buffer.writeln('Spor');
 
-      final firstPlatform = trip.legs.isNotEmpty && trip.legs.first.origin.track.isNotEmpty && trip.legs.first.origin.track != '-'
+      final firstPlatform =
+          trip.legs.isNotEmpty && trip.legs.first.origin.track.isNotEmpty && trip.legs.first.origin.track != '-'
           ? ' (${I18n.tr("trip_platform", lang)} ${trip.legs.first.origin.track})'
           : '';
 
       final firstLegName = trip.legs.isNotEmpty ? trip.legs.first.name : '';
 
-      final String eventTitle = 'Spor: ${origin.name} ➔ ${destination.name}${firstLegName.isNotEmpty ? ' [$firstLegName]' : ''}';
+      final String eventTitle =
+          'Spor: ${origin.name} ➔ ${destination.name}${firstLegName.isNotEmpty ? ' [$firstLegName]' : ''}';
 
       final event = Event(
         title: eventTitle,
@@ -141,12 +150,8 @@ class CalendarService {
         location: '${origin.name}$firstPlatform, Denmark',
         startDate: start,
         endDate: end,
-        iosParams: const IOSParams(
-          reminder: Duration(minutes: 15),
-        ),
-        androidParams: const AndroidParams(
-          emailInvites: [],
-        ),
+        iosParams: const IOSParams(reminder: Duration(minutes: 15)),
+        androidParams: const AndroidParams(emailInvites: []),
       );
 
       final success = await Add2Calendar.addEvent2Cal(event);

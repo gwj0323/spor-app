@@ -43,10 +43,7 @@ class FavoritesScreen extends StatelessWidget {
   Widget _buildStationsList(BuildContext context, FavoritesStore config) {
     if (config.favoriteStations.isEmpty) {
       return Center(
-        child: Text(
-          I18n.t(context, "fav_empty"),
-          style: TextStyle(color: Colors.grey.shade600),
-        ),
+        child: Text(I18n.t(context, "fav_empty"), style: TextStyle(color: Colors.grey.shade600)),
       );
     }
 
@@ -77,9 +74,7 @@ class FavoritesScreen extends StatelessWidget {
             ],
           ),
           onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => BoardScreen(initialStation: station)),
-            );
+            Navigator.of(context).push(MaterialPageRoute(builder: (_) => BoardScreen(initialStation: station)));
           },
         );
       },
@@ -89,10 +84,7 @@ class FavoritesScreen extends StatelessWidget {
   Widget _buildTripsList(BuildContext context, FavoritesStore config) {
     if (config.favoriteTrips.isEmpty) {
       return Center(
-        child: Text(
-          I18n.t(context, "fav_empty"),
-          style: TextStyle(color: Colors.grey.shade600),
-        ),
+        child: Text(I18n.t(context, "fav_empty"), style: TextStyle(color: Colors.grey.shade600)),
       );
     }
 
@@ -127,10 +119,7 @@ class FavoritesScreen extends StatelessWidget {
   Widget _buildHistoryList(BuildContext context, FavoritesStore config) {
     if (config.recentStations.isEmpty) {
       return Center(
-        child: Text(
-          I18n.t(context, "fav_history_empty"),
-          style: TextStyle(color: Colors.grey.shade600),
-        ),
+        child: Text(I18n.t(context, "fav_history_empty"), style: TextStyle(color: Colors.grey.shade600)),
       );
     }
 
@@ -180,11 +169,7 @@ class FavoritesScreen extends StatelessWidget {
                   ],
                 ),
                 onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => BoardScreen(initialStation: station),
-                    ),
-                  );
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => BoardScreen(initialStation: station)));
                 },
               );
             },

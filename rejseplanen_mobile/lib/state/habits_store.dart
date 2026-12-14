@@ -36,12 +36,7 @@ class HabitsStore extends ChangeNotifier {
     _changed();
   }
 
-  void recordTripChoice(
-    Station origin,
-    Station dest,
-    TripProposal chosen,
-    List<TripProposal> candidates,
-  ) {
+  void recordTripChoice(Station origin, Station dest, TripProposal chosen, List<TripProposal> candidates) {
     smartService.recordCommuteAction(origin, dest, weight: 2.5);
     smartService.learnFromTripSelection(chosen, candidates);
     _changed();

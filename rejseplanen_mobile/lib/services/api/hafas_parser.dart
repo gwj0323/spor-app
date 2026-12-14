@@ -76,12 +76,7 @@ class HafasParser {
   /// Minutes between two times, using the dates when both are known so that
   /// midnight and multi-day spans are handled. Without dates, a span is
   /// assumed to be shorter than 24 hours.
-  static int minutesBetween({
-    required String fromTime,
-    required String toTime,
-    String? fromDate,
-    String? toDate,
-  }) {
+  static int minutesBetween({required String fromTime, required String toTime, String? fromDate, String? toDate}) {
     final a = dateTimeOf(fromDate, fromTime);
     final b = dateTimeOf(toDate ?? fromDate, toTime);
     if (a != null && b != null) return b.difference(a).inMinutes;
@@ -154,7 +149,10 @@ class HafasParser {
 
   static List<String> _dedupe(Iterable<String> items) {
     final seen = <String>{};
-    return [for (final i in items) if (seen.add(i)) i];
+    return [
+      for (final i in items)
+        if (seen.add(i)) i,
+    ];
   }
 
   static String? _journeyRef(Map<String, dynamic> obj) {
@@ -206,15 +204,17 @@ class HafasParser {
       if (name.isEmpty || (id.isEmpty && extId.isEmpty)) continue;
       final type = isStop ? 'ST' : (_str(loc['type']).isNotEmpty ? _str(loc['type']) : 'ADR');
       final dist = loc['dist'];
-      out.add(Station(
-        id: id.isNotEmpty ? id : extId,
-        extId: extId,
-        name: name,
-        lat: (loc['lat'] is num) ? (loc['lat'] as num).toDouble() : 0.0,
-        lon: (loc['lon'] is num) ? (loc['lon'] as num).toDouble() : 0.0,
-        types: [type],
-        distance: dist is num ? '${dist.round()} m' : null,
-      ));
+      out.add(
+        Station(
+          id: id.isNotEmpty ? id : extId,
+          extId: extId,
+          name: name,
+          lat: (loc['lat'] is num) ? (loc['lat'] as num).toDouble() : 0.0,
+          lon: (loc['lon'] is num) ? (loc['lon'] as num).toDouble() : 0.0,
+          types: [type],
+          distance: dist is num ? '${dist.round()} m' : null,
+        ),
+      );
     }
     return out;
   }
@@ -243,9 +243,7 @@ class HafasParser {
       final hasRealtime = _str(d['rtTime']).isNotEmpty;
       final rtTime = hasRealtime ? formatTime(d['rtTime']) : time;
       final rtDate = normalizeDate(_str(d['rtDate'])) ?? date;
-      final delay = hasRealtime
-          ? delayMinutes(time: time, date: date, rtTime: rtTime, rtDate: rtDate)
-          : 0;
+      final delay = hasRealtime ? delayMinutes(time: time, date: date, rtTime: rtTime, rtDate: rtDate) : 0;
 
       String status;
       if (d['cancelled'] == true || _str(d['cancelled']) == 'true') {
@@ -264,24 +262,26 @@ class HafasParser {
       // amenities such as "Mulighed for internet" and would drown them out.
       final texts = _dedupe(messageTexts(d['Messages']));
 
-      out.add(Departure(
-        name: _str(d['name']).isNotEmpty ? _str(d['name']) : _str(product['name']),
-        type: _str(product['catOut']).isNotEmpty ? _str(product['catOut']) : 'TOG',
-        stop: _str(d['stop']),
-        direction: arrival
-            ? (_str(d['origin']).isNotEmpty ? _str(d['origin']) : _str(d['stop']))
-            : (_str(d['direction']).isNotEmpty ? _str(d['direction']) : _str(d['stop'])),
-        time: time,
-        date: date,
-        rtTime: rtTime,
-        rtDate: rtDate,
-        track: _track(d, const ['rtTrack', 'track', 'rtPlatform', 'platform']),
-        delay: delay,
-        status: status,
-        messages: texts.join(' · '),
-        journeyDetailRef: _journeyRef(d),
-        hasRealtime: hasRealtime,
-      ));
+      out.add(
+        Departure(
+          name: _str(d['name']).isNotEmpty ? _str(d['name']) : _str(product['name']),
+          type: _str(product['catOut']).isNotEmpty ? _str(product['catOut']) : 'TOG',
+          stop: _str(d['stop']),
+          direction: arrival
+              ? (_str(d['origin']).isNotEmpty ? _str(d['origin']) : _str(d['stop']))
+              : (_str(d['direction']).isNotEmpty ? _str(d['direction']) : _str(d['stop'])),
+          time: time,
+          date: date,
+          rtTime: rtTime,
+          rtDate: rtDate,
+          track: _track(d, const ['rtTrack', 'track', 'rtPlatform', 'platform']),
+          delay: delay,
+          status: status,
+          messages: texts.join(' · '),
+          journeyDetailRef: _journeyRef(d),
+          hasRealtime: hasRealtime,
+        ),
+      );
     }
     return out;
   }
@@ -315,9 +315,12 @@ class HafasParser {
     final rtTime = dep.isNotEmpty
         ? (rtDep.isNotEmpty ? rtDep : time)
         : (rtArr.isNotEmpty ? rtArr : (formatTime(s['rtTime']).isNotEmpty ? formatTime(s['rtTime']) : time));
-    final date = normalizeDate(_str(s['depDate']).isNotEmpty
-            ? _str(s['depDate'])
-            : (_str(s['arrDate']).isNotEmpty ? _str(s['arrDate']) : _str(s['date']))) ??
+    final date =
+        normalizeDate(
+          _str(s['depDate']).isNotEmpty
+              ? _str(s['depDate'])
+              : (_str(s['arrDate']).isNotEmpty ? _str(s['arrDate']) : _str(s['date'])),
+        ) ??
         '';
     final rtDate = normalizeDate(_str(s['rtDepDate']).isNotEmpty ? _str(s['rtDepDate']) : _str(s['rtArrDate'])) ?? '';
     return TripStop(
@@ -360,10 +363,7 @@ class HafasParser {
     final stops = _stops(leg['Stops']);
 
     // Disruption messages first, then passenger notes (reservations, bikes, ...).
-    final texts = _dedupe([
-      ...messageTexts(leg['Messages']),
-      ...noteTexts(leg['Notes']),
-    ]);
+    final texts = _dedupe([...messageTexts(leg['Messages']), ...noteTexts(leg['Notes'])]);
 
     return TripLeg(
       type: isWalk ? 'WALK' : (cat.isNotEmpty ? cat : (legType.isNotEmpty ? legType : 'TOG')),
@@ -378,11 +378,7 @@ class HafasParser {
     );
   }
 
-  static List<TripProposal> parseTrips(
-    dynamic json, {
-    required String originId,
-    required String destId,
-  }) {
+  static List<TripProposal> parseTrips(dynamic json, {required String originId, required String destId}) {
     final root = asMap(json);
     var raw = root['Trip'];
     raw ??= asMap(root['TripList'])['Trip'];
@@ -401,7 +397,8 @@ class HafasParser {
       final first = legs.first.origin;
       final last = legs.last.destination;
 
-      final duration = parseIsoDurationMinutes(t['rtDuration']) ??
+      final duration =
+          parseIsoDurationMinutes(t['rtDuration']) ??
           parseIsoDurationMinutes(t['duration']) ??
           minutesBetween(
             fromTime: first.time,
@@ -411,18 +408,18 @@ class HafasParser {
           );
 
       final rides = legs.where((l) => !l.isWalk).length;
-      final transfers = t['transferCount'] is num
-          ? (t['transferCount'] as num).toInt()
-          : (rides > 0 ? rides - 1 : 0);
+      final transfers = t['transferCount'] is num ? (t['transferCount'] as num).toInt() : (rides > 0 ? rides - 1 : 0);
 
-      out.add(TripProposal(
-        idx: '${originId}_${destId}_${first.date}_${first.time}_${last.time}_${idx++}',
-        durationMin: duration < 0 ? 0 : duration,
-        depTime: first.time,
-        arrTime: last.time,
-        changes: transfers,
-        legs: legs,
-      ));
+      out.add(
+        TripProposal(
+          idx: '${originId}_${destId}_${first.date}_${first.time}_${last.time}_${idx++}',
+          durationMin: duration < 0 ? 0 : duration,
+          depTime: first.time,
+          arrTime: last.time,
+          changes: transfers,
+          legs: legs,
+        ),
+      );
     }
     return out;
   }

@@ -81,24 +81,28 @@ class NotificationService {
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     if (android == null) return;
     try {
-      await android.createNotificationChannel(AndroidNotificationChannel(
-        channelId,
-        I18n.tr('notif_channel_reminders', lang),
-        description: I18n.tr('notif_channel_reminders_desc', lang),
-        importance: Importance.max,
-        playSound: true,
-        enableVibration: true,
-        showBadge: true,
-      ));
-      await android.createNotificationChannel(AndroidNotificationChannel(
-        ongoingChannelId,
-        I18n.tr('notif_channel_ongoing', lang),
-        description: I18n.tr('notif_channel_ongoing_desc', lang),
-        importance: Importance.low,
-        playSound: false,
-        enableVibration: false,
-        showBadge: false,
-      ));
+      await android.createNotificationChannel(
+        AndroidNotificationChannel(
+          channelId,
+          I18n.tr('notif_channel_reminders', lang),
+          description: I18n.tr('notif_channel_reminders_desc', lang),
+          importance: Importance.max,
+          playSound: true,
+          enableVibration: true,
+          showBadge: true,
+        ),
+      );
+      await android.createNotificationChannel(
+        AndroidNotificationChannel(
+          ongoingChannelId,
+          I18n.tr('notif_channel_ongoing', lang),
+          description: I18n.tr('notif_channel_ongoing_desc', lang),
+          importance: Importance.low,
+          playSound: false,
+          enableVibration: false,
+          showBadge: false,
+        ),
+      );
     } catch (e) {
       debugPrint('[NotificationService] Channel update failed: $e');
     }
@@ -146,25 +150,25 @@ class NotificationService {
   }
 
   NotificationDetails _reminderDetails() => NotificationDetails(
-        android: AndroidNotificationDetails(
-          channelId,
-          I18n.tr('notif_channel_reminders', _channelLang),
-          channelDescription: I18n.tr('notif_channel_reminders_desc', _channelLang),
-          importance: Importance.max,
-          priority: Priority.max,
-          playSound: true,
-          enableVibration: true,
-          icon: '@mipmap/ic_launcher',
-          category: AndroidNotificationCategory.reminder,
-          visibility: NotificationVisibility.public,
-        ),
-        iOS: const DarwinNotificationDetails(
-          presentAlert: true,
-          presentBadge: true,
-          presentSound: true,
-          interruptionLevel: InterruptionLevel.timeSensitive,
-        ),
-      );
+    android: AndroidNotificationDetails(
+      channelId,
+      I18n.tr('notif_channel_reminders', _channelLang),
+      channelDescription: I18n.tr('notif_channel_reminders_desc', _channelLang),
+      importance: Importance.max,
+      priority: Priority.max,
+      playSound: true,
+      enableVibration: true,
+      icon: '@mipmap/ic_launcher',
+      category: AndroidNotificationCategory.reminder,
+      visibility: NotificationVisibility.public,
+    ),
+    iOS: const DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+      interruptionLevel: InterruptionLevel.timeSensitive,
+    ),
+  );
 
   Future<void> showInstantNotification({
     int id = 999,
@@ -174,13 +178,7 @@ class NotificationService {
   }) async {
     await init();
     try {
-      await _plugin.show(
-        id: id,
-        title: title,
-        body: body,
-        notificationDetails: _reminderDetails(),
-        payload: payload,
-      );
+      await _plugin.show(id: id, title: title, body: body, notificationDetails: _reminderDetails(), payload: payload);
     } catch (e) {
       debugPrint('[NotificationService] Show notification error: $e');
     }
@@ -202,8 +200,13 @@ class NotificationService {
     if (exact != null) return exact;
     final parts = HafasParser.formatTime(time).split(':');
     if (parts.length < 2) return null;
-    var dt = DateTime(reference.year, reference.month, reference.day, int.tryParse(parts[0]) ?? 0,
-        int.tryParse(parts[1]) ?? 0);
+    var dt = DateTime(
+      reference.year,
+      reference.month,
+      reference.day,
+      int.tryParse(parts[0]) ?? 0,
+      int.tryParse(parts[1]) ?? 0,
+    );
     if (dt.isBefore(reference.subtract(const Duration(hours: 4)))) {
       dt = dt.add(const Duration(days: 1));
     }
@@ -400,30 +403,30 @@ class NotificationService {
   }
 
   NotificationDetails _ongoingDetails(Duration visibleFor) => NotificationDetails(
-        android: AndroidNotificationDetails(
-          ongoingChannelId,
-          I18n.tr('notif_channel_ongoing', _channelLang),
-          channelDescription: I18n.tr('notif_channel_ongoing_desc', _channelLang),
-          importance: Importance.low,
-          priority: Priority.low,
-          ongoing: true,
-          autoCancel: false,
-          onlyAlertOnce: true,
-          showWhen: true,
-          icon: '@mipmap/ic_launcher',
-          category: AndroidNotificationCategory.status,
-          visibility: NotificationVisibility.public,
-          // Each stage removes itself when the next one appears, and the last
-          // one after arrival, even if the app is no longer running.
-          timeoutAfter: visibleFor.inMilliseconds,
-        ),
-        iOS: const DarwinNotificationDetails(
-          presentAlert: true,
-          presentBadge: false,
-          presentSound: false,
-          interruptionLevel: InterruptionLevel.passive,
-        ),
-      );
+    android: AndroidNotificationDetails(
+      ongoingChannelId,
+      I18n.tr('notif_channel_ongoing', _channelLang),
+      channelDescription: I18n.tr('notif_channel_ongoing_desc', _channelLang),
+      importance: Importance.low,
+      priority: Priority.low,
+      ongoing: true,
+      autoCancel: false,
+      onlyAlertOnce: true,
+      showWhen: true,
+      icon: '@mipmap/ic_launcher',
+      category: AndroidNotificationCategory.status,
+      visibility: NotificationVisibility.public,
+      // Each stage removes itself when the next one appears, and the last
+      // one after arrival, even if the app is no longer running.
+      timeoutAfter: visibleFor.inMilliseconds,
+    ),
+    iOS: const DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: false,
+      presentSound: false,
+      interruptionLevel: InterruptionLevel.passive,
+    ),
+  );
 
   (String, String) _ongoingText(TripProposal trip, TripLeg? leg, Station destination, String lang) {
     final line = leg?.name ?? trip.depTime;

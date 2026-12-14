@@ -12,18 +12,15 @@ class LocationResult {
   final bool isServiceDisabled;
 
   LocationResult.success(this.lat, this.lon)
-      : errorKey = null,
-        isSuccess = true,
-        isPermissionDeniedForever = false,
-        isServiceDisabled = false;
+    : errorKey = null,
+      isSuccess = true,
+      isPermissionDeniedForever = false,
+      isServiceDisabled = false;
 
-  LocationResult.failure(
-    this.errorKey, {
-    this.isPermissionDeniedForever = false,
-    this.isServiceDisabled = false,
-  })  : lat = null,
-        lon = null,
-        isSuccess = false;
+  LocationResult.failure(this.errorKey, {this.isPermissionDeniedForever = false, this.isServiceDisabled = false})
+    : lat = null,
+      lon = null,
+      isSuccess = false;
 }
 
 class LocationService {
@@ -45,29 +42,20 @@ class LocationService {
       }
 
       if (permission == LocationPermission.deniedForever) {
-        return LocationResult.failure(
-          "location_permission_denied_forever",
-          isPermissionDeniedForever: true,
-        );
+        return LocationResult.failure("location_permission_denied_forever", isPermissionDeniedForever: true);
       }
 
       // 2. Check if Location Services (GPS Toggle) is enabled
       final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       debugPrint('[LocationService] Location service enabled: $serviceEnabled');
       if (!serviceEnabled) {
-        return LocationResult.failure(
-          "location_services_disabled",
-          isServiceDisabled: true,
-        );
+        return LocationResult.failure("location_services_disabled", isServiceDisabled: true);
       }
 
       // 3. Acquire position (Fast medium accuracy first, with fallback to last known)
       try {
         final position = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.medium,
-            timeLimit: Duration(seconds: 8),
-          ),
+          locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium, timeLimit: Duration(seconds: 8)),
         );
         debugPrint('[LocationService] Acquired GPS fix successfully');
         return LocationResult.success(position.latitude, position.longitude);
@@ -89,9 +77,7 @@ class LocationService {
   /// Format distance between two coordinates into human-readable string (e.g. 150 m, 2.4 km)
   static String formatDistance(double lat1, double lon1, double lat2, double lon2) {
     const p = 0.017453292519943295; // Math.PI / 180
-    final a = 0.5 -
-        cos((lat2 - lat1) * p) / 2 +
-        cos(lat1 * p) * cos(lat2 * p) * (1 - cos((lon2 - lon1) * p)) / 2;
+    final a = 0.5 - cos((lat2 - lat1) * p) / 2 + cos(lat1 * p) * cos(lat2 * p) * (1 - cos((lon2 - lon1) * p)) / 2;
     final meters = 12742000 * asin(sqrt(max(0.0, a)));
 
     if (meters < 1000) {
@@ -111,9 +97,7 @@ class LocationService {
   /// Approximate distance in km from coordinates to Copenhagen center (55.6761, 12.5683)
   static double distanceToDenmarkKm(double lat, double lon) {
     const p = 0.017453292519943295;
-    final a = 0.5 -
-        cos((55.6761 - lat) * p) / 2 +
-        cos(lat * p) * cos(55.6761 * p) * (1 - cos((12.5683 - lon) * p)) / 2;
+    final a = 0.5 - cos((55.6761 - lat) * p) / 2 + cos(lat * p) * cos(55.6761 * p) * (1 - cos((12.5683 - lon) * p)) / 2;
     final meters = 12742000 * asin(sqrt(max(0.0, a)));
     return meters / 1000.0;
   }

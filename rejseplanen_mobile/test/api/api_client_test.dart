@@ -122,8 +122,7 @@ void main() {
     test('HTTP 400 with an API error body is an invalid request', () async {
       final client = RejseplanenApiClient(
         FakeCredentials(),
-        httpClient: MockClient(
-            (_) async => http.Response(fixtureBody('error_invalid_location.json'), 400)),
+        httpClient: MockClient((_) async => http.Response(fixtureBody('error_invalid_location.json'), 400)),
       );
       final res = await client.getDepartureBoard('1');
       expect(res.failure?.kind, ApiFailureKind.invalidRequest);
@@ -148,8 +147,7 @@ void main() {
     test('network errors are classified and redact the key', () async {
       final client = RejseplanenApiClient(
         FakeCredentials(apiKey: 'secret'),
-        httpClient: MockClient((req) async =>
-            throw http.ClientException('Failed host lookup', req.url)),
+        httpClient: MockClient((req) async => throw http.ClientException('Failed host lookup', req.url)),
       );
       final res = await client.getDepartureBoard('8600626');
       expect(res.failure?.kind, ApiFailureKind.network);
@@ -190,8 +188,9 @@ void main() {
     test('an invalid key is not hidden behind cached data', () async {
       final cache = InMemoryResponseCache();
       await cache.write(
-          RejseplanenApiClient.cacheKey('departureBoard', {'id': '8600626'}),
-          fixtureBody('departure_board.json'));
+        RejseplanenApiClient.cacheKey('departureBoard', {'id': '8600626'}),
+        fixtureBody('departure_board.json'),
+      );
       final client = RejseplanenApiClient(
         FakeCredentials(),
         cache: cache,
@@ -206,25 +205,20 @@ void main() {
   test('testConnection reports a sample station or the failure', () async {
     final ok = RejseplanenApiClient(
       FakeCredentials(),
-      httpClient: MockClient(
-          (_) async => http.Response.bytes(_utf8(fixtureBody('location_name_station.json')), 200)),
+      httpClient: MockClient((_) async => http.Response.bytes(_utf8(fixtureBody('location_name_station.json')), 200)),
     );
     final res = await ok.testConnection();
     expect(res.success, isTrue);
     expect(res.sampleName, 'Nørreport St.');
 
-    final bad = RejseplanenApiClient(
-      FakeCredentials(),
-      httpClient: MockClient((_) async => http.Response('', 401)),
-    );
+    final bad = RejseplanenApiClient(FakeCredentials(), httpClient: MockClient((_) async => http.Response('', 401)));
     final res2 = await bad.testConnection(apiKey: 'wrong');
     expect(res2.success, isFalse);
     expect(res2.failure?.kind, ApiFailureKind.invalidKey);
   });
 
   test('extractJourneyRef handles URLs, params and bare refs', () {
-    expect(RejseplanenApiClient.extractJourneyRef('https://x/api/journeyDetail?id=2%7C%23VN&x=1'),
-        '2|#VN');
+    expect(RejseplanenApiClient.extractJourneyRef('https://x/api/journeyDetail?id=2%7C%23VN&x=1'), '2|#VN');
     expect(RejseplanenApiClient.extractJourneyRef('ref=abc'), 'abc');
     expect(RejseplanenApiClient.extractJourneyRef('2|#VN#1'), '2|#VN#1');
   });

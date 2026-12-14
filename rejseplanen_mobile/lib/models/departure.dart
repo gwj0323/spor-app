@@ -63,21 +63,21 @@ class Departure {
   }
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'type': type,
-        'stop': stop,
-        'direction': direction,
-        'time': time,
-        'date': date,
-        'rtTime': rtTime,
-        'rtDate': rtDate,
-        'track': track,
-        'delay': delay,
-        'status': status,
-        'messages': messages,
-        if (journeyDetailRef != null) 'journeyDetailRef': journeyDetailRef,
-        'hasRealtime': hasRealtime,
-      };
+    'name': name,
+    'type': type,
+    'stop': stop,
+    'direction': direction,
+    'time': time,
+    'date': date,
+    'rtTime': rtTime,
+    'rtDate': rtDate,
+    'track': track,
+    'delay': delay,
+    'status': status,
+    'messages': messages,
+    if (journeyDetailRef != null) 'journeyDetailRef': journeyDetailRef,
+    'hasRealtime': hasRealtime,
+  };
 
   bool get isDelayed => delay >= 5;
   bool get isCancelled => status == 'cancelled';

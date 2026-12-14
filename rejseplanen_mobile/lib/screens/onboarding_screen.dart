@@ -100,9 +100,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     child: TextButton.icon(
                       icon: const Icon(Icons.open_in_new, size: 16),
                       label: Text(I18n.t(context, 'settings_labs_link_btn')),
-                      onPressed: () => unawaited(
-                        launchUrl(Uri.parse(AppConfig.apiSignupUrl), mode: LaunchMode.externalApplication),
-                      ),
+                      onPressed: () =>
+                          unawaited(launchUrl(Uri.parse(AppConfig.apiSignupUrl), mode: LaunchMode.externalApplication)),
                     ),
                   ),
                   const SizedBox(height: 12),

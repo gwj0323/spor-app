@@ -56,34 +56,39 @@ TripStop _stop(String name, String date, String time) =>
     TripStop(name: name, time: time, date: date, track: '1', rtTime: '');
 
 TripLeg _ride(String from, String to, String date, String dep, String arr) => TripLeg(
-      type: 'S',
-      name: 'Bx',
-      direction: to,
-      origin: _stop(from, date, dep),
-      destination: _stop(to, date, arr),
-      notes: '',
-    );
+  type: 'S',
+  name: 'Bx',
+  direction: to,
+  origin: _stop(from, date, dep),
+  destination: _stop(to, date, arr),
+  notes: '',
+);
 
-TripProposal _trip(String idx, {String date = '2026-12-14', String dep = '10:00', String mid = '10:20', String arr = '10:45'}) =>
-    TripProposal(
-      idx: idx,
-      durationMin: 45,
-      depTime: dep,
-      arrTime: arr,
-      changes: 1,
-      legs: [
-        _ride('A', 'B', date, dep, mid),
-        TripLeg(
-          type: 'WALK',
-          name: '',
-          direction: '',
-          origin: _stop('B', date, mid),
-          destination: _stop('B', date, '10:25'),
-          notes: '',
-        ),
-        _ride('B', 'C', date, '10:25', arr),
-      ],
-    );
+TripProposal _trip(
+  String idx, {
+  String date = '2026-12-14',
+  String dep = '10:00',
+  String mid = '10:20',
+  String arr = '10:45',
+}) => TripProposal(
+  idx: idx,
+  durationMin: 45,
+  depTime: dep,
+  arrTime: arr,
+  changes: 1,
+  legs: [
+    _ride('A', 'B', date, dep, mid),
+    TripLeg(
+      type: 'WALK',
+      name: '',
+      direction: '',
+      origin: _stop('B', date, mid),
+      destination: _stop('B', date, '10:25'),
+      notes: '',
+    ),
+    _ride('B', 'C', date, '10:25', arr),
+  ],
+);
 
 final _a = Station(id: '1', name: 'A');
 final _c = Station(id: '3', name: 'C');
@@ -118,7 +123,9 @@ void main() {
       await fresh.completeOnboarding(useDemo: true);
       expect(fresh.needsOnboarding, isFalse);
 
-      SharedPreferences.setMockInitialValues({AppConfig.keySettings: jsonEncode({'language': 'en_US'})});
+      SharedPreferences.setMockInitialValues({
+        AppConfig.keySettings: jsonEncode({'language': 'en_US'}),
+      });
       final existing = AppConfig(secureStorage: const FlutterSecureStorage());
       await existing.loadSettings();
       expect(existing.needsOnboarding, isFalse);

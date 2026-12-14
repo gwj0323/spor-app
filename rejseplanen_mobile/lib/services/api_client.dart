@@ -31,12 +31,7 @@ class ConnectionTestResult {
   final ApiFailure? failure;
   final int stationCount;
   final String? sampleName;
-  const ConnectionTestResult({
-    required this.success,
-    this.failure,
-    this.stationCount = 0,
-    this.sampleName,
-  });
+  const ConnectionTestResult({required this.success, this.failure, this.stationCount = 0, this.sampleName});
 }
 
 /// Transit modes the user can filter on, mapped to the HAFAS `products`
@@ -78,18 +73,14 @@ class RejseplanenApiClient {
   final Map<String, String> _resolvedIds = {};
   static const int _maxResolvedIds = 200;
 
-  RejseplanenApiClient(
-    this.credentials, {
-    http.Client? httpClient,
-    ResponseCache? cache,
-  })  : _http = httpClient ?? http.Client(),
-        _cache = cache ?? const NoResponseCache();
+  RejseplanenApiClient(this.credentials, {http.Client? httpClient, ResponseCache? cache})
+    : _http = httpClient ?? http.Client(),
+      _cache = cache ?? const NoResponseCache();
 
   String get _apiKey => credentials.apiKey.trim();
   bool get _demoMode => _apiKey.isEmpty && credentials.mockFallback;
 
-  static String _redact(Object e) =>
-      e.toString().replaceAll(RegExp(r'accessId=[^&\s)"]+'), 'accessId=***');
+  static String _redact(Object e) => e.toString().replaceAll(RegExp(r'accessId=[^&\s)"]+'), 'accessId=***');
 
   static String sanitizeBaseUrl(String? url) {
     final raw = (url ?? '').trim().replaceAll(RegExp(r'/+$'), '');
@@ -106,8 +97,7 @@ class RejseplanenApiClient {
 
   /// Cache key for a request: endpoint + sorted params, without the key.
   static String cacheKey(String endpoint, Map<String, String> params) {
-    final entries = params.entries.where((e) => e.key != 'accessId').toList()
-      ..sort((a, b) => a.key.compareTo(b.key));
+    final entries = params.entries.where((e) => e.key != 'accessId').toList()..sort((a, b) => a.key.compareTo(b.key));
     return '$endpoint?${entries.map((e) => '${e.key}=${e.value}').join('&')}';
   }
 
@@ -142,11 +132,7 @@ class RejseplanenApiClient {
     final key = apiKeyOverride?.trim() ?? _apiKey;
     if (key.isEmpty) throw const ApiException(ApiFailure(ApiFailureKind.noApiKey));
     final base = sanitizeBaseUrl(baseUrlOverride ?? credentials.baseUrl);
-    final uri = Uri.parse('$base/$endpoint').replace(queryParameters: {
-      ...params,
-      'accessId': key,
-      'format': 'json',
-    });
+    final uri = Uri.parse('$base/$endpoint').replace(queryParameters: {...params, 'accessId': key, 'format': 'json'});
 
     http.Response resp;
     try {
@@ -220,8 +206,10 @@ class RejseplanenApiClient {
     final known = _resolvedIds[q];
     if (known != null) return known;
     try {
-      final (json, _) = await _getJson('location.name', {'input': q, 'maxNo': '1'},
-          timeout: const Duration(seconds: 6));
+      final (json, _) = await _getJson('location.name', {
+        'input': q,
+        'maxNo': '1',
+      }, timeout: const Duration(seconds: 6));
       final found = HafasParser.parseLocations(json);
       if (found.isNotEmpty) {
         if (_resolvedIds.length >= _maxResolvedIds) _resolvedIds.remove(_resolvedIds.keys.first);
@@ -268,8 +256,7 @@ class RejseplanenApiClient {
     if (query.trim().isEmpty) return const ApiResult([]);
 
     try {
-      final (json, _) = await _getJson('location.name', {'input': query.trim()},
-          timeout: const Duration(seconds: 7));
+      final (json, _) = await _getJson('location.name', {'input': query.trim()}, timeout: const Duration(seconds: 7));
       final results = HafasParser.parseLocations(json);
       for (final s in results) {
         if (s.types.contains('ST') && _resolvedIds.length < _maxResolvedIds) _resolvedIds[s.name] = s.id;
@@ -286,16 +273,18 @@ class RejseplanenApiClient {
     mock.sort((a, b) => d2(a).compareTo(d2(b)));
     return mock
         .take(maxNo)
-        .map((s) => Station(
-              id: s.id,
-              extId: s.extId,
-              name: s.name,
-              lat: s.lat,
-              lon: s.lon,
-              types: s.types,
-              desc: s.desc,
-              distance: LocationService.formatDistance(lat, lon, s.lat, s.lon),
-            ))
+        .map(
+          (s) => Station(
+            id: s.id,
+            extId: s.extId,
+            name: s.name,
+            lat: s.lat,
+            lon: s.lon,
+            types: s.types,
+            desc: s.desc,
+            distance: LocationService.formatDistance(lat, lon, s.lat, s.lon),
+          ),
+        )
         .toList();
   }
 
@@ -307,8 +296,11 @@ class RejseplanenApiClient {
   }) async {
     if (!LocationService.isInDenmark(lat, lon)) {
       if (_demoMode) {
-        return ApiResult(_demoNearby(lat, lon, maxNo),
-            source: DataSource.demo, failure: const ApiFailure(ApiFailureKind.outsideDenmark));
+        return ApiResult(
+          _demoNearby(lat, lon, maxNo),
+          source: DataSource.demo,
+          failure: const ApiFailure(ApiFailureKind.outsideDenmark),
+        );
       }
       return const ApiResult.failed([], ApiFailure(ApiFailureKind.outsideDenmark));
     }
@@ -380,14 +372,16 @@ class RejseplanenApiClient {
     bool useBus = true,
     bool useTrain = true,
     bool useMetro = true,
-  }) =>
-      _board('departureBoard', stationId,
-          arrival: false,
-          dateStr: dateStr,
-          timeStr: timeStr,
-          useBus: useBus,
-          useTrain: useTrain,
-          useMetro: useMetro);
+  }) => _board(
+    'departureBoard',
+    stationId,
+    arrival: false,
+    dateStr: dateStr,
+    timeStr: timeStr,
+    useBus: useBus,
+    useTrain: useTrain,
+    useMetro: useMetro,
+  );
 
   Future<ApiResult<List<Departure>>> getArrivalBoard(
     String stationId, {
@@ -396,14 +390,16 @@ class RejseplanenApiClient {
     bool useBus = true,
     bool useTrain = true,
     bool useMetro = true,
-  }) =>
-      _board('arrivalBoard', stationId,
-          arrival: true,
-          dateStr: dateStr,
-          timeStr: timeStr,
-          useBus: useBus,
-          useTrain: useTrain,
-          useMetro: useMetro);
+  }) => _board(
+    'arrivalBoard',
+    stationId,
+    arrival: true,
+    dateStr: dateStr,
+    timeStr: timeStr,
+    useBus: useBus,
+    useTrain: useTrain,
+    useMetro: useMetro,
+  );
 
   Future<ApiResult<List<TripProposal>>> getTrips(
     String originId,

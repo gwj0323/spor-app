@@ -53,11 +53,11 @@ class FileResponseCache implements ResponseCache {
   FileResponseCache({this.maxEntries = 40, this.maxAge = const Duration(days: 2)});
 
   Future<Directory> _directory() => _dir ??= () async {
-        final base = await getApplicationSupportDirectory();
-        final dir = Directory('${base.path}/response_cache');
-        await dir.create(recursive: true);
-        return dir;
-      }();
+    final base = await getApplicationSupportDirectory();
+    final dir = Directory('${base.path}/response_cache');
+    await dir.create(recursive: true);
+    return dir;
+  }();
 
   /// Stable file name for a cache key (two 32-bit FNV-1a style hashes).
   static String fileNameFor(String key) {

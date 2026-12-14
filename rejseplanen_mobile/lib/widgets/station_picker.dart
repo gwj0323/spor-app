@@ -105,9 +105,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
         if (!LocationService.isInDenmark(loc.lat!, loc.lon!)) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(
-                "${I18n.t(context, "station_outside_title")}: ${I18n.t(context, "station_outside_desc")}",
-              ),
+              content: Text("${I18n.t(context, "station_outside_title")}: ${I18n.t(context, "station_outside_desc")}"),
               duration: const Duration(seconds: 4),
             ),
           );
@@ -117,12 +115,9 @@ class _StationPickerModalState extends State<StationPickerModal> {
       if (!mounted) return;
       setState(() => _locatingGps = false);
       final errorKey = loc.errorKey ?? "location_error";
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(I18n.t(context, errorKey)),
-          backgroundColor: Colors.orange.shade800,
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(I18n.t(context, errorKey)), backgroundColor: Colors.orange.shade800));
     }
   }
 
@@ -141,9 +136,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
 
     // Filter matching history when query is non-empty
     final matchingHistory = isSearching
-        ? config.recentStations
-            .where((s) => s.name.toLowerCase().contains(query.toLowerCase()))
-            .toList()
+        ? config.recentStations.where((s) => s.name.toLowerCase().contains(query.toLowerCase())).toList()
         : <Station>[];
 
     // Filter API results so we don't duplicate items already in matchingHistory
@@ -175,10 +168,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
-                Text(
-                  widget.title,
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                ),
+                Text(widget.title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                 const Spacer(),
                 IconButton(
                   icon: const Icon(Icons.close),
@@ -203,16 +193,10 @@ class _StationPickerModalState extends State<StationPickerModal> {
                 hintText: I18n.t(context, "station_search_placeholder"),
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchCtrl.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () => _searchCtrl.clear(),
-                      )
+                    ? IconButton(icon: const Icon(Icons.clear), onPressed: () => _searchCtrl.clear())
                     : null,
                 filled: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                 contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
               ),
             ),
@@ -229,11 +213,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
                   // GPS Button
                   ActionChip(
                     avatar: _locatingGps
-                        ? const SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                         : Icon(Icons.my_location, size: 16, color: theme.colorScheme.primary),
                     label: Text(
                       _locatingGps
@@ -308,10 +288,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: Text(
-                    I18n.t(context, "station_clear_recent"),
-                    style: const TextStyle(fontSize: 12),
-                  ),
+                  child: Text(I18n.t(context, "station_clear_recent"), style: const TextStyle(fontSize: 12)),
                 ),
               ],
             ),
@@ -336,10 +313,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
               ),
               onTap: () => _selectStation(config, s),
             ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Divider(height: 1),
-          ),
+          const Padding(padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8), child: Divider(height: 1)),
         ],
 
         // 2. Suggested Stations Section
@@ -363,10 +337,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
           Padding(
             padding: const EdgeInsets.all(24.0),
             child: Center(
-              child: Text(
-                I18n.t(context, "station_history_empty"),
-                style: const TextStyle(color: Colors.grey),
-              ),
+              child: Text(I18n.t(context, "station_history_empty"), style: const TextStyle(color: Colors.grey)),
             ),
           )
         else
@@ -435,10 +406,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
                 const SizedBox(width: 6),
                 Text(
                   I18n.t(context, "station_recent_searches"),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.blue.shade800,
-                  ),
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold, color: Colors.blue.shade800),
                 ),
               ],
             ),
@@ -458,10 +426,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
               ),
               onTap: () => _selectStation(config, s),
             ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Divider(height: 1),
-          ),
+          const Padding(padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4), child: Divider(height: 1)),
         ],
 
         // API search results

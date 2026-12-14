@@ -14,25 +14,17 @@ class DataStatusBanner extends StatelessWidget {
   final DateTime? fetchedAt;
   final VoidCallback? onRetry;
 
-  const DataStatusBanner({
-    super.key,
-    required this.source,
-    this.failure,
-    this.fetchedAt,
-    this.onRetry,
-  });
+  const DataStatusBanner({super.key, required this.source, this.failure, this.fetchedAt, this.onRetry});
 
-  factory DataStatusBanner.of(ApiResult<dynamic> result, {Key? key, VoidCallback? onRetry}) =>
-      DataStatusBanner(
-        key: key,
-        source: result.source,
-        failure: result.failure,
-        fetchedAt: result.fetchedAt,
-        onRetry: onRetry,
-      );
+  factory DataStatusBanner.of(ApiResult<dynamic> result, {Key? key, VoidCallback? onRetry}) => DataStatusBanner(
+    key: key,
+    source: result.source,
+    failure: result.failure,
+    fetchedAt: result.fetchedAt,
+    onRetry: onRetry,
+  );
 
-  static bool needsBanner(DataSource source, ApiFailure? failure) =>
-      source != DataSource.live || failure != null;
+  static bool needsBanner(DataSource source, ApiFailure? failure) => source != DataSource.live || failure != null;
 
   @override
   Widget build(BuildContext context) {

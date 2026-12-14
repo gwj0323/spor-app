@@ -28,30 +28,20 @@ void main() {
 
     test('minutesBetween uses dates across midnight and long spans', () {
       expect(
-        HafasParser.minutesBetween(
-            fromTime: '23:50', toTime: '00:30', fromDate: '2026-12-14', toDate: '2026-12-15'),
+        HafasParser.minutesBetween(fromTime: '23:50', toTime: '00:30', fromDate: '2026-12-14', toDate: '2026-12-15'),
         40,
       );
       // 13 hours: the old HH:MM arithmetic folded this to -11 h.
       expect(
-        HafasParser.minutesBetween(
-            fromTime: '08:00', toTime: '21:00', fromDate: '2026-12-14', toDate: '2026-12-14'),
+        HafasParser.minutesBetween(fromTime: '08:00', toTime: '21:00', fromDate: '2026-12-14', toDate: '2026-12-14'),
         780,
       );
       expect(HafasParser.minutesBetween(fromTime: '23:50', toTime: '00:30'), 40);
     });
 
     test('delayMinutes is date aware and never negative', () {
-      expect(
-        HafasParser.delayMinutes(
-            time: '23:58', date: '2026-12-14', rtTime: '00:04', rtDate: '2026-12-15'),
-        6,
-      );
-      expect(
-        HafasParser.delayMinutes(
-            time: '10:00', date: '2026-12-14', rtTime: '09:59', rtDate: '2026-12-14'),
-        0,
-      );
+      expect(HafasParser.delayMinutes(time: '23:58', date: '2026-12-14', rtTime: '00:04', rtDate: '2026-12-15'), 6);
+      expect(HafasParser.delayMinutes(time: '10:00', date: '2026-12-14', rtTime: '09:59', rtDate: '2026-12-14'), 0);
       expect(HafasParser.delayMinutes(time: '10:00', date: '', rtTime: '', rtDate: ''), 0);
     });
 
@@ -61,7 +51,7 @@ void main() {
           {'value': 'B8211C', 'key': 'CT', 'type': 'I'},
           {'key': 'FB', 'type': 'A'},
           {'value': 'Cykelreservering kræves', 'key': 'CR', 'type': 'A'},
-        ]
+        ],
       };
       expect(HafasParser.noteTexts(notes), ['Cykelreservering kræves']);
     });
@@ -72,11 +62,16 @@ void main() {
           {'act': true, 'head': 'Ekstra rejsetid.', 'text': 'Afsæt 30 minutter.'},
           {'act': false, 'head': 'Old', 'text': 'Gone'},
           {'act': true, 'head': 'Only head'},
-        ]
+        ],
       };
       expect(HafasParser.messageTexts(messages), ['Ekstra rejsetid. Afsæt 30 minutter.', 'Only head']);
       // A single message is an object, not a list.
-      expect(HafasParser.messageTexts({'Message': {'head': 'One'}}), ['One']);
+      expect(
+        HafasParser.messageTexts({
+          'Message': {'head': 'One'},
+        }),
+        ['One'],
+      );
     });
   });
 
@@ -151,8 +146,11 @@ void main() {
 
   group('trips', () {
     test('rtDuration wins over the scheduled duration', () {
-      final trips = HafasParser.parseTrips(fixtureJson('trip_with_messages.json'),
-          originId: '8600626', destId: '8600512');
+      final trips = HafasParser.parseTrips(
+        fixtureJson('trip_with_messages.json'),
+        originId: '8600626',
+        destId: '8600512',
+      );
       expect(trips, hasLength(2));
       final t = trips.first;
       expect(t.durationMin, 71);
@@ -162,8 +160,11 @@ void main() {
     });
 
     test('leg messages and passenger notes are kept, messages first', () {
-      final t = HafasParser.parseTrips(fixtureJson('trip_with_messages.json'),
-          originId: '8600626', destId: '8600512').first;
+      final t = HafasParser.parseTrips(
+        fixtureJson('trip_with_messages.json'),
+        originId: '8600626',
+        destId: '8600512',
+      ).first;
       final lines = t.legs.single.notes.split('\n');
       expect(lines.first, startsWith('ICL63kører med færre vogne'));
       expect(lines, contains('Cykelreservering kræves'));
@@ -171,8 +172,7 @@ void main() {
     });
 
     test('walk legs are walks and do not count as transfers', () {
-      final trips = HafasParser.parseTrips(fixtureJson('trip_with_walk.json'),
-          originId: '8600646', destId: 'A=2@');
+      final trips = HafasParser.parseTrips(fixtureJson('trip_with_walk.json'), originId: '8600646', destId: 'A=2@');
       final metro = trips[0];
       expect(metro.legs.map((l) => l.type), ['MET', 'MET', 'WALK']);
       expect(metro.legs.last.isWalk, isTrue);
@@ -185,8 +185,7 @@ void main() {
     });
 
     test('passlist stops read dep/arr tracks', () {
-      final trips = HafasParser.parseTrips(fixtureJson('trip_passlist.json'),
-          originId: 'a', destId: 'b');
+      final trips = HafasParser.parseTrips(fixtureJson('trip_passlist.json'), originId: 'a', destId: 'b');
       final stops = trips.first.legs.first.stops!;
       expect(stops, hasLength(3));
       expect(stops[0].name, 'Nørreport St.');
@@ -196,8 +195,7 @@ void main() {
     });
 
     test('trip ids are unique per proposal', () {
-      final trips = HafasParser.parseTrips(fixtureJson('trip_with_walk.json'),
-          originId: 'o', destId: 'd');
+      final trips = HafasParser.parseTrips(fixtureJson('trip_with_walk.json'), originId: 'o', destId: 'd');
       expect(trips.map((t) => t.idx).toSet(), hasLength(trips.length));
     });
   });

@@ -9,10 +9,7 @@ void main() {
 
   group('TransitMlEngine - On-Device ML Tests', () {
     test('LinUCBRanker updates inverse covariance via Sherman-Morrison and shifts posterior weights', () {
-      final ranker = LinUCBRanker(
-        dim: TransitMlEngine.featureDim,
-        priors: TransitMlEngine.defaultPriors,
-      );
+      final ranker = LinUCBRanker(dim: TransitMlEngine.featureDim, priors: TransitMlEngine.defaultPriors);
 
       final initialWeights = ranker.posteriorWeights;
       expect(initialWeights.length, TransitMlEngine.featureDim);
@@ -21,16 +18,16 @@ void main() {
       final metroTripFeat = <double>[0.3, 0.0, 0.1, 0.9, 0.0, 0.0, 0.0, 0.0, 0.8, 0.0, 0.0, 0.0];
       final busTripFeat = <double>[0.2, 0.0, 0.1, 0.0, 0.0, 0.0, 0.9, 0.0, 0.8, 0.0, 0.0, 0.0];
 
-      final initialDiff = ranker.score(metroTripFeat, includeExploration: false) -
-          ranker.score(busTripFeat, includeExploration: false);
+      final initialDiff =
+          ranker.score(metroTripFeat, includeExploration: false) - ranker.score(busTripFeat, includeExploration: false);
 
       for (int i = 0; i < 8; i++) {
         ranker.updatePairwise(metroTripFeat, busTripFeat);
       }
 
       final updatedWeights = ranker.posteriorWeights;
-      final updatedDiff = ranker.score(metroTripFeat, includeExploration: false) -
-          ranker.score(busTripFeat, includeExploration: false);
+      final updatedDiff =
+          ranker.score(metroTripFeat, includeExploration: false) - ranker.score(busTripFeat, includeExploration: false);
 
       expect(updatedWeights[3], greaterThan(initialWeights[3])); // Metro weight increased
       expect(updatedWeights[6], lessThan(initialWeights[6])); // Bus weight decreased
@@ -38,10 +35,7 @@ void main() {
     });
 
     test('PairwiseMlpRankNet backpropagation reduces pairwise cross-entropy loss on non-linear preferences', () {
-      final mlp = PairwiseMlpRankNet(
-        inputDim: TransitMlEngine.featureDim,
-        hiddenDim: TransitMlEngine.hiddenDim,
-      );
+      final mlp = PairwiseMlpRankNet(inputDim: TransitMlEngine.featureDim, hiddenDim: TransitMlEngine.hiddenDim);
 
       final posFeat = <double>[0.4, 0.0, 0.15, 0.85, 0.0, 0.0, 0.0, 0.0, 0.95, 0.0, 0.0, 0.0];
       final negFeat = <double>[0.1, 0.67, 0.10, 0.0, 0.90, 0.0, 0.0, 0.48, 0.95, 0.0, 0.63, 0.2];
@@ -68,10 +62,7 @@ void main() {
       final pOsterport = markov.transitionProbability('København H', 'Østerport St.');
 
       expect(pNorreport, greaterThan(pOsterport));
-      expect(
-        markov.isSequentialChainContinuation('Østerport St.', nowMs + 3600 * 1000),
-        isTrue,
-      );
+      expect(markov.isSequentialChainContinuation('Østerport St.', nowMs + 3600 * 1000), isTrue);
     });
 
     test('SmartTransitService end-to-end learning, scoring, and SharedPreferences persistence', () async {

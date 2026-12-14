@@ -19,14 +19,8 @@ class FavoritesStore extends ChangeNotifier {
   ];
 
   List<Map<String, Station>> _favoriteTrips = [
-    {
-      'origin': Station(id: '8600626', name: 'København H'),
-      'dest': Station(id: '8600646', name: 'Nørreport St.'),
-    },
-    {
-      'origin': Station(id: '8600626', name: 'København H'),
-      'dest': Station(id: '8600858', name: 'CPH Lufthavn'),
-    },
+    {'origin': Station(id: '8600626', name: 'København H'), 'dest': Station(id: '8600646', name: 'Nørreport St.')},
+    {'origin': Station(id: '8600626', name: 'København H'), 'dest': Station(id: '8600858', name: 'CPH Lufthavn')},
   ];
 
   List<Station> _recentStations = [];
@@ -79,12 +73,12 @@ class FavoritesStore extends ChangeNotifier {
   }
 
   Map<String, dynamic> toJson() => {
-        'favorite_stations': _favoriteStations.map((s) => s.toJson()).toList(),
-        'favorite_trips': _favoriteTrips
-            .map((t) => {'origin': t['origin']!.toJson(), 'dest': t['dest']!.toJson()})
-            .toList(),
-        'recent_stations': _recentStations.map((s) => s.toJson()).toList(),
-      };
+    'favorite_stations': _favoriteStations.map((s) => s.toJson()).toList(),
+    'favorite_trips': _favoriteTrips
+        .map((t) => {'origin': t['origin']!.toJson(), 'dest': t['dest']!.toJson()})
+        .toList(),
+    'recent_stations': _recentStations.map((s) => s.toJson()).toList(),
+  };
 
   Future<void> _save([SharedPreferences? prefs]) async {
     try {
@@ -114,8 +108,7 @@ class FavoritesStore extends ChangeNotifier {
   }
 
   void addFavoriteTrip(Station origin, Station dest) {
-    final exists =
-        _favoriteTrips.any((t) => t['origin']?.name == origin.name && t['dest']?.name == dest.name);
+    final exists = _favoriteTrips.any((t) => t['origin']?.name == origin.name && t['dest']?.name == dest.name);
     if (exists) return;
     _favoriteTrips = [
       ..._favoriteTrips,
@@ -133,18 +126,14 @@ class FavoritesStore extends ChangeNotifier {
   void addRecentStation(Station station) {
     final name = station.name.trim().toLowerCase();
     if (name.isEmpty) return;
-    final list = _recentStations
-        .where((s) => s.id != station.id && s.name.trim().toLowerCase() != name)
-        .toList()
+    final list = _recentStations.where((s) => s.id != station.id && s.name.trim().toLowerCase() != name).toList()
       ..insert(0, station);
     _recentStations = list.take(maxRecent).toList();
     _changed();
   }
 
   void removeRecentStation(String stationIdOrName) {
-    _recentStations = _recentStations
-        .where((s) => s.id != stationIdOrName && s.name != stationIdOrName)
-        .toList();
+    _recentStations = _recentStations.where((s) => s.id != stationIdOrName && s.name != stationIdOrName).toList();
     _changed();
   }
 

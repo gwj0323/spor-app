@@ -18,8 +18,7 @@ class MainNavigation extends StatefulWidget {
   State<MainNavigation> createState() => _MainNavigationState();
 }
 
-class _MainNavigationState extends State<MainNavigation>
-    with SingleTickerProviderStateMixin {
+class _MainNavigationState extends State<MainNavigation> with SingleTickerProviderStateMixin {
   late final NavigationController _nav;
 
   // The selected tab lives in NavigationController so other screens can
@@ -32,22 +31,14 @@ class _MainNavigationState extends State<MainNavigation>
   double _toIndex = 0.0;
   double? _dragIndex;
 
-  final List<Widget> _screens = const [
-    TripScreen(),
-    BoardScreen(),
-    FavoritesScreen(),
-    SettingsScreen(),
-  ];
+  final List<Widget> _screens = const [TripScreen(), BoardScreen(), FavoritesScreen(), SettingsScreen()];
 
   @override
   void initState() {
     super.initState();
     _nav = context.read<NavigationController>();
     _nav.addListener(_onExternalTabChange);
-    _dropletController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 420),
-    );
+    _dropletController = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
   }
 
   @override
@@ -104,13 +95,8 @@ class _MainNavigationState extends State<MainNavigation>
       },
       child: Scaffold(
         extendBody: isLiquidGlass,
-        body: IndexedStack(
-          index: _currentIndex,
-          children: _screens,
-        ),
-        bottomNavigationBar: isLiquidGlass
-            ? _buildLiquidGlassBar(context)
-            : _buildMaterial3Bar(context),
+        body: IndexedStack(index: _currentIndex, children: _screens),
+        bottomNavigationBar: isLiquidGlass ? _buildLiquidGlassBar(context) : _buildMaterial3Bar(context),
       ),
     );
   }
@@ -156,21 +142,9 @@ class _MainNavigationState extends State<MainNavigation>
         activeIcon: Icons.directions_transit,
         label: I18n.t(context, "nav_trip"),
       ),
-      (
-        icon: Icons.dashboard_outlined,
-        activeIcon: Icons.dashboard,
-        label: I18n.t(context, "nav_board"),
-      ),
-      (
-        icon: Icons.star_outline,
-        activeIcon: Icons.star,
-        label: I18n.t(context, "nav_favorites"),
-      ),
-      (
-        icon: Icons.settings_outlined,
-        activeIcon: Icons.settings,
-        label: I18n.t(context, "nav_settings"),
-      ),
+      (icon: Icons.dashboard_outlined, activeIcon: Icons.dashboard, label: I18n.t(context, "nav_board")),
+      (icon: Icons.star_outline, activeIcon: Icons.star, label: I18n.t(context, "nav_favorites")),
+      (icon: Icons.settings_outlined, activeIcon: Icons.settings, label: I18n.t(context, "nav_settings")),
     ];
 
     const double barHeight = 64.0;
@@ -178,12 +152,7 @@ class _MainNavigationState extends State<MainNavigation>
     const double innerHorizontalPad = 5.0;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        18,
-        0,
-        18,
-        bottomPadding > 0 ? bottomPadding + 6 : 16,
-      ),
+      padding: EdgeInsets.fromLTRB(18, 0, 18, bottomPadding > 0 ? bottomPadding + 6 : 16),
       child: Container(
         height: barHeight,
         decoration: BoxDecoration(
@@ -200,22 +169,10 @@ class _MainNavigationState extends State<MainNavigation>
         child: ClipRRect(
           borderRadius: BorderRadius.circular(pillRadius),
           child: BackdropFilter(
-            filter: ui.ImageFilter.blur(
-              sigmaX: 16.0,
-              sigmaY: 16.0,
-              tileMode: TileMode.clamp,
-            ),
+            filter: ui.ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0, tileMode: TileMode.clamp),
             child: CustomPaint(
-              painter: LiquidGlassShellPainter(
-                radius: pillRadius,
-                isDark: isDark,
-                isForeground: false,
-              ),
-              foregroundPainter: LiquidGlassShellPainter(
-                radius: pillRadius,
-                isDark: isDark,
-                isForeground: true,
-              ),
+              painter: LiquidGlassShellPainter(radius: pillRadius, isDark: isDark, isForeground: false),
+              foregroundPainter: LiquidGlassShellPainter(radius: pillRadius, isDark: isDark, isForeground: true),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final totalWidth = constraints.maxWidth - innerHorizontalPad * 2;
@@ -225,18 +182,14 @@ class _MainNavigationState extends State<MainNavigation>
                     behavior: HitTestBehavior.opaque,
                     onHorizontalDragStart: (details) {
                       _dropletController.stop();
-                      final localX = (details.localPosition.dx - innerHorizontalPad)
-                          .clamp(0.0, totalWidth);
+                      final localX = (details.localPosition.dx - innerHorizontalPad).clamp(0.0, totalWidth);
                       setState(() {
-                        _dragIndex = (localX / tabWidth - 0.5)
-                            .clamp(0.0, (navItems.length - 1).toDouble());
+                        _dragIndex = (localX / tabWidth - 0.5).clamp(0.0, (navItems.length - 1).toDouble());
                       });
                     },
                     onHorizontalDragUpdate: (details) {
-                      final localX = (details.localPosition.dx - innerHorizontalPad)
-                          .clamp(0.0, totalWidth);
-                      final newDragIdx = (localX / tabWidth - 0.5)
-                          .clamp(0.0, (navItems.length - 1).toDouble());
+                      final localX = (details.localPosition.dx - innerHorizontalPad).clamp(0.0, totalWidth);
+                      final newDragIdx = (localX / tabWidth - 0.5).clamp(0.0, (navItems.length - 1).toDouble());
                       final nearestTab = newDragIdx.round();
                       if (nearestTab != _currentIndex) {
                         HapticFeedback.selectionClick();
@@ -262,17 +215,12 @@ class _MainNavigationState extends State<MainNavigation>
                         animation: _dropletController,
                         builder: (context, _) {
                           final animIdx = _currentAnimatedIndex;
-                          final rawProgress = _dropletController.isAnimating
-                              ? _dropletController.value
-                              : 0.0;
+                          final rawProgress = _dropletController.isAnimating ? _dropletController.value : 0.0;
                           final stretchWave = math.sin(rawProgress * math.pi);
                           final scaleX = 1.0 + 0.08 * stretchWave;
                           final scaleY = 1.0 - 0.03 * stretchWave;
 
-                          final dropletLeft = (animIdx * tabWidth).clamp(
-                            0.0,
-                            totalWidth - tabWidth,
-                          );
+                          final dropletLeft = (animIdx * tabWidth).clamp(0.0, totalWidth - tabWidth);
 
                           return Stack(
                             alignment: Alignment.centerLeft,
@@ -287,10 +235,7 @@ class _MainNavigationState extends State<MainNavigation>
                                   alignment: Alignment.center,
                                   transform: Matrix4.diagonal3Values(scaleX, scaleY, 1.0),
                                   child: CustomPaint(
-                                    painter: LiquidDropletLensPainter(
-                                      isDark: isDark,
-                                      primaryColor: primaryColor,
-                                    ),
+                                    painter: LiquidDropletLensPainter(isDark: isDark, primaryColor: primaryColor),
                                   ),
                                 ),
                               ),
@@ -299,17 +244,10 @@ class _MainNavigationState extends State<MainNavigation>
                               Row(
                                 children: List.generate(navItems.length, (idx) {
                                   final item = navItems[idx];
-                                  final proximity =
-                                      (1.0 - (animIdx - idx).abs()).clamp(0.0, 1.0);
+                                  final proximity = (1.0 - (animIdx - idx).abs()).clamp(0.0, 1.0);
 
-                                  final inactiveColor = isDark
-                                      ? const Color(0xFF94A3B8)
-                                      : const Color(0xFF64748B);
-                                  final itemColor = Color.lerp(
-                                    inactiveColor,
-                                    primaryColor,
-                                    proximity,
-                                  )!;
+                                  final inactiveColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+                                  final itemColor = Color.lerp(inactiveColor, primaryColor, proximity)!;
 
                                   return Expanded(
                                     child: GestureDetector(
@@ -323,9 +261,7 @@ class _MainNavigationState extends State<MainNavigation>
                                             Transform.scale(
                                               scale: 1.0 + 0.06 * proximity,
                                               child: Icon(
-                                                proximity > 0.5
-                                                    ? item.activeIcon
-                                                    : item.icon,
+                                                proximity > 0.5 ? item.activeIcon : item.icon,
                                                 size: 22,
                                                 color: itemColor,
                                               ),
@@ -337,9 +273,7 @@ class _MainNavigationState extends State<MainNavigation>
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
                                                 fontSize: 10.5,
-                                                fontWeight: proximity > 0.5
-                                                    ? FontWeight.w600
-                                                    : FontWeight.w500,
+                                                fontWeight: proximity > 0.5 ? FontWeight.w600 : FontWeight.w500,
                                                 color: itemColor,
                                                 letterSpacing: 0.1,
                                               ),
@@ -373,11 +307,7 @@ class LiquidGlassShellPainter extends CustomPainter {
   final bool isDark;
   final bool isForeground;
 
-  LiquidGlassShellPainter({
-    required this.radius,
-    required this.isDark,
-    required this.isForeground,
-  });
+  LiquidGlassShellPainter({required this.radius, required this.isDark, required this.isForeground});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -392,14 +322,8 @@ class LiquidGlassShellPainter extends CustomPainter {
           rect.topCenter,
           rect.bottomCenter,
           isDark
-              ? [
-                  const Color(0xFF1E222D).withValues(alpha: 0.28),
-                  const Color(0xFF141720).withValues(alpha: 0.36),
-                ]
-              : [
-                  Colors.white.withValues(alpha: 0.36),
-                  const Color(0xFFF8FAFC).withValues(alpha: 0.28),
-                ],
+              ? [const Color(0xFF1E222D).withValues(alpha: 0.28), const Color(0xFF141720).withValues(alpha: 0.36)]
+              : [Colors.white.withValues(alpha: 0.36), const Color(0xFFF8FAFC).withValues(alpha: 0.28)],
         );
       canvas.drawRRect(rrect, fillPaint);
       return;
@@ -430,9 +354,7 @@ class LiquidGlassShellPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant LiquidGlassShellPainter oldDelegate) =>
-      oldDelegate.isDark != isDark ||
-      oldDelegate.radius != radius ||
-      oldDelegate.isForeground != isForeground;
+      oldDelegate.isDark != isDark || oldDelegate.radius != radius || oldDelegate.isForeground != isForeground;
 }
 
 /// Renders the clean, uniform frosted capsule behind the active tab (no plastic dome blob)
@@ -440,10 +362,7 @@ class LiquidDropletLensPainter extends CustomPainter {
   final bool isDark;
   final Color primaryColor;
 
-  LiquidDropletLensPainter({
-    required this.isDark,
-    required this.primaryColor,
-  });
+  LiquidDropletLensPainter({required this.isDark, required this.primaryColor});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -458,14 +377,8 @@ class LiquidDropletLensPainter extends CustomPainter {
         rect.topCenter,
         rect.bottomCenter,
         isDark
-            ? [
-                Colors.white.withValues(alpha: 0.12),
-                Colors.white.withValues(alpha: 0.06),
-              ]
-            : [
-                Colors.white.withValues(alpha: 0.55),
-                Colors.white.withValues(alpha: 0.38),
-              ],
+            ? [Colors.white.withValues(alpha: 0.12), Colors.white.withValues(alpha: 0.06)]
+            : [Colors.white.withValues(alpha: 0.55), Colors.white.withValues(alpha: 0.38)],
       );
     canvas.drawRRect(rrect, bodyPaint);
 
@@ -483,14 +396,8 @@ class LiquidDropletLensPainter extends CustomPainter {
         rect.topCenter,
         rect.bottomCenter,
         isDark
-            ? [
-                Colors.white.withValues(alpha: 0.24),
-                Colors.white.withValues(alpha: 0.05),
-              ]
-            : [
-                Colors.white.withValues(alpha: 0.90),
-                Colors.black.withValues(alpha: 0.04),
-              ],
+            ? [Colors.white.withValues(alpha: 0.24), Colors.white.withValues(alpha: 0.05)]
+            : [Colors.white.withValues(alpha: 0.90), Colors.black.withValues(alpha: 0.04)],
       );
     canvas.drawRRect(rrect.deflate(0.4), rimPaint);
   }
