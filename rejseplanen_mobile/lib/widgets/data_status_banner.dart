@@ -1,10 +1,9 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 import '../i18n/translations.dart';
 import '../services/api_client.dart';
-import '../state/navigation_controller.dart';
+import 'settings_action.dart';
 
 /// Tells the user when what they see is not live data: demo timetables,
 /// an offline copy, or nothing because the request failed.
@@ -82,7 +81,7 @@ class DataStatusBanner extends StatelessWidget {
                 ),
               if (showSettings)
                 TextButton(
-                  onPressed: () => context.read<NavigationController>().select(AppTab.settings),
+                  onPressed: () => openSettings(context),
                   style: TextButton.styleFrom(foregroundColor: foreground),
                   child: Text(I18n.t(context, 'api_open_settings')),
                 ),

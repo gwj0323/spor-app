@@ -346,4 +346,19 @@ const Map<String, String> zhCN = {
   "a11y_hide_key": "隐藏 Key",
   "a11y_close": "关闭",
   "a11y_clear_search": "清空搜索",
+
+  // Layout v1.4
+  "trip_when_now": "现在出发",
+  "trip_when_dep": "{when} 出发",
+  "trip_when_arr": "{when} 到达",
+  "trip_today": "今天",
+  "trip_tomorrow": "明天",
+  "trip_modes_all": "全部方式",
+  "trip_when_title": "出行时间",
+  "trip_done": "完成",
+  "trip_edit_search": "修改查询",
+  "board_now": "即将发车",
+  "board_in_min": "{min} 分钟后",
+  "a11y_more": "更多",
+  "settings_advanced_group": "高级：API 连接",
 };

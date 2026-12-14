@@ -351,4 +351,19 @@ const Map<String, String> enUS = {
   "a11y_hide_key": "Hide key",
   "a11y_close": "Close",
   "a11y_clear_search": "Clear search",
+
+  // Layout v1.4
+  "trip_when_now": "Leave now",
+  "trip_when_dep": "Depart {when}",
+  "trip_when_arr": "Arrive {when}",
+  "trip_today": "Today",
+  "trip_tomorrow": "Tomorrow",
+  "trip_modes_all": "All modes",
+  "trip_when_title": "Travel time",
+  "trip_done": "Done",
+  "trip_edit_search": "Edit search",
+  "board_now": "Now",
+  "board_in_min": "in {min} min",
+  "a11y_more": "More",
+  "settings_advanced_group": "Advanced: API connection",
 };

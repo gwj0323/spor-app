@@ -107,171 +107,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
         children: [
-          // Group 1: API Configuration
-          Text(
-            I18n.t(context, "settings_api_group"),
-            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
-          ),
-          const SizedBox(height: 8),
-
-          Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(I18n.t(context, "settings_api_key_label"), style: const TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text(
-                    I18n.t(context, "settings_api_key_desc"),
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: _keyCtrl,
-                    obscureText: _obscureKey,
-                    decoration: InputDecoration(
-                      hintText: I18n.t(context, "settings_api_key_placeholder"),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                      suffixIcon: IconButton(
-                        tooltip: I18n.t(context, _obscureKey ? "a11y_show_key" : "a11y_hide_key"),
-                        icon: Icon(_obscureKey ? Icons.visibility : Icons.visibility_off),
-                        onPressed: () => setState(() => _obscureKey = !_obscureKey),
-                      ),
-                    ),
-                    onSubmitted: (val) => unawaited(config.setApiKey(val)),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Icon(
-                        config.hasApiKey ? Icons.check_circle_outline : Icons.info_outline,
-                        size: 14,
-                        color: config.hasApiKey ? StatusPalette.of(context).good : StatusPalette.of(context).warn,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        config.hasApiKey
-                            ? "${I18n.t(context, "settings_api_status_saved")} (${I18n.t(context, "settings_key_chars", {"count": "${config.apiKey.length}"})})"
-                            : I18n.t(context, "settings_api_status_none"),
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: config.hasApiKey ? StatusPalette.of(context).good : StatusPalette.of(context).warn,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-
-                  Text(I18n.t(context, "settings_base_url_label"), style: const TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  TextField(
-                    controller: _urlCtrl,
-                    decoration: InputDecoration(
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                    ),
-                    onSubmitted: (val) => config.setBaseUrl(val),
-                  ),
-                  const SizedBox(height: 14),
-
-                  Row(
-                    children: [
-                      FilledButton.tonalIcon(
-                        onPressed: _testing ? null : _testConnection,
-                        icon: _testing
-                            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                            : const Icon(Icons.network_check, size: 18),
-                        label: Text(I18n.t(context, "settings_test_conn_btn")),
-                      ),
-                      const SizedBox(width: 10),
-                      FilledButton.icon(
-                        onPressed: () {
-                          final key = _keyCtrl.text.trim();
-                          final url = _urlCtrl.text.trim();
-                          unawaited(config.setApiKey(key));
-                          config.setBaseUrl(url);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Row(
-                                children: [
-                                  const Icon(Icons.check_circle, color: Colors.white, size: 20),
-                                  const SizedBox(width: 8),
-                                  Text(I18n.t(context, "settings_saved_feedback")),
-                                ],
-                              ),
-                              backgroundColor: StatusPalette.of(context).good,
-                              duration: const Duration(seconds: 2),
-                              behavior: SnackBarBehavior.floating,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.save_outlined, size: 18),
-                        label: Text(I18n.t(context, "settings_save_btn")),
-                      ),
-                    ],
-                  ),
-
-                  if (_testResult != null) ...[
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: _testSuccess == true
-                            ? StatusPalette.of(context).good.withValues(alpha: 0.12)
-                            : StatusPalette.of(context).bad.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            _testSuccess == true ? Icons.check_circle : Icons.error,
-                            color: _testSuccess == true
-                                ? StatusPalette.of(context).good
-                                : StatusPalette.of(context).bad,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              _testResult!,
-                              style: TextStyle(
-                                color: _testSuccess == true
-                                    ? StatusPalette.of(context).good
-                                    : StatusPalette.of(context).bad,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-
-                  const Divider(height: 24),
-
-                  // Mock Fallback Switch
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(I18n.t(context, "settings_mock_fallback_label")),
-                    subtitle: Text(
-                      I18n.t(context, "settings_mock_fallback_desc"),
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
-                    ),
-                    value: config.mockFallback,
-                    onChanged: (val) => config.setMockFallback(val),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-
           // Group 2: Appearance & Language
           Text(
             I18n.t(context, "settings_appearance_group"),
@@ -487,6 +322,193 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SmartLearningSection(),
           const SizedBox(height: 20),
           const AboutSection(),
+          const SizedBox(height: 20),
+          // Advanced: API connection. Most people set the key once during
+          // onboarding, so it sits last and starts folded.
+          Card(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            clipBehavior: Clip.antiAlias,
+            child: ExpansionTile(
+              shape: const Border(),
+              collapsedShape: const Border(),
+              leading: Icon(Icons.vpn_key_outlined, color: theme.colorScheme.primary),
+              title: Text(
+                I18n.t(context, "settings_advanced_group"),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text(
+                config.apiKey.isNotEmpty
+                    ? I18n.t(context, "settings_api_status_saved")
+                    : I18n.t(context, "settings_api_status_none"),
+                style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant),
+              ),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        I18n.t(context, "settings_api_key_label"),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        I18n.t(context, "settings_api_key_desc"),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _keyCtrl,
+                        obscureText: _obscureKey,
+                        decoration: InputDecoration(
+                          hintText: I18n.t(context, "settings_api_key_placeholder"),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                          suffixIcon: IconButton(
+                            tooltip: I18n.t(context, _obscureKey ? "a11y_show_key" : "a11y_hide_key"),
+                            icon: Icon(_obscureKey ? Icons.visibility : Icons.visibility_off),
+                            onPressed: () => setState(() => _obscureKey = !_obscureKey),
+                          ),
+                        ),
+                        onSubmitted: (val) => unawaited(config.setApiKey(val)),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            config.hasApiKey ? Icons.check_circle_outline : Icons.info_outline,
+                            size: 14,
+                            color: config.hasApiKey ? StatusPalette.of(context).good : StatusPalette.of(context).warn,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            config.hasApiKey
+                                ? "${I18n.t(context, "settings_api_status_saved")} (${I18n.t(context, "settings_key_chars", {"count": "${config.apiKey.length}"})})"
+                                : I18n.t(context, "settings_api_status_none"),
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: config.hasApiKey ? StatusPalette.of(context).good : StatusPalette.of(context).warn,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+
+                      Text(
+                        I18n.t(context, "settings_base_url_label"),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 4),
+                      TextField(
+                        controller: _urlCtrl,
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        ),
+                        onSubmitted: (val) => config.setBaseUrl(val),
+                      ),
+                      const SizedBox(height: 14),
+
+                      Row(
+                        children: [
+                          FilledButton.tonalIcon(
+                            onPressed: _testing ? null : _testConnection,
+                            icon: _testing
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  )
+                                : const Icon(Icons.network_check, size: 18),
+                            label: Text(I18n.t(context, "settings_test_conn_btn")),
+                          ),
+                          const SizedBox(width: 10),
+                          FilledButton.icon(
+                            onPressed: () {
+                              final key = _keyCtrl.text.trim();
+                              final url = _urlCtrl.text.trim();
+                              unawaited(config.setApiKey(key));
+                              config.setBaseUrl(url);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Row(
+                                    children: [
+                                      const Icon(Icons.check_circle, color: Colors.white, size: 20),
+                                      const SizedBox(width: 8),
+                                      Text(I18n.t(context, "settings_saved_feedback")),
+                                    ],
+                                  ),
+                                  backgroundColor: StatusPalette.of(context).good,
+                                  duration: const Duration(seconds: 2),
+                                  behavior: SnackBarBehavior.floating,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.save_outlined, size: 18),
+                            label: Text(I18n.t(context, "settings_save_btn")),
+                          ),
+                        ],
+                      ),
+
+                      if (_testResult != null) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: _testSuccess == true
+                                ? StatusPalette.of(context).good.withValues(alpha: 0.12)
+                                : StatusPalette.of(context).bad.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                _testSuccess == true ? Icons.check_circle : Icons.error,
+                                color: _testSuccess == true
+                                    ? StatusPalette.of(context).good
+                                    : StatusPalette.of(context).bad,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  _testResult!,
+                                  style: TextStyle(
+                                    color: _testSuccess == true
+                                        ? StatusPalette.of(context).good
+                                        : StatusPalette.of(context).bad,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+
+                      const Divider(height: 24),
+
+                      // Mock Fallback Switch
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(I18n.t(context, "settings_mock_fallback_label")),
+                        subtitle: Text(
+                          I18n.t(context, "settings_mock_fallback_desc"),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                        ),
+                        value: config.mockFallback,
+                        onChanged: (val) => config.setMockFallback(val),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
