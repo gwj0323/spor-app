@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:async';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons, CupertinoSlidingSegmentedControl;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../config/app_config.dart';
@@ -20,7 +21,9 @@ import '../i18n/translations.dart';
 import '../widgets/station_picker.dart';
 import '../widgets/transit_badge.dart';
 import '../widgets/journey_detail_sheet.dart';
+import '../theme/app_theme.dart';
 import '../theme/status_palette.dart';
+import '../widgets/ios.dart';
 
 class BoardScreen extends StatefulWidget {
   final Station? initialStation;
@@ -304,11 +307,25 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
 
     final isFavorite = config.isFavoriteStation(_currentStation.id);
 
+    final ios = IosColors.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    // White in light mode and black in dark mode, as iOS plain lists.
+    final listBackground = isDark ? ios.groupedBackground : ios.secondaryGroupedBackground;
+    final modes = [
+      ("ALL", I18n.t(context, "board_filter_all"), countAll),
+      ("TRAIN", I18n.t(context, "board_filter_train"), countTrain),
+      ("METRO", I18n.t(context, "board_filter_metro"), countMetro),
+      ("BUS", I18n.t(context, "board_filter_bus"), countBus),
+    ];
+    final modeLabel = modes.firstWhere((m) => m.$1 == _selectedMode, orElse: () => modes.first).$2;
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
+      // A plain list, like a station display, rather than grouped cards.
+      backgroundColor: listBackground,
       body: RefreshIndicator(
         // The app bar floats over the list, so start the spinner below it.
-        edgeOffset: MediaQuery.of(context).padding.top + kToolbarHeight + 56,
+        edgeOffset: MediaQuery.of(context).padding.top + 60 + 52,
         onRefresh: () => _fetchBoard(),
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -316,7 +333,9 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
             SliverAppBar(
               floating: true,
               snap: true,
-              titleSpacing: 8,
+              toolbarHeight: 60,
+              titleSpacing: 12,
+              backgroundColor: listBackground,
               // Tapping the station name changes station.
               title: Semantics(
                 button: true,
@@ -331,7 +350,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                     }
                   },
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -340,29 +359,36 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                             _nearbyMode
                                 ? I18n.t(context, "board_nearby_title", {"count": "${_nearbyStops.length}"})
                                 : _currentStation.name,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                            style: theme.textTheme.headlineMedium,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        Icon(Icons.expand_more, color: theme.colorScheme.onSurfaceVariant),
+                        const SizedBox(width: 4),
+                        Icon(CupertinoIcons.chevron_down, size: 16, color: ios.secondaryLabel),
                       ],
                     ),
                   ),
                 ),
               ),
               actions: [
-                IconButton(
-                  isSelected: _nearbyMode,
-                  icon: _locatingGps
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.near_me_outlined),
-                  selectedIcon: Icon(Icons.near_me, color: theme.colorScheme.primary),
-                  tooltip: I18n.t(context, "board_nearby"),
-                  onPressed: _locatingGps ? null : _showNearby,
-                ),
-                if (!_nearbyMode)
-                  IconButton(
-                    icon: Icon(isFavorite ? Icons.star : Icons.star_border, color: isFavorite ? Colors.amber : null),
+                _locatingGps
+                    ? const SizedBox(
+                        width: 36,
+                        child: Center(
+                          child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                        ),
+                      )
+                    : CircleIconButton(
+                        icon: _nearbyMode ? CupertinoIcons.location_fill : CupertinoIcons.location,
+                        color: _nearbyMode ? theme.colorScheme.primary : null,
+                        tooltip: I18n.t(context, "board_nearby"),
+                        onPressed: _showNearby,
+                      ),
+                if (!_nearbyMode) ...[
+                  const SizedBox(width: 8),
+                  CircleIconButton(
+                    icon: isFavorite ? CupertinoIcons.star_fill : CupertinoIcons.star,
+                    color: isFavorite ? theme.colorScheme.primary : null,
                     tooltip: I18n.t(context, isFavorite ? "a11y_remove_favorite" : "board_add_fav"),
                     onPressed: () {
                       if (isFavorite) {
@@ -375,8 +401,11 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                       }
                     },
                   ),
+                ],
+                const SizedBox(width: 8),
                 PopupMenuButton<String>(
                   tooltip: I18n.t(context, "a11y_more"),
+                  padding: EdgeInsets.zero,
                   onSelected: (value) {
                     switch (value) {
                       case "refresh":
@@ -400,7 +429,10 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                   itemBuilder: (ctx) => [
                     PopupMenuItem(
                       value: "refresh",
-                      child: ListTile(leading: const Icon(Icons.refresh), title: Text(I18n.t(context, "a11y_refresh"))),
+                      child: ListTile(
+                        leading: const Icon(CupertinoIcons.arrow_clockwise),
+                        title: Text(I18n.t(context, "a11y_refresh")),
+                      ),
                     ),
                     CheckedPopupMenuItem(
                       value: "auto",
@@ -411,7 +443,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                       PopupMenuItem(
                         value: "map",
                         child: ListTile(
-                          leading: const Icon(Icons.map_outlined),
+                          leading: const Icon(CupertinoIcons.map),
                           title: Text(I18n.t(context, "map_title")),
                         ),
                       ),
@@ -424,48 +456,53 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                     PopupMenuItem(
                       value: "settings",
                       child: ListTile(
-                        leading: const Icon(Icons.settings_outlined),
+                        leading: const Icon(CupertinoIcons.gear_alt),
                         title: Text(I18n.t(context, "nav_settings")),
                       ),
                     ),
                   ],
+                  child: const IgnorePointer(
+                    child: CircleIconButton(icon: CupertinoIcons.ellipsis, onPressed: _noop),
+                  ),
                 ),
+                const SizedBox(width: 16),
               ],
               // Departures/arrivals and the mode filter share one row.
               bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(56),
-                child: SizedBox(
-                  height: 56,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                preferredSize: const Size.fromHeight(52),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                  child: Row(
                     children: [
-                      SegmentedButton<bool>(
-                        showSelectedIcon: false,
-                        style: const ButtonStyle(visualDensity: VisualDensity.compact),
-                        segments: [
-                          ButtonSegment(value: false, label: Text(I18n.t(context, "board_type_dep"))),
-                          ButtonSegment(value: true, label: Text(I18n.t(context, "board_type_arr"))),
-                        ],
-                        selected: {_showArrivals},
-                        onSelectionChanged: (val) {
-                          setState(() => _showArrivals = val.first);
-                          _fetchBoard();
-                        },
+                      Expanded(
+                        child: CupertinoSlidingSegmentedControl<bool>(
+                          groupValue: _showArrivals,
+                          children: {
+                            false: Text(I18n.t(context, "board_type_dep")),
+                            true: Text(I18n.t(context, "board_type_arr")),
+                          },
+                          onValueChanged: (val) {
+                            if (val == null) return;
+                            setState(() => _showArrivals = val);
+                            _fetchBoard();
+                          },
+                        ),
                       ),
-                      const SizedBox(width: 12),
-                      _buildModeChip(context, "ALL", I18n.t(context, "board_filter_all"), Icons.apps, countAll),
-                      const SizedBox(width: 6),
-                      _buildModeChip(context, "TRAIN", I18n.t(context, "board_filter_train"), Icons.train, countTrain),
-                      const SizedBox(width: 6),
-                      _buildModeChip(context, "METRO", I18n.t(context, "board_filter_metro"), Icons.subway, countMetro),
-                      const SizedBox(width: 6),
-                      _buildModeChip(
-                        context,
-                        "BUS",
-                        I18n.t(context, "board_filter_bus"),
-                        Icons.directions_bus,
-                        countBus,
+                      const SizedBox(width: 10),
+                      PopupMenuButton<String>(
+                        initialValue: _selectedMode,
+                        onSelected: (m) => setState(() => _selectedMode = m),
+                        itemBuilder: (ctx) => [
+                          for (final m in modes)
+                            CheckedPopupMenuItem(
+                              value: m.$1,
+                              checked: _selectedMode == m.$1,
+                              child: Text(m.$3 > 0 ? "${m.$2}  ${m.$3}" : m.$2),
+                            ),
+                        ],
+                        child: IgnorePointer(
+                          child: PillButton(label: modeLabel, onPressed: _noop),
+                        ),
                       ),
                     ],
                   ),
@@ -473,10 +510,21 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
               ),
             ),
 
-            if (_isLoading) const SliverToBoxAdapter(child: LinearProgressIndicator()),
+            if (_isLoading) const SliverToBoxAdapter(child: LinearProgressIndicator(minHeight: 2)),
 
             if (_lastResult != null)
-              SliverToBoxAdapter(child: DataStatusBanner.of(_lastResult!, onRetry: () => _fetchBoard())),
+              SliverToBoxAdapter(
+                child: DataStatusBanner.needsBanner(_lastResult!.source, _lastResult!.failure)
+                    ? Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+                        child: DataStatusBanner.of(
+                          _lastResult!,
+                          onRetry: () => _fetchBoard(),
+                          background: isDark ? ios.secondaryGroupedBackground : ios.groupedBackground,
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
 
             if (filteredList.isEmpty && !_isLoading)
               SliverFillRemaining(
@@ -500,7 +548,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                 padding: const EdgeInsets.only(bottom: 100),
                 sliver: SliverList.separated(
                   itemCount: filteredList.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1, indent: 16, endIndent: 16),
+                  separatorBuilder: (_, _) => const Divider(height: 0.5, indent: 86),
                   itemBuilder: (ctx, i) => _buildBoardTile(context, filteredList[i]),
                 ),
               ),
@@ -568,15 +616,15 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
           children: [
             // Time column: the expected time big, the planned time or countdown below.
             SizedBox(
-              width: 58,
+              width: 62,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     isLate ? item.rtTime : item.time,
                     style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
                       fontFeatures: const [FontFeature.tabularFigures()],
                       color: isLate ? statusColor : null,
                       decoration: item.isCancelled ? TextDecoration.lineThrough : null,
@@ -588,7 +636,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                       style: TextStyle(fontSize: 12, color: muted, decoration: TextDecoration.lineThrough),
                     )
                   else if (countdown != null)
-                    Text(countdown, style: TextStyle(fontSize: 12, color: muted)),
+                    Text(countdown, style: TextStyle(fontSize: 13, color: muted)),
                 ],
               ),
             ),
@@ -607,7 +655,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                       Expanded(
                         child: Text(
                           item.direction.isNotEmpty ? item.direction : item.stop,
-                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                          style: theme.textTheme.bodyLarge,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -619,7 +667,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                       padding: const EdgeInsets.only(top: 3),
                       child: Row(
                         children: [
-                          Icon(Icons.place_outlined, size: 14, color: muted),
+                          Icon(CupertinoIcons.location, size: 13, color: muted),
                           const SizedBox(width: 3),
                           Expanded(
                             child: Text(
@@ -639,15 +687,15 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                           if (statusText != null)
                             Text(
                               statusText,
-                              style: TextStyle(fontSize: 12, color: statusColor, fontWeight: FontWeight.bold),
+                              style: TextStyle(fontSize: 13, color: statusColor, fontWeight: FontWeight.w500),
                             ),
                           if (isLate && countdown != null) ...[
                             const SizedBox(width: 6),
-                            Text(countdown, style: TextStyle(fontSize: 12, color: muted)),
+                            Text(countdown, style: TextStyle(fontSize: 13, color: muted)),
                           ],
                           if (item.messages.isNotEmpty) ...[
                             const SizedBox(width: 6),
-                            Icon(Icons.info_outline, size: 14, color: palette.warn),
+                            Icon(CupertinoIcons.exclamationmark_circle, size: 14, color: palette.warn),
                             const SizedBox(width: 3),
                             Expanded(
                               child: Text(
@@ -670,8 +718,8 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(I18n.t(context, "board_col_track"), style: TextStyle(fontSize: 10, color: muted)),
-                    Text(item.track, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text(I18n.t(context, "board_col_track"), style: TextStyle(fontSize: 11, color: muted)),
+                    Text(item.track, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -680,31 +728,6 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
       ),
     );
   }
-
-  Widget _buildModeChip(BuildContext context, String mode, String label, IconData icon, int count) {
-    final theme = Theme.of(context);
-    final isSelected = _selectedMode == mode;
-    final displayLabel = count > 0 ? "$label ($count)" : label;
-
-    return FilterChip(
-      selected: isSelected,
-      showCheckmark: false,
-      avatar: Icon(icon, size: 16, color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.primary),
-      label: Text(
-        displayLabel,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-          color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
-      visualDensity: VisualDensity.compact,
-      backgroundColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
-      selectedColor: theme.colorScheme.primary,
-      onSelected: (_) {
-        setState(() => _selectedMode = mode);
-      },
-    );
-  }
 }
+
+void _noop() {}

@@ -13,6 +13,7 @@ import 'trip_reminder_sheet.dart';
 import '../services/calendar_service.dart';
 import '../services/smart_transit_service.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../theme/app_theme.dart';
 import '../theme/status_palette.dart';
 
 class TripCard extends StatefulWidget {
@@ -45,25 +46,47 @@ class _TripCardState extends State<TripCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final trip = widget.trip;
     final config = Provider.of<AppConfig>(context);
     final alerts = context.watch<TripAlertsStore>();
     final hasAlert = alerts.isTripReminderActive(trip.idx) || alerts.isOngoingTripActive(trip.idx);
     final risk = widget.transferRisk ?? TripAnalysis.analyzeTransferRisk(trip);
-    final legSegments = TripAnalysis.computeLegSegments(trip);
+
+    final ios = IosColors.of(context);
+    final palette = StatusPalette.of(context);
+    final riskVisible = risk.overallLevel == TransferRiskLevel.high || risk.overallLevel == TransferRiskLevel.medium;
+
+    // One quiet line of facts under the times: changes, then anything worth
+    // a second look (a tight change, an active reminder, the suggestion).
+    final facts = <InlineSpan>[
+      TextSpan(
+        text: trip.changes == 0
+            ? I18n.t(context, "trip_direct")
+            : I18n.t(context, "trip_changes_n", {"n": "${trip.changes}"}),
+      ),
+      if (riskVisible)
+        TextSpan(
+          text:
+              " · ${I18n.t(context, risk.overallLevel == TransferRiskLevel.high ? "transfer_risk_high" : "transfer_risk_medium", {"min": "${risk.minEffectiveBufferMin}"})}",
+          style: TextStyle(
+            color: risk.overallLevel == TransferRiskLevel.high ? palette.bad : palette.warn,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      if (hasAlert)
+        TextSpan(
+          text: " · ${I18n.t(context, "trip_reminder_active")}",
+          style: TextStyle(color: palette.good, fontWeight: FontWeight.w500),
+        ),
+      if (widget.isSmartPick)
+        TextSpan(
+          text: " · ${I18n.t(context, "smart_pick_badge")}",
+          style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.w500),
+        ),
+    ];
 
     return Card(
-      elevation: widget.isSmartPick ? 2 : 1,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: widget.isSmartPick
-            ? BorderSide(color: theme.colorScheme.primary.withValues(alpha: isDark ? 0.55 : 0.45), width: 1.4)
-            : BorderSide.none,
-      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
         onTap: () {
           final willExpand = !_expanded;
           setState(() {
@@ -74,145 +97,51 @@ class _TripCardState extends State<TripCard> {
           }
         },
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Smart Pick Header Banner (if top ranked by on-device ML model)
-              if (widget.isSmartPick) ...[
-                Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        theme.colorScheme.primary.withValues(alpha: isDark ? 0.24 : 0.14),
-                        theme.colorScheme.primaryContainer.withValues(alpha: isDark ? 0.15 : 0.30),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.28), width: 0.8),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.bolt, size: 15, color: theme.colorScheme.primary),
-                      const SizedBox(width: 4),
-                      Text(
-                        I18n.t(context, "smart_pick_badge"),
-                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
-                      ),
-                      if (widget.smartReasonKey != null) ...[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          child: Text(
-                            "·",
-                            style: TextStyle(fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
-                          ),
-                        ),
-                        Flexible(
-                          child: Text(
-                            I18n.t(context, widget.smartReasonKey!),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: theme.colorScheme.onSurface.withValues(alpha: 0.85),
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-
-              // Top Row: Times, Duration, Transfers
               Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 children: [
-                  Text(trip.depTime, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 6.0),
-                    child: Icon(Icons.arrow_forward, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  ),
-                  Text(trip.arrTime, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                  const Spacer(),
-                  // Duration chip
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                  Expanded(
                     child: Text(
-                      "${trip.durationMin} min",
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: theme.colorScheme.primary),
+                      "${trip.depTime}\u2009\u2013\u2009${trip.arrTime}",
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  // Changes count
                   Text(
-                    trip.changes == 0
-                        ? I18n.t(context, "trip_direct")
-                        : "${trip.changes} ${I18n.t(context, "trip_changes")}",
-                    style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    I18n.t(context, "duration_min", {"n": "${trip.durationMin}"}),
+                    style: theme.textTheme.titleMedium,
                   ),
                 ],
               ),
-
-              // Status & Transfer Warning Row (only show transfer badge when tight/high risk)
-              if (risk.overallLevel == TransferRiskLevel.high ||
-                  risk.overallLevel == TransferRiskLevel.medium ||
-                  hasAlert) ...[
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: [
-                    if (risk.overallLevel == TransferRiskLevel.high || risk.overallLevel == TransferRiskLevel.medium)
-                      _buildTransferRiskChip(context, risk),
-                    if (hasAlert)
-                      _buildActiveStatusBadge(
-                        icon: Icons.notifications_active,
-                        label: I18n.t(context, "trip_reminder_active"),
-                        color: StatusPalette.of(context).good,
-                      ),
-                  ],
-                ),
-              ],
-
-              const SizedBox(height: 12),
-
-              // Badges row for all transit legs
+              const SizedBox(height: 4),
+              Text.rich(
+                TextSpan(children: facts),
+                style: theme.textTheme.bodySmall,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 10),
               Wrap(
-                spacing: 8,
-                runSpacing: 4,
+                spacing: 4,
+                runSpacing: 6,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   for (int i = 0; i < trip.legs.length; i++) ...[
                     if (trip.legs[i].isWalk)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.directions_walk, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                          const SizedBox(width: 2),
-                          Text(
-                            I18n.t(context, "trip_walk"),
-                            style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                          ),
-                        ],
-                      )
+                      Icon(Icons.directions_walk, size: 18, color: ios.secondaryLabel)
                     else
-                      TransitBadge(text: trip.legs[i].name, typeCode: trip.legs[i].type),
-                    if (i < trip.legs.length - 1)
-                      Icon(Icons.chevron_right, size: 16, color: Theme.of(context).colorScheme.outline),
+                      TransitBadge(text: trip.legs[i].name, typeCode: trip.legs[i].type, height: 22),
+                    if (i < trip.legs.length - 1) Icon(Icons.chevron_right_rounded, size: 16, color: ios.tertiaryLabel),
                   ],
                 ],
               ),
-
-              // Visual Leg Proportion Bar
-              if (legSegments.isNotEmpty) ...[const SizedBox(height: 10), _buildLegProportionBar(context, legSegments)],
 
               // Expandable Detail Timeline
               if (_expanded) ...[
@@ -371,137 +300,6 @@ class _TripCardState extends State<TripCard> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildActiveStatusBadge({required IconData icon, required String label, required Color color}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 11, color: color),
-          const SizedBox(width: 3),
-          Text(
-            label,
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: color),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTransferRiskChip(BuildContext context, TransferRiskSummary risk) {
-    Color bg;
-    Color border;
-    Color fg;
-    IconData icon;
-    String text;
-
-    switch (risk.overallLevel) {
-      case TransferRiskLevel.high:
-        bg = StatusPalette.of(context).bad.withValues(alpha: 0.12);
-        border = StatusPalette.of(context).bad.withValues(alpha: 0.4);
-        fg = StatusPalette.of(context).bad;
-        icon = Icons.warning_amber_rounded;
-        text = I18n.t(context, "transfer_risk_high", {"min": "${risk.minEffectiveBufferMin}"});
-        break;
-      case TransferRiskLevel.medium:
-        bg = StatusPalette.of(context).warn.withValues(alpha: 0.12);
-        border = StatusPalette.of(context).warn.withValues(alpha: 0.4);
-        fg = StatusPalette.of(context).warn;
-        icon = Icons.schedule;
-        text = I18n.t(context, "transfer_risk_medium", {"min": "${risk.minEffectiveBufferMin}"});
-        break;
-      case TransferRiskLevel.low:
-      case TransferRiskLevel.none:
-        bg = StatusPalette.of(context).good.withValues(alpha: 0.10);
-        border = StatusPalette.of(context).good.withValues(alpha: 0.35);
-        fg = StatusPalette.of(context).good;
-        icon = Icons.check_circle_outline;
-        text = I18n.t(context, "transfer_risk_low", {"min": "${risk.minEffectiveBufferMin}"});
-        break;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: bg,
-        border: Border.all(color: border),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 11, color: fg),
-          const SizedBox(width: 3),
-          Text(
-            text,
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: fg),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLegProportionBar(BuildContext context, List<LegSegmentShare> segments) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: SizedBox(
-            height: 6,
-            child: Row(
-              children: [
-                for (int i = 0; i < segments.length; i++) ...[
-                  Expanded(
-                    flex: (segments[i].ratio * 1000).round().clamp(40, 1000),
-                    child: Container(
-                      color: segments[i].isWalk
-                          ? Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.45)
-                          : segments[i].color,
-                    ),
-                  ),
-                  if (i < segments.length - 1) const SizedBox(width: 2),
-                ],
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Wrap(
-          spacing: 8,
-          runSpacing: 2,
-          children: [
-            for (final seg in segments)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(color: seg.isWalk ? Colors.grey : seg.color, shape: BoxShape.circle),
-                  ),
-                  const SizedBox(width: 3),
-                  Text(
-                    seg.isWalk ? "🚶 ${seg.label}" : seg.label,
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-          ],
-        ),
-      ],
     );
   }
 

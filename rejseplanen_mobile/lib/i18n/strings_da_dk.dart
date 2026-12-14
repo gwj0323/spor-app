@@ -3,18 +3,18 @@
 
 const Map<String, String> daDK = {
   "app_title": "Spor",
-  "nav_trip": "Rejseplan",
+  "nav_trip": "Rejser",
   "nav_board": "Afgange",
   "nav_station": "Stationer",
   "nav_favorites": "Favoritter",
   "nav_settings": "Indstillinger",
 
   // Trip planner
-  "trip_title": "Rejseplan",
+  "trip_title": "Rejser",
   "trip_origin": "Fra",
   "trip_dest": "Til",
-  "trip_origin_placeholder": "Fra, f.eks. København H",
-  "trip_dest_placeholder": "Til, f.eks. Nørreport St.",
+  "trip_origin_placeholder": "Fra",
+  "trip_dest_placeholder": "Hvor skal du hen?",
   "trip_swap": "Byt",
   "trip_date": "Dato",
   "trip_time": "Tid",
@@ -44,7 +44,7 @@ const Map<String, String> daDK = {
 
   // Trip Reminders
   "trip_reminder_btn": "Påmindelser",
-  "trip_reminder_active": "Påmindelse aktiv",
+  "trip_reminder_active": "Påmindelse til",
   "trip_reminder_sheet_title": "Påmindelser",
   "trip_reminder_sheet_desc": "Notifikationer ved afgang, skift og ankomst",
   "reminder_dep_title": "Afgangspåmindelse",
@@ -86,7 +86,7 @@ const Map<String, String> daDK = {
   "notif_arr_body": "Forventet ankomst til {station} kl. {time}",
   "notif_track_suffix": " (Spor {track})",
   "notif_transit_fallback": "Tog/Bus",
-  "notif_ongoing_title": "{line} ➔ {station}",
+  "notif_ongoing_title": "{line} → {station}",
   "notif_ongoing_body": "Forventet {time} ved {nextStop} · Mod {dest} ({arrTime})",
 
   // Trip Ongoing Tracker & Calendar Export
@@ -105,7 +105,7 @@ const Map<String, String> daDK = {
   "trip_calendar_open_settings": "Åbn indstillinger",
   "station_recent_searches": "Seneste søgninger",
   "station_clear_recent": "Ryd",
-  "station_suggested": "Ofte brugte stationer",
+  "station_suggested": "Populære ruter",
   "station_history_empty": "Ingen søgehistorik",
   "reminder_battery_tips":
       "Hvis notifikationer udebliver på låst skærm, kan du tillade baggrundsaktivitet og alarmer i indstillinger.",
@@ -117,7 +117,7 @@ const Map<String, String> daDK = {
   "trip_no_stops": "Direkte uden stop",
   "journey_stops_count": "{count} stop",
   "journey_detail_sheet_title": "Stoppesteder",
-  "journey_detail_origin_dest": "{line} ➔ mod {dest}",
+  "journey_detail_origin_dest": "{line} mod {dest}",
   "journey_detail_current_stop": "Aktuelt stop",
 
   // Extra Screen Keys
@@ -130,7 +130,7 @@ const Map<String, String> daDK = {
   "settings_key_chars": "{count} tegn",
 
   // Board
-  "board_title": "Afgangstavle",
+  "board_title": "Afgange",
   "board_station": "Station",
   "board_station_placeholder": "Stationsnavn...",
   "board_type_dep": "Afgange",
@@ -220,9 +220,9 @@ const Map<String, String> daDK = {
   "theme_light": "Lyst",
   "theme_dark": "Mørkt",
   "settings_navbar_style": "Bundlinje",
-  "settings_navbar_style_desc": "Vælg mellem svævende eller fast bundlinje",
+  "settings_navbar_style_desc": "Svæv over indholdet eller ligge fast i bunden",
   "navbar_style_glass": "Svævende",
-  "navbar_style_m3": "Klassisk",
+  "navbar_style_m3": "Fast",
   "settings_accent_label": "Temafarve",
   "settings_accent_desc": "Vælg farve eller følg baggrundsbilledet",
   "accent_follow_system": "Følg baggrundsfarve",
@@ -278,7 +278,7 @@ const Map<String, String> daDK = {
   "conn_test_net_err": "Netværksfejl: {error}",
   "saved_to_fav": "Gemt",
   "already_in_fav": "Allerede gemt",
-  "smart_commute_title": "Ofte brugte ruter",
+  "smart_commute_title": "Ofte brugt",
   "smart_commute_subtitle": "",
   "smart_reason_time_habit": "Typisk omkring {time}",
   "smart_reason_near_origin": "Fra station i nærheden",
@@ -287,7 +287,7 @@ const Map<String, String> daDK = {
   "smart_reason_fav_commute": "Gemt rute",
   "smart_confidence_badge": "",
   "smart_next_dep": "Næste {time} (om {mins}m)",
-  "smart_pick_badge": "Anbefalet",
+  "smart_pick_badge": "Forslag",
   "smart_pick_direct": "Direkte",
   "smart_pick_fastest": "Hurtigst",
   "smart_pick_metro": "Ofte med Metro",
@@ -321,8 +321,8 @@ const Map<String, String> daDK = {
   "api_err_server": "Rejseplanen er midlertidigt utilgængelig. Prøv igen senere.",
   "api_err_bad_response": "Modtog data, appen ikke kunne læse. Prøv igen senere.",
   "api_retry": "Prøv igen",
-  "api_open_settings": "Indstillinger",
-  "demo_banner": "Eksempeldata: dette er ikke rigtige afgange. Tilføj en API-nøgle for live-data.",
+  "api_open_settings": "Tilføj nøgle",
+  "demo_banner": "Dette er eksempler, ikke live-afgange.",
   "cache_banner": "Offline: viser resultater fra {time}. {reason}",
   "status_scheduled": "Planlagt",
   "status_part_cancelled": "Delvist aflyst",
@@ -360,7 +360,7 @@ const Map<String, String> daDK = {
   "trip_modes_all": "Alle transportmidler",
   "trip_when_title": "Rejsetidspunkt",
   "trip_done": "Færdig",
-  "trip_edit_search": "Ret søgning",
+  "trip_edit_search": "Ret",
   "board_now": "Nu",
   "board_in_min": "om {min} min",
   "a11y_more": "Mere",
@@ -371,7 +371,7 @@ const Map<String, String> daDK = {
   "hw_work": "Arbejde",
   "hw_pick_home": "Vælg hjem",
   "hw_pick_work": "Vælg arbejde",
-  "hw_tap_to_set": "Tryk for at vælge",
+  "hw_tap_to_set": "Tilføj",
   "hw_long_press_hint": "Tryk længe for at ændre",
   "hw_already_there": "Du er allerede i nærheden",
 
@@ -401,4 +401,10 @@ const Map<String, String> daDK = {
   "settings_widget_none": "Ikke valgt (gem en station først)",
   "board_set_widget": "Vis i widget",
   "board_widget_set_snack": "Widgetten viser nu {station}",
+
+  // iOS-style redesign
+  "trip_changes_n": "{n} skift",
+  "duration_min": "{n} min",
+  "sort_earliest": "Tidligste først",
+  "sort_habit": "Vanlige først",
 };

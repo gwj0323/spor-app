@@ -168,11 +168,11 @@ class TripAnalysis {
     required Station destination,
   }) {
     final sb = StringBuffer();
-    sb.writeln('🚆 ${origin.name} ➔ ${destination.name} (${trip.depTime} - ${trip.arrTime}, ${trip.durationMin} min)');
+    sb.writeln('${origin.name} → ${destination.name} (${trip.depTime} - ${trip.arrTime}, ${trip.durationMin} min)');
     for (final leg in trip.legs) {
       if (leg.isWalk) {
         final dur = estimateLegDurationMin(leg);
-        sb.writeln('  🚶 ${I18n.t(context, "trip_walk")}: ${leg.origin.name} ➔ ${leg.destination.name} (~${dur}m)');
+        sb.writeln('  ${I18n.t(context, "trip_walk")}: ${leg.origin.name} → ${leg.destination.name} (~${dur}m)');
       } else {
         final origTrack = (leg.origin.track.isNotEmpty && leg.origin.track != '-')
             ? ' (${I18n.t(context, "board_col_track")} ${leg.origin.track})'
@@ -181,7 +181,7 @@ class TripAnalysis {
             ? ' (${I18n.t(context, "board_col_track")} ${leg.destination.track})'
             : '';
         sb.writeln(
-          '  • ${leg.origin.time} ${leg.origin.name}$origTrack ➔ [${leg.name}] ➔ ${leg.destination.time} ${leg.destination.name}$destTrack',
+          '  • ${leg.origin.time} ${leg.origin.name}$origTrack → [${leg.name}] → ${leg.destination.time} ${leg.destination.name}$destTrack',
         );
       }
     }

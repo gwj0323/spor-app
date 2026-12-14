@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import '../i18n/translations.dart';
+import 'ios.dart';
 import '../screens/settings_screen.dart';
 
 /// Opens the settings page on top of the current tab.
@@ -13,8 +15,8 @@ class SettingsAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      icon: const Icon(Icons.settings_outlined),
+    return CircleIconButton(
+      icon: CupertinoIcons.gear_alt,
       tooltip: I18n.t(context, "nav_settings"),
       onPressed: () => openSettings(context),
     );

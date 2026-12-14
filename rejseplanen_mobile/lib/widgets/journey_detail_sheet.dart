@@ -105,7 +105,7 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "${dep.name} ➔ ${dep.direction}",
+                        "${dep.name} → ${dep.direction}",
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                         overflow: TextOverflow.ellipsis,
                       ),

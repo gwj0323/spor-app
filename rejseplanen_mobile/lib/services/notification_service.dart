@@ -434,7 +434,7 @@ class NotificationService {
         ? ' (${I18n.tr("trip_platform", lang)} ${leg.origin.track})'
         : '';
     final nextStop = leg?.destination.name ?? destination.name;
-    final title = '🚆 ${I18n.tr('notif_ongoing_title', lang, {'line': line + track, 'station': nextStop})}';
+    final title = I18n.tr('notif_ongoing_title', lang, {'line': line + track, 'station': nextStop});
     final arrive = leg == null
         ? trip.arrTime
         : (leg.destination.rtTime.isNotEmpty ? leg.destination.rtTime : leg.destination.time);

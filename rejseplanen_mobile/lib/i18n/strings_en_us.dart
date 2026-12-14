@@ -3,18 +3,18 @@
 
 const Map<String, String> enUS = {
   "app_title": "Spor",
-  "nav_trip": "Planner",
-  "nav_board": "Live Board",
+  "nav_trip": "Journeys",
+  "nav_board": "Departures",
   "nav_station": "Stations",
   "nav_favorites": "Favorites",
   "nav_settings": "Settings",
 
   // Trip planner
-  "trip_title": "Journey Planner",
+  "trip_title": "Journeys",
   "trip_origin": "Origin",
   "trip_dest": "Destination",
-  "trip_origin_placeholder": "Origin, e.g. København H",
-  "trip_dest_placeholder": "Destination, e.g. Nørreport St.",
+  "trip_origin_placeholder": "From",
+  "trip_dest_placeholder": "Where to?",
   "trip_swap": "Swap",
   "trip_date": "Date",
   "trip_time": "Time",
@@ -44,7 +44,7 @@ const Map<String, String> enUS = {
 
   // Trip Reminders
   "trip_reminder_btn": "Set Reminder",
-  "trip_reminder_active": "Reminder Active",
+  "trip_reminder_active": "Reminder on",
   "trip_reminder_sheet_title": "Trip Reminders",
   "trip_reminder_sheet_desc": "Receive notification alerts before departure, transfers and arrival",
   "reminder_dep_title": "Departure Alert",
@@ -87,7 +87,7 @@ const Map<String, String> enUS = {
   "notif_arr_body": "Arriving at {station} around {time}",
   "notif_track_suffix": " (Track {track})",
   "notif_transit_fallback": "Transit",
-  "notif_ongoing_title": "{line} ➔ {station}",
+  "notif_ongoing_title": "{line} → {station}",
   "notif_ongoing_body": "Next: {nextStop} ({time}) · Dest: {dest} ({arrTime})",
 
   // Trip Ongoing Tracker & Calendar Export
@@ -106,7 +106,7 @@ const Map<String, String> enUS = {
   "trip_calendar_open_settings": "Open Settings",
   "station_recent_searches": "Recent",
   "station_clear_recent": "Clear",
-  "station_suggested": "Common Stations",
+  "station_suggested": "Popular routes",
   "station_history_empty": "No recent searches",
   "reminder_battery_tips":
       "If background alerts are delayed, set battery usage for Spor to 'Unrestricted' in system settings.",
@@ -118,7 +118,7 @@ const Map<String, String> enUS = {
   "trip_no_stops": "Direct",
   "journey_stops_count": "{count} stops",
   "journey_detail_sheet_title": "Stops",
-  "journey_detail_origin_dest": "{line} ➔ {dest}",
+  "journey_detail_origin_dest": "{line} to {dest}",
   "journey_detail_current_stop": "Current stop",
 
   // Extra Screen Keys
@@ -221,9 +221,9 @@ const Map<String, String> enUS = {
   "theme_light": "Light",
   "theme_dark": "Dark",
   "settings_navbar_style": "Navigation Bar",
-  "settings_navbar_style_desc": "Switch between floating translucent or classic bar",
+  "settings_navbar_style_desc": "Float over content or stay fixed at the bottom",
   "navbar_style_glass": "Floating",
-  "navbar_style_m3": "Classic",
+  "navbar_style_m3": "Fixed",
   "settings_accent_label": "Accent Color",
   "settings_accent_desc": "Pick an accent color or match your wallpaper",
   "accent_follow_system": "Match Wallpaper",
@@ -278,7 +278,7 @@ const Map<String, String> enUS = {
   "conn_test_net_err": "Network error: {error}",
   "saved_to_fav": "Saved",
   "already_in_fav": "Already saved",
-  "smart_commute_title": "Frequent Routes",
+  "smart_commute_title": "Frequent",
   "smart_commute_subtitle": "",
   "smart_reason_time_habit": "Usually around {time}",
   "smart_reason_near_origin": "From nearby station",
@@ -287,7 +287,7 @@ const Map<String, String> enUS = {
   "smart_reason_fav_commute": "Saved route",
   "smart_confidence_badge": "",
   "smart_next_dep": "Next {time} (in {mins}m)",
-  "smart_pick_badge": "Recommended",
+  "smart_pick_badge": "Suggested",
   "smart_pick_direct": "Direct",
   "smart_pick_fastest": "Fastest",
   "smart_pick_metro": "Usually Metro",
@@ -322,8 +322,8 @@ const Map<String, String> enUS = {
   "api_err_server": "Rejseplanen is temporarily unavailable. Try again later.",
   "api_err_bad_response": "Received data the app could not read. Try again later.",
   "api_retry": "Retry",
-  "api_open_settings": "Settings",
-  "demo_banner": "Demo data: these are not real departures. Add an API key to see live data.",
+  "api_open_settings": "Add key",
+  "demo_banner": "These are sample departures, not live data.",
   "cache_banner": "Offline: showing results from {time}. {reason}",
   "status_scheduled": "Scheduled",
   "status_part_cancelled": "Partly cancelled",
@@ -358,10 +358,10 @@ const Map<String, String> enUS = {
   "trip_when_arr": "Arrive {when}",
   "trip_today": "Today",
   "trip_tomorrow": "Tomorrow",
-  "trip_modes_all": "All modes",
+  "trip_modes_all": "All transport",
   "trip_when_title": "Travel time",
   "trip_done": "Done",
-  "trip_edit_search": "Edit search",
+  "trip_edit_search": "Edit",
   "board_now": "Now",
   "board_in_min": "in {min} min",
   "a11y_more": "More",
@@ -372,7 +372,7 @@ const Map<String, String> enUS = {
   "hw_work": "Work",
   "hw_pick_home": "Set home",
   "hw_pick_work": "Set work",
-  "hw_tap_to_set": "Tap to set",
+  "hw_tap_to_set": "Add",
   "hw_long_press_hint": "Long press to change",
   "hw_already_there": "You are already nearby",
 
@@ -402,4 +402,10 @@ const Map<String, String> enUS = {
   "settings_widget_none": "Not set (save a station first)",
   "board_set_widget": "Show on home-screen widget",
   "board_widget_set_snack": "The widget will show {station}",
+
+  // iOS-style redesign
+  "trip_changes_n": "{n} changes",
+  "duration_min": "{n} min",
+  "sort_earliest": "Earliest first",
+  "sort_habit": "Usual first",
 };

@@ -1,0 +1,267 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_theme.dart';
+
+/// Small building blocks in the style of iOS grouped lists and toolbars, so
+/// screens share one look instead of styling cards one by one.
+
+/// App bar for a main tab: a large, left-aligned title with round toolbar
+/// buttons on the right.
+class LargeTitleAppBar extends StatelessWidget implements PreferredSizeWidget {
+  final Widget title;
+  final List<Widget> actions;
+  final PreferredSizeWidget? bottom;
+
+  const LargeTitleAppBar({super.key, required this.title, this.actions = const [], this.bottom});
+
+  @override
+  Size get preferredSize => Size.fromHeight(60 + (bottom?.preferredSize.height ?? 0));
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppBar(
+      toolbarHeight: 60,
+      titleSpacing: 20,
+      title: DefaultTextStyle.merge(
+        style: theme.textTheme.headlineLarge,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        child: title,
+      ),
+      actions: [
+        for (final a in actions) Padding(padding: const EdgeInsets.only(left: 8), child: a),
+        const SizedBox(width: 16),
+      ],
+      bottom: bottom,
+    );
+  }
+}
+
+/// Round toolbar button with a light fill, as in iOS 26+ navigation bars.
+class CircleIconButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final String? tooltip;
+  final Color? color;
+  final double size;
+
+  const CircleIconButton({super.key, required this.icon, this.onPressed, this.tooltip, this.color, this.size = 36});
+
+  @override
+  Widget build(BuildContext context) {
+    final ios = IosColors.of(context);
+    final button = Material(
+      color: ios.fill,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onPressed,
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Icon(icon, size: size * 0.5, color: onPressed == null ? ios.tertiaryLabel : (color ?? ios.label)),
+        ),
+      ),
+    );
+    return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
+  }
+}
+
+/// Bold section title above a group, like "Favourites" in Apple Maps.
+class SectionTitle extends StatelessWidget {
+  final String text;
+  final Widget? trailing;
+
+  const SectionTitle(this.text, {super.key, this.trailing});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 18, 16, 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(text, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+  }
+}
+
+/// A rounded white section holding rows separated by inset hairlines.
+class GroupedSection extends StatelessWidget {
+  final List<Widget> children;
+
+  /// Where the separator starts, measured from the leading edge.
+  final double separatorIndent;
+  final EdgeInsetsGeometry margin;
+
+  const GroupedSection({
+    super.key,
+    required this.children,
+    this.separatorIndent = 16,
+    this.margin = const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ios = IosColors.of(context);
+    return Container(
+      margin: margin,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: ios.secondaryGroupedBackground,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) Divider(indent: separatorIndent, height: 0.5),
+              children[i],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One row in a [GroupedSection].
+class GroupedRow extends StatelessWidget {
+  final Widget? leading;
+  final Widget title;
+  final Widget? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final bool chevron;
+
+  const GroupedRow({
+    super.key,
+    this.leading,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+    this.onLongPress,
+    this.chevron = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ios = IosColors.of(context);
+    return InkWell(
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+          child: Row(
+            children: [
+              if (leading != null) ...[leading!, const SizedBox(width: 12)],
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DefaultTextStyle.merge(
+                      style: theme.textTheme.bodyLarge,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      child: title,
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 1),
+                      DefaultTextStyle.merge(
+                        style: theme.textTheme.bodySmall,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        child: subtitle!,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+              if (chevron) ...[
+                const SizedBox(width: 6),
+                Icon(Icons.chevron_right_rounded, size: 22, color: ios.tertiaryLabel),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Round icon at the start of a row: a glyph on a light grey disc.
+class RowIcon extends StatelessWidget {
+  final IconData icon;
+  final Color? color;
+  final Color? background;
+  final double size;
+
+  const RowIcon(this.icon, {super.key, this.color, this.background, this.size = 32});
+
+  @override
+  Widget build(BuildContext context) {
+    final ios = IosColors.of(context);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: background ?? ios.fill, shape: BoxShape.circle),
+      child: Icon(icon, size: size * 0.53, color: color ?? ios.secondaryLabel),
+    );
+  }
+}
+
+/// Compact pill button with a light fill, for options such as "Leave now".
+class PillButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onPressed;
+
+  const PillButton({super.key, required this.label, this.icon, this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ios = IosColors.of(context);
+    return Material(
+      color: ios.fill,
+      shape: const StadiumBorder(),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onPressed,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 7, 10, 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[Icon(icon, size: 15, color: ios.label), const SizedBox(width: 5)],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelLarge?.copyWith(fontSize: 14, fontWeight: FontWeight.w500),
+                ),
+              ),
+              const SizedBox(width: 3),
+              Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: ios.secondaryLabel),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

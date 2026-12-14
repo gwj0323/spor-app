@@ -3,18 +3,18 @@
 
 const Map<String, String> zhCN = {
   "app_title": "Spor",
-  "nav_trip": "行程规划",
-  "nav_board": "实时大屏",
+  "nav_trip": "路线",
+  "nav_board": "发车",
   "nav_station": "站点查询",
   "nav_favorites": "收藏",
   "nav_settings": "设置",
 
   // Trip planner
-  "trip_title": "行程规划",
+  "trip_title": "路线",
   "trip_origin": "起点",
   "trip_dest": "终点",
-  "trip_origin_placeholder": "起点站，如 København H",
-  "trip_dest_placeholder": "终点站，如 Nørreport St.",
+  "trip_origin_placeholder": "起点",
+  "trip_dest_placeholder": "要去哪里？",
   "trip_swap": "对调起点终点",
   "trip_date": "日期",
   "trip_time": "时间",
@@ -44,7 +44,7 @@ const Map<String, String> zhCN = {
 
   // Trip Reminders
   "trip_reminder_btn": "行程提醒",
-  "trip_reminder_active": "提醒已开",
+  "trip_reminder_active": "已设提醒",
   "trip_reminder_sheet_title": "行程提醒",
   "trip_reminder_sheet_desc": "出发、换乘与到站通知设置",
   "reminder_dep_title": "出发提醒",
@@ -86,7 +86,7 @@ const Map<String, String> zhCN = {
   "notif_arr_body": "预计 {time} 到达终点站 {station}，请准备下车",
   "notif_track_suffix": "（{track} 站台）",
   "notif_transit_fallback": "列车",
-  "notif_ongoing_title": "{line} ➔ {station}",
+  "notif_ongoing_title": "{line} → {station}",
   "notif_ongoing_body": "预计 {time} 到 {nextStop} · 终点 {dest} ({arrTime})",
 
   // Trip Ongoing Tracker & Calendar Export
@@ -105,7 +105,7 @@ const Map<String, String> zhCN = {
   "trip_calendar_open_settings": "去设置",
   "station_recent_searches": "最近搜索",
   "station_clear_recent": "清空",
-  "station_suggested": "常用车站",
+  "station_suggested": "热门路线",
   "station_history_empty": "暂无搜索记录",
   "reminder_battery_tips": "若锁屏收不到提醒，可在系统设置中允许后台运行与闹钟权限。",
 
@@ -116,7 +116,7 @@ const Map<String, String> zhCN = {
   "trip_no_stops": "直达无经停",
   "journey_stops_count": "{count} 站",
   "journey_detail_sheet_title": "经停站点",
-  "journey_detail_origin_dest": "{line} ➔ 开往 {dest}",
+  "journey_detail_origin_dest": "{line} 开往 {dest}",
   "journey_detail_current_stop": "当前站",
 
   // Extra Screen Keys
@@ -129,7 +129,7 @@ const Map<String, String> zhCN = {
   "settings_key_chars": "{count} 位",
 
   // Board
-  "board_title": "车站大屏",
+  "board_title": "发车",
   "board_station": "车站",
   "board_station_placeholder": "输入车站名...",
   "board_type_dep": "发车",
@@ -219,9 +219,9 @@ const Map<String, String> zhCN = {
   "theme_light": "浅色",
   "theme_dark": "深色",
   "settings_navbar_style": "底栏样式",
-  "settings_navbar_style_desc": "切换悬浮半透明或固定底栏",
-  "navbar_style_glass": "悬浮半透明",
-  "navbar_style_m3": "经典固定",
+  "settings_navbar_style_desc": "悬浮在内容上方，或固定在屏幕底部",
+  "navbar_style_glass": "悬浮",
+  "navbar_style_m3": "固定",
   "settings_accent_label": "主题色",
   "settings_accent_desc": "自定义强调色或跟随系统壁纸",
   "accent_follow_system": "跟随系统壁纸",
@@ -276,7 +276,7 @@ const Map<String, String> zhCN = {
   "conn_test_net_err": "网络错误: {error}",
   "saved_to_fav": "已收藏",
   "already_in_fav": "已收藏",
-  "smart_commute_title": "常走路线",
+  "smart_commute_title": "常去",
   "smart_commute_subtitle": "",
   "smart_reason_time_habit": "平时 {time} 左右常走",
   "smart_reason_near_origin": "从附近出发",
@@ -319,8 +319,8 @@ const Map<String, String> zhCN = {
   "api_err_server": "Rejseplanen 服务暂时不可用，请稍后再试。",
   "api_err_bad_response": "收到了无法识别的数据，请稍后再试。",
   "api_retry": "重试",
-  "api_open_settings": "去设置",
-  "demo_banner": "演示数据：这些不是真实班次。填写 API Key 后显示实时数据。",
+  "api_open_settings": "添加密钥",
+  "demo_banner": "这些是示例班次，不是实时数据。",
   "cache_banner": "离线显示 {time} 的结果。{reason}",
   "status_scheduled": "计划",
   "status_part_cancelled": "部分停运",
@@ -353,21 +353,21 @@ const Map<String, String> zhCN = {
   "trip_when_arr": "{when} 到达",
   "trip_today": "今天",
   "trip_tomorrow": "明天",
-  "trip_modes_all": "全部方式",
+  "trip_modes_all": "所有交通方式",
   "trip_when_title": "出行时间",
   "trip_done": "完成",
-  "trip_edit_search": "修改查询",
+  "trip_edit_search": "修改",
   "board_now": "即将发车",
   "board_in_min": "{min} 分钟后",
   "a11y_more": "更多",
   "settings_advanced_group": "高级：API 连接",
 
   // Home / work
-  "hw_home": "回家",
-  "hw_work": "去公司",
+  "hw_home": "家",
+  "hw_work": "公司",
   "hw_pick_home": "设置家的位置",
   "hw_pick_work": "设置公司位置",
-  "hw_tap_to_set": "点击设置",
+  "hw_tap_to_set": "添加",
   "hw_long_press_hint": "长按修改位置",
   "hw_already_there": "你已经在附近了",
 
@@ -395,4 +395,10 @@ const Map<String, String> zhCN = {
   "settings_widget_none": "未设置（先收藏一个车站）",
   "board_set_widget": "显示在桌面小组件",
   "board_widget_set_snack": "桌面小组件将显示 {station}",
+
+  // iOS-style redesign
+  "trip_changes_n": "换乘 {n} 次",
+  "duration_min": "{n} 分钟",
+  "sort_earliest": "最早出发",
+  "sort_habit": "常坐优先",
 };

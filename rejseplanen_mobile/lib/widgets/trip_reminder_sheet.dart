@@ -138,7 +138,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        "${widget.origin.name} ➔ ${widget.destination.name} (${widget.trip.depTime} - ${widget.trip.arrTime})",
+                        "${widget.origin.name} → ${widget.destination.name} (${widget.trip.depTime} - ${widget.trip.arrTime})",
                         style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ],

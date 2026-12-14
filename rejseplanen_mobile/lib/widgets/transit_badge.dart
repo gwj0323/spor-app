@@ -261,20 +261,22 @@ class TransitBadge extends StatelessWidget {
         height: h,
         width: w,
         padding: info.isSingle ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 6.0),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: info.bg,
-          borderRadius: BorderRadius.circular(info.isSingle ? 5.0 : 6.0),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 2, offset: const Offset(0, 1)),
-          ],
-        ),
-        child: Text(
-          info.display,
-          maxLines: 1,
-          softWrap: false,
-          overflow: TextOverflow.visible,
-          style: TextStyle(color: info.fg, fontWeight: FontWeight.bold, fontSize: calcFontSize, letterSpacing: 0.2),
+        decoration: BoxDecoration(color: info.bg, borderRadius: BorderRadius.circular(info.isSingle ? 5.0 : 6.0)),
+        child: Center(
+          widthFactor: 1,
+          child: Text(
+            info.display,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.visible,
+            style: TextStyle(
+              color: info.fg,
+              fontWeight: FontWeight.w700,
+              fontSize: calcFontSize,
+              letterSpacing: 0,
+              height: 1.0,
+            ),
+          ),
         ),
       ),
     );
