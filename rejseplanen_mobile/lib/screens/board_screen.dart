@@ -549,7 +549,15 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                 sliver: SliverList.separated(
                   itemCount: filteredList.length,
                   separatorBuilder: (_, _) => const Divider(height: 0.5, indent: 86),
-                  itemBuilder: (ctx, i) => _buildBoardTile(context, filteredList[i]),
+                  // The first rows arrive one after another when the list changes
+                  // (station, departures/arrivals or mode), not on every refresh.
+                  itemBuilder: (ctx, i) => i < 12
+                      ? EntranceTransition(
+                          key: ValueKey("${_currentStation.id}|$_showArrivals|$_selectedMode|$i"),
+                          index: i,
+                          child: _buildBoardTile(context, filteredList[i]),
+                        )
+                      : _buildBoardTile(context, filteredList[i]),
                 ),
               ),
           ],

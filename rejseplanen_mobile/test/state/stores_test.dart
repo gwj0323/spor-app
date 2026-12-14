@@ -6,6 +6,7 @@ import 'package:mobile/config/app_config.dart';
 import 'package:mobile/models/station.dart';
 import 'package:mobile/models/trip.dart';
 import 'package:mobile/services/notification_service.dart';
+import 'package:mobile/services/trip_reminders.dart';
 import 'package:mobile/state/favorites_store.dart';
 import 'package:mobile/state/trip_alerts_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,21 +29,24 @@ class FakeNotifications implements NotificationService {
   @override
   Future<void> stopOngoingTrip() async => calls.add('stop');
 
+  final List<PlannedReminder> scheduled = [];
+  final List<String> shown = [];
+
   @override
-  Future<List<Map<String, dynamic>>> scheduleTripReminders({
-    required TripProposal trip,
-    required Station origin,
-    required Station destination,
-    bool enableDeparture = true,
-    int depAdvanceMinutes = 10,
-    bool enableTransfer = true,
-    bool enableArrival = true,
-    int arrAdvanceMinutes = 5,
-    String lang = 'en_US',
-  }) async {
-    calls.add('schedule:${trip.idx}');
-    return const [];
+  Future<void> scheduleReminders(List<PlannedReminder> reminders, {String lang = 'en_US'}) async {
+    scheduled
+      ..clear()
+      ..addAll(reminders);
+    calls.add('schedule:${reminders.length}');
   }
+
+  @override
+  Future<void> showInstantNotification({
+    int id = 999,
+    required String title,
+    required String body,
+    String? payload,
+  }) async => shown.add(title);
 
   @override
   Future<void> cancelTripReminders(TripProposal trip, {Station? origin, Station? destination}) async =>
@@ -198,6 +202,8 @@ void main() {
   });
 
   group('TripAlertsStore', () {
+    const live = ReminderPrefs(live: true);
+
     test('persists reminders and the live card across restarts', () async {
       SharedPreferences.setMockInitialValues({});
       final now = DateTime(2026, 12, 14, 9, 50);
@@ -205,8 +211,7 @@ void main() {
       final store = TripAlertsStore(notifications: fake, now: () => now);
       await store.load();
       final trip = _trip('t1');
-      await store.enableReminders(trip: trip, origin: _a, destination: _c, lang: 'en_US');
-      expect(await store.startOngoingTrip(trip, _a, _c, 'en_US'), isTrue);
+      expect(await store.setReminders(trip: trip, origin: _a, destination: _c, prefs: live, lang: 'en_US'), isTrue);
       expect(store.isTripReminderActive('t1'), isTrue);
       expect(store.isOngoingTripActive('t1'), isTrue);
 
@@ -214,6 +219,7 @@ void main() {
       final restored = TripAlertsStore(notifications: fake2, now: () => now);
       await restored.load(lang: 'en_US');
       expect(restored.isTripReminderActive('t1'), isTrue);
+      expect(restored.reminderPrefs('t1')?.live, isTrue);
       expect(restored.activeOngoingTrip?.idx, 't1');
       expect(fake2.calls, contains('start:t1'));
     });
@@ -224,9 +230,7 @@ void main() {
       var now = DateTime(2026, 12, 14, 9, 50);
       final store = TripAlertsStore(notifications: fake, now: () => now);
       await store.load();
-      final trip = _trip('t1');
-      await store.enableReminders(trip: trip, origin: _a, destination: _c, lang: 'en_US');
-      await store.startOngoingTrip(trip, _a, _c, 'en_US');
+      await store.setReminders(trip: _trip('t1'), origin: _a, destination: _c, prefs: live, lang: 'en_US');
 
       now = DateTime(2026, 12, 14, 12, 0);
       final fake2 = FakeNotifications();
@@ -239,46 +243,62 @@ void main() {
 
     test('remembers the chosen reminders and replaces them on a new save', () async {
       SharedPreferences.setMockInitialValues({});
-      final now = DateTime(2026, 12, 14, 9, 50);
+      final now = DateTime(2026, 12, 14, 9, 30);
       final fake = FakeNotifications();
       final store = TripAlertsStore(notifications: fake, now: () => now);
       await store.load();
       final trip = _trip('t1');
       expect(store.reminderPrefs('t1'), isNull);
-      await store.enableReminders(
+      await store.setReminders(
         trip: trip,
         origin: _a,
         destination: _c,
+        prefs: const ReminderPrefs(leaveMinutes: 0),
         lang: 'en_US',
-        departure: false,
-        arrivalAdvanceMinutes: 3,
       );
-      expect(store.reminderPrefs('t1')?.departure, isFalse);
-      expect(store.reminderPrefs('t1')?.arrivalMinutes, 3);
+      expect(store.reminderPrefs('t1')?.leaveMinutes, 0);
+      // One reminder at the change and one before the last stop.
+      expect(fake.scheduled.map((r) => r.kind), [ReminderKind.change, ReminderKind.arrive]);
 
       // Saving again first clears what the earlier save scheduled.
-      await store.enableReminders(trip: trip, origin: _a, destination: _c, lang: 'en_US');
-      expect(fake.calls, ['schedule:t1', 'cancel:t1', 'schedule:t1']);
-      expect(store.reminderPrefs('t1')?.departure, isTrue);
+      await store.setReminders(trip: trip, origin: _a, destination: _c, prefs: const ReminderPrefs(), lang: 'en_US');
+      expect(fake.calls, ['schedule:2', 'cancel:t1', 'schedule:3']);
+      expect(fake.scheduled.first.kind, ReminderKind.leave);
+      expect(fake.scheduled.first.at, DateTime(2026, 12, 14, 9, 50));
 
       final restored = TripAlertsStore(notifications: FakeNotifications(), now: () => now);
       await restored.load();
-      expect(restored.reminderPrefs('t1')?.departure, isTrue);
-      expect(restored.reminderPrefs('t1')?.departureMinutes, 10);
+      expect(restored.reminderPrefs('t1'), const ReminderPrefs());
+      expect(restored.trackedTrips.single.trip.idx, 't1');
     });
 
-    test('cancelling reminders also stops the live card', () async {
+    test('saving with nothing chosen cancels, and stops the live card', () async {
       SharedPreferences.setMockInitialValues({});
       final fake = FakeNotifications();
       final store = TripAlertsStore(notifications: fake, now: () => DateTime(2026, 12, 14, 9, 50));
       await store.load();
       final trip = _trip('t1');
-      await store.enableReminders(trip: trip, origin: _a, destination: _c, lang: 'en_US');
-      await store.startOngoingTrip(trip, _a, _c, 'en_US');
-      await store.cancelReminders(trip, origin: _a, destination: _c);
+      await store.setReminders(trip: trip, origin: _a, destination: _c, prefs: live, lang: 'en_US');
+      await store.setReminders(
+        trip: trip,
+        origin: _a,
+        destination: _c,
+        prefs: const ReminderPrefs(leaveMinutes: 0, alight: false),
+        lang: 'en_US',
+      );
       expect(store.isTripReminderActive('t1'), isFalse);
       expect(store.hasActiveOngoingTrip, isFalse);
-      expect(fake.calls, containsAllInOrder(['schedule:t1', 'start:t1', 'cancel:t1', 'stop']));
+      expect(fake.calls, containsAllInOrder(['start:t1', 'cancel:t1', 'stop']));
+    });
+
+    test('stopping the live card turns it off in the reminders', () async {
+      SharedPreferences.setMockInitialValues({});
+      final store = TripAlertsStore(notifications: FakeNotifications(), now: () => DateTime(2026, 12, 14, 9, 50));
+      await store.load();
+      await store.setReminders(trip: _trip('t1'), origin: _a, destination: _c, prefs: live, lang: 'en_US');
+      await store.stopOngoingTrip();
+      expect(store.isTripReminderActive('t1'), isTrue);
+      expect(store.reminderPrefs('t1')?.live, isFalse);
     });
 
     test('does not track a live card the service refused', () async {
@@ -286,8 +306,95 @@ void main() {
       final fake = FakeNotifications()..startResult = false;
       final store = TripAlertsStore(notifications: fake, now: () => DateTime(2026, 12, 14, 9, 50));
       await store.load();
-      expect(await store.startOngoingTrip(_trip('t1'), _a, _c, 'en_US'), isFalse);
+      expect(
+        await store.setReminders(trip: _trip('t1'), origin: _a, destination: _c, prefs: live, lang: 'en_US'),
+        isFalse,
+      );
       expect(store.hasActiveOngoingTrip, isFalse);
+    });
+
+    test('moves reminders when a ride is late and says so once', () async {
+      SharedPreferences.setMockInitialValues({});
+      final fake = FakeNotifications();
+      final now = DateTime(2026, 12, 14, 9, 30);
+      final store = TripAlertsStore(notifications: fake, now: () => now);
+      await store.load();
+      final trip = _trip('t1');
+      await store.setReminders(trip: trip, origin: _a, destination: _c, prefs: const ReminderPrefs(), lang: 'en_US');
+
+      // Same rides, first one now leaving 6 minutes late.
+      final late = _trip('other');
+      final l0 = late.legs[0];
+      late.legs[0] = TripLeg(
+        type: l0.type,
+        name: l0.name,
+        direction: l0.direction,
+        origin: TripStop(name: 'A', time: '10:00', date: '2026-12-14', track: '1', rtTime: '10:06'),
+        destination: TripStop(name: 'B', time: '10:20', date: '2026-12-14', track: '1', rtTime: '10:26'),
+        notes: '',
+      );
+      expect(await store.refresh((_) async => [_trip('x', dep: '10:10'), late], 'en_US'), 1);
+      expect(store.trackedTrips.single.trip.idx, 't1');
+      expect(store.trackedTrips.single.trip.legs.first.origin.rtTime, '10:06');
+      expect(fake.scheduled.first.at, DateTime(2026, 12, 14, 9, 56));
+      expect(fake.shown, hasLength(1));
+
+      // Nothing new: no second message.
+      expect(await store.refresh((_) async => [late], 'en_US'), 0);
+      expect(fake.shown, hasLength(1));
+    });
+  });
+
+  group('TripReminders.plan', () {
+    test('mentions the walk to the first stop and the change', () {
+      final trip = _trip('t1');
+      final walkFirst = TripProposal(
+        idx: 'w',
+        durationMin: 50,
+        depTime: '09:55',
+        arrTime: '10:45',
+        changes: 1,
+        legs: [
+          TripLeg(
+            type: 'WALK',
+            name: 'Walk',
+            direction: '',
+            origin: _stop('Home', '2026-12-14', '09:55'),
+            destination: _stop('A', '2026-12-14', '10:00'),
+            notes: '',
+          ),
+          ...trip.legs,
+        ],
+      );
+      final plan = TripReminders.plan(
+        trip: walkFirst,
+        origin: _a,
+        destination: _c,
+        prefs: const ReminderPrefs(),
+        now: DateTime(2026, 12, 14, 9, 0),
+        lang: 'en_US',
+      );
+      expect(plan.map((r) => r.kind), [ReminderKind.leave, ReminderKind.change, ReminderKind.arrive]);
+      expect(plan[0].at, DateTime(2026, 12, 14, 9, 45));
+      expect(plan[0].body, contains('5 min'));
+      expect(plan[1].at, DateTime(2026, 12, 14, 10, 18));
+    });
+
+    test('leaves out what has already happened', () {
+      final plan = TripReminders.plan(
+        trip: _trip('t1'),
+        origin: _a,
+        destination: _c,
+        prefs: const ReminderPrefs(),
+        now: DateTime(2026, 12, 14, 10, 30),
+        lang: 'en_US',
+      );
+      expect(plan.map((r) => r.kind), [ReminderKind.arrive]);
+    });
+
+    test('reads what older versions saved', () {
+      final p = ReminderPrefs.fromJson({'dep': false, 'depMin': 15, 'transfer': true, 'arr': false});
+      expect(p, const ReminderPrefs(leaveMinutes: 0, alight: true));
     });
   });
 

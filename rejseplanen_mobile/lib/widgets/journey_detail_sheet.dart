@@ -20,6 +20,7 @@ class JourneyDetailSheet extends StatefulWidget {
   static Future<void> show(BuildContext context, {required Departure departure, String? currentStation}) async {
     FocusManager.instance.primaryFocus?.unfocus();
     await showModalBottomSheet(
+      sheetAnimationStyle: AppTheme.sheetAnimation,
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

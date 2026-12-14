@@ -96,7 +96,7 @@ class _MainNavigationState extends State<MainNavigation> with SingleTickerProvid
       },
       child: Scaffold(
         extendBody: isLiquidGlass,
-        body: IndexedStack(index: _currentIndex, children: _screens),
+        body: _TabStack(index: _currentIndex, children: _screens),
         bottomNavigationBar: isLiquidGlass ? _buildLiquidGlassBar(context) : _buildMaterial3Bar(context),
       ),
     );
@@ -349,4 +349,94 @@ class _GlassPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _GlassPainter oldDelegate) => oldDelegate.isDark != isDark;
+}
+
+/// Keeps every tab alive like an IndexedStack, and moves between them the
+/// way iOS moves between related views: the new tab fades in while sliding a
+/// short way in from the side of its button, on an ease-out curve, and the
+/// old one fades away a little faster.
+class _TabStack extends StatefulWidget {
+  final int index;
+  final List<Widget> children;
+
+  const _TabStack({required this.index, required this.children});
+
+  @override
+  State<_TabStack> createState() => _TabStackState();
+}
+
+class _TabStackState extends State<_TabStack> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 340),
+    value: 1,
+  );
+  late final Animation<double> _in = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
+  late final Animation<double> _out = CurvedAnimation(
+    parent: _controller,
+    curve: const Interval(0, 0.55, curve: Curves.easeInCubic),
+  );
+  int? _previous;
+  int _direction = 1;
+
+  @override
+  void didUpdateWidget(_TabStack old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index) {
+      _previous = old.index;
+      _direction = widget.index > old.index ? 1 : -1;
+      _controller.forward(from: 0).whenCompleteOrCancel(() {
+        if (mounted) setState(() => _previous = null);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    return Stack(
+      fit: StackFit.expand,
+      children: [for (var i = 0; i < widget.children.length; i++) _layer(i, reduceMotion)],
+    );
+  }
+
+  Widget _layer(int i, bool reduceMotion) {
+    final current = i == widget.index;
+    final leaving = i == _previous && _controller.isAnimating;
+    final Animation<double> opacity;
+    final Animation<Offset> offset;
+    if (reduceMotion || (!current && !leaving)) {
+      opacity = kAlwaysCompleteAnimation;
+      offset = const AlwaysStoppedAnimation(Offset.zero);
+    } else if (current) {
+      opacity = _in;
+      offset = Tween(begin: Offset(0.05 * _direction, 0), end: Offset.zero).animate(_in);
+    } else {
+      opacity = ReverseAnimation(_out);
+      offset = Tween(begin: Offset.zero, end: Offset(-0.03 * _direction, 0)).animate(_out);
+    }
+    // The same widget structure for every state keeps each tab's state.
+    return KeyedSubtree(
+      key: ValueKey(i),
+      child: Offstage(
+        offstage: !current && !leaving,
+        child: TickerMode(
+          enabled: current || leaving,
+          child: IgnorePointer(
+            ignoring: !current,
+            child: FadeTransition(
+              opacity: opacity,
+              child: SlideTransition(position: offset, child: widget.children[i]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

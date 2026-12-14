@@ -66,7 +66,11 @@ class _TripCardState extends State<TripCard> {
     // a second look (a tight change, an active reminder, the suggestion).
     final facts = <InlineSpan>[
       TextSpan(
-        text: changes == 0 ? I18n.t(context, "trip_direct") : I18n.t(context, "trip_changes_n", {"n": "$changes"}),
+        text: switch (changes) {
+          0 => I18n.t(context, "trip_direct"),
+          1 => I18n.t(context, "trip_changes_1"),
+          _ => I18n.t(context, "trip_changes_n", {"n": "$changes"}),
+        },
       ),
       if (riskVisible)
         TextSpan(
@@ -147,132 +151,144 @@ class _TripCardState extends State<TripCard> {
                 ],
               ),
 
-              // Expandable Detail Timeline
-              if (_expanded) ...[
-                const Padding(padding: EdgeInsets.symmetric(vertical: 14.0), child: Divider()),
-                // How the journey time splits between rides and walks.
-                if (legSegments.isNotEmpty) ...[
-                  _buildLegProportionBar(context, legSegments),
-                  const SizedBox(height: 16),
-                ],
-                for (int i = 0; i < trip.legs.length; i++) ...[
-                  TripLegDetail(key: ValueKey(i), leg: trip.legs[i]),
-                  // Show transfer buffer pill between motorized legs
-                  for (final tr in risk.transfers)
-                    if (tr.fromLegIndex == i) _buildInlineTransferBanner(context, tr),
-                ],
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    // 1. Unified Trip Reminders & Live Status Sheet
-                    _ActionTile(
-                      icon: hasAlert ? CupertinoIcons.bell_fill : CupertinoIcons.bell,
-                      label: hasAlert ? I18n.t(context, "trip_reminder_active") : I18n.t(context, "trip_reminder_btn"),
-                      active: hasAlert,
-                      onTap: () {
-                        widget.onTripSelected?.call();
-                        TripReminderSheet.show(
-                          context,
-                          trip: widget.trip,
-                          origin: widget.origin,
-                          destination: widget.destination,
-                        );
-                      },
-                    ),
+              // Expandable detail timeline, unfolding with an ease-out curve.
+              AnimatedSize(
+                duration: const Duration(milliseconds: 340),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: !_expanded
+                    ? const SizedBox(width: double.infinity)
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(padding: EdgeInsets.symmetric(vertical: 14.0), child: Divider()),
+                          // How the journey time splits between rides and walks.
+                          if (legSegments.isNotEmpty) ...[
+                            _buildLegProportionBar(context, legSegments),
+                            const SizedBox(height: 16),
+                          ],
+                          for (int i = 0; i < trip.legs.length; i++) ...[
+                            TripLegDetail(key: ValueKey(i), leg: trip.legs[i]),
+                            // Show transfer buffer pill between motorized legs
+                            for (final tr in risk.transfers)
+                              if (tr.fromLegIndex == i) _buildInlineTransferBanner(context, tr),
+                          ],
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              // 1. Unified Trip Reminders & Live Status Sheet
+                              _ActionTile(
+                                icon: hasAlert ? CupertinoIcons.bell_fill : CupertinoIcons.bell,
+                                label: hasAlert
+                                    ? I18n.t(context, "trip_reminder_active")
+                                    : I18n.t(context, "trip_reminder_btn"),
+                                active: hasAlert,
+                                onTap: () {
+                                  widget.onTripSelected?.call();
+                                  TripReminderSheet.show(
+                                    context,
+                                    trip: widget.trip,
+                                    origin: widget.origin,
+                                    destination: widget.destination,
+                                  );
+                                },
+                              ),
 
-                    // 2. Copy Trip Summary
-                    _ActionTile(
-                      icon: CupertinoIcons.doc_on_doc,
-                      label: I18n.t(context, "trip_share_btn"),
-                      onTap: () async {
-                        widget.onTripSelected?.call();
-                        final text = TripAnalysis.formatTripShareText(
-                          context: context,
-                          trip: widget.trip,
-                          origin: widget.origin,
-                          destination: widget.destination,
-                        );
-                        await Clipboard.setData(ClipboardData(text: text));
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(I18n.t(context, "trip_share_copied")),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        }
-                      },
-                    ),
-
-                    // 5. Add to Calendar
-                    _ActionTile(
-                      icon: CupertinoIcons.calendar_badge_plus,
-                      label: I18n.t(context, "trip_add_calendar"),
-                      onTap: () async {
-                        widget.onTripSelected?.call();
-                        final ok = await CalendarService.addTripToCalendar(
-                          trip: widget.trip,
-                          origin: widget.origin,
-                          destination: widget.destination,
-                          lang: config.effectiveLanguage,
-                        );
-                        if (context.mounted) {
-                          if (ok) {
-                            ScaffoldMessenger.of(
-                              context,
-                            ).showSnackBar(SnackBar(content: Text(I18n.t(context, "trip_calendar_success"))));
-                          } else {
-                            final permDenied = await CalendarService.isPermanentlyDenied();
-                            if (context.mounted) {
-                              if (permDenied) {
-                                showDialog(
-                                  context: context,
-                                  builder: (ctx) => AlertDialog(
-                                    title: Text(I18n.t(ctx, "trip_calendar_perm_title")),
-                                    content: Text(I18n.t(ctx, "trip_calendar_perm_body")),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Navigator.pop(ctx),
-                                        child: Text(I18n.t(ctx, "common_cancel")),
+                              // 2. Copy Trip Summary
+                              _ActionTile(
+                                icon: CupertinoIcons.doc_on_doc,
+                                label: I18n.t(context, "trip_share_btn"),
+                                onTap: () async {
+                                  widget.onTripSelected?.call();
+                                  final text = TripAnalysis.formatTripShareText(
+                                    context: context,
+                                    trip: widget.trip,
+                                    origin: widget.origin,
+                                    destination: widget.destination,
+                                  );
+                                  await Clipboard.setData(ClipboardData(text: text));
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(I18n.t(context, "trip_share_copied")),
+                                        behavior: SnackBarBehavior.floating,
                                       ),
-                                      FilledButton(
-                                        onPressed: () async {
-                                          Navigator.pop(ctx);
-                                          await openAppSettings();
-                                        },
-                                        child: Text(I18n.t(ctx, "trip_calendar_open_settings")),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              } else {
-                                ScaffoldMessenger.of(
-                                  context,
-                                ).showSnackBar(SnackBar(content: Text(I18n.t(context, "trip_calendar_error"))));
-                              }
-                            }
-                          }
-                        }
-                      },
-                    ),
+                                    );
+                                  }
+                                },
+                              ),
 
-                    // 6. Save to Favorites
-                    _ActionTile(
-                      icon: CupertinoIcons.star,
-                      label: I18n.t(context, "trip_save_fav"),
-                      onTap: () {
-                        context.read<FavoritesStore>().addFavoriteTrip(widget.origin, widget.destination);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(I18n.t(context, "saved_to_fav")),
-                            duration: const Duration(seconds: 2),
+                              // 5. Add to Calendar
+                              _ActionTile(
+                                icon: CupertinoIcons.calendar_badge_plus,
+                                label: I18n.t(context, "trip_add_calendar"),
+                                onTap: () async {
+                                  widget.onTripSelected?.call();
+                                  final ok = await CalendarService.addTripToCalendar(
+                                    trip: widget.trip,
+                                    origin: widget.origin,
+                                    destination: widget.destination,
+                                    lang: config.effectiveLanguage,
+                                  );
+                                  if (context.mounted) {
+                                    if (ok) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(SnackBar(content: Text(I18n.t(context, "trip_calendar_success"))));
+                                    } else {
+                                      final permDenied = await CalendarService.isPermanentlyDenied();
+                                      if (context.mounted) {
+                                        if (permDenied) {
+                                          showDialog(
+                                            context: context,
+                                            builder: (ctx) => AlertDialog(
+                                              title: Text(I18n.t(ctx, "trip_calendar_perm_title")),
+                                              content: Text(I18n.t(ctx, "trip_calendar_perm_body")),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () => Navigator.pop(ctx),
+                                                  child: Text(I18n.t(ctx, "common_cancel")),
+                                                ),
+                                                FilledButton(
+                                                  onPressed: () async {
+                                                    Navigator.pop(ctx);
+                                                    await openAppSettings();
+                                                  },
+                                                  child: Text(I18n.t(ctx, "trip_calendar_open_settings")),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        } else {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(content: Text(I18n.t(context, "trip_calendar_error"))),
+                                          );
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                              ),
+
+                              // 6. Save to Favorites
+                              _ActionTile(
+                                icon: CupertinoIcons.star,
+                                label: I18n.t(context, "trip_save_fav"),
+                                onTap: () {
+                                  context.read<FavoritesStore>().addFavoriteTrip(widget.origin, widget.destination);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(I18n.t(context, "saved_to_fav")),
+                                      duration: const Duration(seconds: 2),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
                           ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ],
+                        ],
+                      ),
+              ),
             ],
           ),
         ),

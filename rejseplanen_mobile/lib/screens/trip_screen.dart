@@ -14,11 +14,11 @@ import '../widgets/station_picker.dart';
 import '../widgets/trip_card.dart';
 import '../widgets/data_status_banner.dart';
 import '../widgets/suggested_routes.dart';
-import '../theme/status_palette.dart';
 import '../state/navigation_controller.dart';
 import '../widgets/settings_action.dart';
 import '../widgets/home_work_bar.dart';
 import '../widgets/ios.dart';
+import '../widgets/upcoming_reminders.dart';
 import '../theme/app_theme.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show
@@ -275,13 +275,13 @@ class _TripScreenState extends State<TripScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final habits = context.watch<HabitsStore>();
-    final alerts = context.watch<TripAlertsStore>();
     final displayedTrips = _trips.where(_tripMatchesFilters).toList();
     final scoredTrips = habits.smartService.scoreProposals(displayedTrips);
     if (_sortBySmartRank) {
       scoredTrips.sort((a, b) => b.score.compareTo(a.score));
     }
 
+    final alerts = context.watch<TripAlertsStore>();
     return Scaffold(
       appBar: LargeTitleAppBar(title: Text(I18n.t(context, "trip_title")), actions: const [SettingsAction()]),
       body: RefreshIndicator(
@@ -297,46 +297,27 @@ class _TripScreenState extends State<TripScreen> {
           child: ListView(
             padding: const EdgeInsets.only(bottom: 100),
             children: [
-              // Trip shown in the notification shade right now.
-              if (alerts.hasActiveOngoingTrip && alerts.activeOngoingTrip != null)
-                GroupedSection(
-                  margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  children: [
-                    GroupedRow(
-                      leading: RowIcon(
-                        CupertinoIcons.location_fill,
-                        color: Colors.white,
-                        background: StatusPalette.of(context).good,
-                      ),
-                      title: Text(
-                        "${alerts.activeOngoingOrigin?.name} → ${alerts.activeOngoingDest?.name}",
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      subtitle: Text(
-                        "${I18n.t(context, "trip_ongoing_banner_title")} · ${alerts.activeOngoingTrip?.depTime}\u2009\u2013\u2009${alerts.activeOngoingTrip?.arrTime}",
-                      ),
-                      trailing: CircleIconButton(
-                        icon: CupertinoIcons.xmark,
-                        size: 30,
-                        tooltip: I18n.t(context, "trip_ongoing_stop"),
-                        onPressed: () async {
-                          await alerts.stopOngoingTrip();
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(
-                              context,
-                            ).showSnackBar(SnackBar(content: Text(I18n.t(context, "trip_ongoing_stopped_snack"))));
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                ),
+              // Trips with reminders, and the trip shown live in the notification shade.
+              // Only in the list when there is something to show: a zero-height first
+              // item would not be built again after scrolling back up.
+              if (alerts.trackedTrips.isNotEmpty || alerts.hasActiveOngoingTrip) const UpcomingReminders(),
 
               // Search card: full form while editing, one summary line once results show.
               AnimatedSize(
-                duration: const Duration(milliseconds: 200),
+                duration: const Duration(milliseconds: 360),
+                curve: Curves.easeOutCubic,
                 alignment: Alignment.topCenter,
-                child: _collapsed ? _buildSearchSummary(context) : _buildSearchForm(context),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 240),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  layoutBuilder: (current, previous) =>
+                      Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
+                  child: KeyedSubtree(
+                    key: ValueKey(_collapsed),
+                    child: _collapsed ? _buildSearchSummary(context) : _buildSearchForm(context),
+                  ),
+                ),
               ),
 
               // Recommendations vs Results
@@ -409,17 +390,21 @@ class _TripScreenState extends State<TripScreen> {
                       ],
                     ),
                   ),
-                  for (final item in scoredTrips)
-                    TripCard(
-                      trip: item.trip,
-                      origin: _origin,
-                      destination: _destination,
-                      isSmartPick: item.isSmartPick,
-                      smartReasonKey: item.reasonKey,
-                      transferRisk: item.transferRisk,
-                      onTripSelected: () {
-                        habits.recordTripChoice(_origin, _destination, item.trip, displayedTrips);
-                      },
+                  for (final (i, item) in scoredTrips.indexed)
+                    EntranceTransition(
+                      key: ValueKey(item.trip.idx),
+                      index: i,
+                      child: TripCard(
+                        trip: item.trip,
+                        origin: _origin,
+                        destination: _destination,
+                        isSmartPick: item.isSmartPick,
+                        smartReasonKey: item.reasonKey,
+                        transferRisk: item.transferRisk,
+                        onTripSelected: () {
+                          habits.recordTripChoice(_origin, _destination, item.trip, displayedTrips);
+                        },
+                      ),
                     ),
                 ] else if (!_isLoading && !(_lastResult?.hasFailure ?? false)) ...[
                   Center(
@@ -492,6 +477,7 @@ class _TripScreenState extends State<TripScreen> {
             _selectedTime.minute,
           );
     await showModalBottomSheet<void>(
+      sheetAnimationStyle: AppTheme.sheetAnimation,
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => StatefulBuilder(
@@ -579,6 +565,7 @@ class _TripScreenState extends State<TripScreen> {
   Future<void> _openModesSheet() async {
     final before = (_filterTrain, _filterStog, _filterMetro, _filterBus);
     await showModalBottomSheet<void>(
+      sheetAnimationStyle: AppTheme.sheetAnimation,
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => StatefulBuilder(

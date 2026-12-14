@@ -103,6 +103,7 @@ class _StationMapScreenState extends State<StationMapScreen> {
   void _openStop(Station s) {
     final favorites = context.read<FavoritesStore>();
     showModalBottomSheet<void>(
+      sheetAnimationStyle: AppTheme.sheetAnimation,
       context: context,
       showDragHandle: true,
       builder: (sheet) => SafeArea(

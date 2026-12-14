@@ -12,12 +12,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/config/app_config.dart';
 import 'package:mobile/models/station.dart';
+import 'package:mobile/models/trip.dart';
+import 'package:mobile/services/notification_service.dart';
+import 'package:mobile/services/trip_reminders.dart';
 import 'package:mobile/i18n/translations.dart';
 import 'package:mobile/screens/main_navigation.dart';
 import 'package:mobile/screens/settings_screen.dart';
 import 'package:mobile/widgets/station_picker.dart';
 import 'package:mobile/widgets/transit_badge.dart';
 import 'package:mobile/widgets/trip_card.dart';
+import 'package:mobile/widgets/ios.dart';
+import 'package:mobile/widgets/upcoming_reminders.dart';
+import 'package:mobile/screens/trip_screen.dart';
 import 'package:mobile/services/api_client.dart';
 import 'package:mobile/state/favorites_store.dart';
 import 'package:mobile/state/habits_store.dart';
@@ -77,7 +83,7 @@ void main() {
     config.setLanguage(lang);
     final favorites = FavoritesStore();
     final habits = HabitsStore();
-    final alerts = TripAlertsStore();
+    final alerts = TripAlertsStore(notifications: _QuietNotifications());
     await tester.runAsync(() async {
       await favorites.load();
       await habits.load();
@@ -167,6 +173,16 @@ void main() {
     await shot('6_reminder');
     navKey.currentState!.pop();
     await settle();
+    final shown = tester.widget<TripCard>(find.byType(TripCard).first);
+    await tester.runAsync(
+      () => alerts.setReminders(
+        trip: shown.trip,
+        origin: shown.origin,
+        destination: shown.destination,
+        prefs: const ReminderPrefs(),
+        lang: lang,
+      ),
+    );
     unawaited(StationPickerModal.show(navKey.currentContext!, title: I18n.tr('trip_dest', lang)));
     await shot('7_picker');
     navKey.currentState!.pop();
@@ -177,5 +193,38 @@ void main() {
     navKey.currentState!.pop();
     unawaited(navKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())));
     await shot('9_settings');
+    navKey.currentState!.pop();
+    nav.select(AppTab.trip);
+    await settle();
+    tester
+        .state<ScrollableState>(find.descendant(of: find.byType(TripScreen), matching: find.byType(Scrollable)).first)
+        .position
+        .jumpTo(0);
+    await shot('10_upcoming');
+    await tester.tap(find.descendant(of: find.byType(UpcomingReminders), matching: find.byType(GroupedRow)).first);
+    await shot('11_reminder_set');
   }, timeout: const Timeout(Duration(minutes: 3)));
+}
+
+/// Records nothing and shows nothing: the screenshots only need the state.
+class _QuietNotifications implements NotificationService {
+  @override
+  Future<void> scheduleReminders(List<PlannedReminder> reminders, {String lang = 'en_US'}) async {}
+
+  @override
+  Future<void> cancelTripReminders(TripProposal trip, {Station? origin, Station? destination}) async {}
+
+  @override
+  Future<bool> startOngoingTrip({
+    required TripProposal trip,
+    required Station origin,
+    required Station destination,
+    required String lang,
+  }) async => true;
+
+  @override
+  Future<void> stopOngoingTrip() async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

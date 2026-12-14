@@ -360,3 +360,91 @@ class SwitchRow extends StatelessWidget {
     );
   }
 }
+
+/// Fades and lifts its child into place when it first appears; items of a
+/// list arrive one after another by [index]. Uses an ease-out curve, as
+/// iOS does for content that appears.
+class EntranceTransition extends StatefulWidget {
+  final int index;
+  final Widget child;
+
+  const EntranceTransition({super.key, this.index = 0, required this.child});
+
+  @override
+  State<EntranceTransition> createState() => _EntranceTransitionState();
+}
+
+class _EntranceTransitionState extends State<EntranceTransition> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _curve;
+
+  @override
+  void initState() {
+    super.initState();
+    // Later items wait a little longer, up to a short limit.
+    final delay = 40 * widget.index.clamp(0, 6);
+    _controller = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: 380 + delay),
+    );
+    final start = delay / (380 + delay);
+    _curve = CurvedAnimation(
+      parent: _controller,
+      curve: Interval(start, 1, curve: Curves.easeOutCubic),
+    );
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _curve,
+      child: SlideTransition(
+        position: Tween(begin: const Offset(0, 0.08), end: Offset.zero).animate(_curve),
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Cross-fades between two versions of a part of a page (for example the
+/// lists behind a segmented control), with a small sideways shift in the
+/// direction of travel.
+class SwitchTransition extends StatelessWidget {
+  final Object valueKey;
+  final Widget child;
+
+  /// 1 when moving to a later segment, -1 to an earlier one.
+  final int direction;
+
+  const SwitchTransition({super.key, required this.valueKey, required this.child, this.direction = 1});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      reverseDuration: const Duration(milliseconds: 160),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
+      transitionBuilder: (child, animation) {
+        final incoming = child.key == ValueKey(valueKey);
+        final dx = 0.04 * direction * (incoming ? 1 : -1);
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween(begin: Offset(dx, 0), end: Offset.zero).animate(animation),
+            child: child,
+          ),
+        );
+      },
+      child: KeyedSubtree(key: ValueKey(valueKey), child: child),
+    );
+  }
+}

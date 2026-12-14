@@ -18,6 +18,7 @@ class StationPickerModal extends StatefulWidget {
 
   static Future<Station?> show(BuildContext context, {required String title}) {
     return showModalBottomSheet<Station>(
+      sheetAnimationStyle: AppTheme.sheetAnimation,
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

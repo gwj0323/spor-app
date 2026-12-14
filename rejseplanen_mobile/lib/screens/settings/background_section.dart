@@ -40,6 +40,10 @@ class BackgroundSection extends StatelessWidget {
                 }
               : null,
         ),
+        GroupedRow(
+          title: Text(I18n.t(context, "reminder_test_btn"), style: TextStyle(color: theme.colorScheme.primary)),
+          onTap: () => _sendTest(context),
+        ),
         if (isAndroid)
           GroupedRow(
             title: Text(I18n.t(context, "settings_widget_station")),
@@ -50,5 +54,18 @@ class BackgroundSection extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  Future<void> _sendTest(BuildContext context) async {
+    final notifications = NotificationService();
+    final title = I18n.t(context, "reminder_test_title");
+    final body = I18n.t(context, "reminder_test_body");
+    final sent = I18n.t(context, "reminder_test_sent");
+    final denied = I18n.t(context, "reminder_perm_banner_title");
+    final messenger = ScaffoldMessenger.of(context);
+    var granted = await notifications.areNotificationsEnabled();
+    if (!granted) granted = await notifications.requestPermission();
+    if (granted) await notifications.showInstantNotification(id: 999, title: title, body: body);
+    messenger.showSnackBar(SnackBar(content: Text(granted ? sent : denied), duration: const Duration(seconds: 2)));
   }
 }

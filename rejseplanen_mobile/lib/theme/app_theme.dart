@@ -96,6 +96,13 @@ class AppTheme {
   /// Corner radius for cards and grouped sections.
   static const double cardRadius = 22;
 
+  /// Sheets rise quickly and settle softly, like iOS sheets.
+  static const AnimationStyle sheetAnimation = AnimationStyle(
+    duration: Duration(milliseconds: 420),
+    reverseDuration: Duration(milliseconds: 260),
+    curve: Curves.easeOutQuart,
+  );
+
   /// The tint is used only for interactive elements and the selected tab.
   static ThemeData build(Color accent, Brightness brightness, {String? fontFamily, List<String>? fontFamilyFallback}) {
     final dark = brightness == Brightness.dark;
@@ -346,7 +353,7 @@ class AppTheme {
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
         },
       ),

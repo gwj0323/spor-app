@@ -19,6 +19,7 @@ class FavoritesScreen extends StatefulWidget {
 
 class _FavoritesScreenState extends State<FavoritesScreen> {
   int _segment = 0;
+  int _direction = 1;
 
   @override
   Widget build(BuildContext context) {
@@ -47,13 +48,17 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   1: Text(I18n.t(context, "fav_trips_title")),
                   2: Text(I18n.t(context, "fav_history_title")),
                 },
-                onValueChanged: (v) => setState(() => _segment = v ?? 0),
+                onValueChanged: (v) => setState(() {
+                  final next = v ?? 0;
+                  _direction = next >= _segment ? 1 : -1;
+                  _segment = next;
+                }),
               ),
             ),
           ),
         ),
       ),
-      body: body,
+      body: SwitchTransition(valueKey: _segment, direction: _direction, child: body),
     );
   }
 
