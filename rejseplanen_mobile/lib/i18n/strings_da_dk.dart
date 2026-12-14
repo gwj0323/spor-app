@@ -378,4 +378,9 @@ const Map<String, String> daDK = {
   // Nearby departures
   "board_nearby": "Afgange i nærheden",
   "board_nearby_title": "{count} stoppesteder i nærheden",
+
+  // Map
+  "map_title": "Stoppestedskort",
+  "map_show_board": "Vis afgange",
+  "map_search_here": "Søg i dette område",
 };

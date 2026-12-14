@@ -13,6 +13,7 @@ import '../widgets/data_status_banner.dart';
 import '../widgets/settings_action.dart';
 import '../services/api/hafas_parser.dart';
 import '../services/nearby_board.dart';
+import 'station_map_screen.dart';
 import '../i18n/translations.dart';
 import '../widgets/station_picker.dart';
 import '../widgets/transit_badge.dart';
@@ -371,11 +372,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                       case "auto":
                         _toggleAutoRefresh(!_autoRefresh);
                       case "map":
-                        LocationService.openInMaps(
-                          _currentStation.lat,
-                          _currentStation.lon,
-                          name: _currentStation.name,
-                        );
+                        StationMapScreen.show(context, center: _nearbyMode ? null : _currentStation);
                       case "settings":
                         openSettings(context);
                     }
@@ -395,7 +392,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                         value: "map",
                         child: ListTile(
                           leading: const Icon(Icons.map_outlined),
-                          title: Text(I18n.t(context, "station_open_in_maps")),
+                          title: Text(I18n.t(context, "map_title")),
                         ),
                       ),
                     PopupMenuItem(

@@ -379,4 +379,9 @@ const Map<String, String> enUS = {
   // Nearby departures
   "board_nearby": "Nearby departures",
   "board_nearby_title": "{count} stops nearby",
+
+  // Map
+  "map_title": "Stop map",
+  "map_show_board": "Show departures",
+  "map_search_here": "Search this area",
 };

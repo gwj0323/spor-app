@@ -374,4 +374,9 @@ const Map<String, String> zhCN = {
   // Nearby departures
   "board_nearby": "附近发车",
   "board_nearby_title": "附近 {count} 个站",
+
+  // Map
+  "map_title": "车站地图",
+  "map_show_board": "查看发车",
+  "map_search_here": "搜索此区域",
 };
