@@ -12,7 +12,7 @@ import '../services/api_client.dart';
 /// Favorites, learned habits and trip alerts live in their own stores
 /// (see lib/state/) so that changing one does not rebuild every screen.
 class AppConfig extends ChangeNotifier implements ApiCredentials {
-  static const String appVersion = '1.3.0';
+  static const String appVersion = '1.4.0';
   static const int appBuildNumber = 27;
   static const String androidPackageName = 'com.spor.mobile';
   static const String googlePlayUrl = 'https://play.google.com/store/apps/details?id=$androidPackageName';
