@@ -14,6 +14,7 @@ import '../widgets/station_picker.dart';
 import '../widgets/trip_card.dart';
 import '../widgets/data_status_banner.dart';
 import '../widgets/suggested_routes.dart';
+import '../theme/status_palette.dart';
 
 class TripScreen extends StatefulWidget {
   final Station? initialOrigin;
@@ -261,7 +262,7 @@ class _TripScreenState extends State<TripScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                 decoration: BoxDecoration(
-                                  color: Colors.green.shade700,
+                                  color: StatusPalette.of(context).good,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: const Text(
@@ -280,7 +281,7 @@ class _TripScreenState extends State<TripScreen> {
                           const SizedBox(height: 1),
                           Text(
                             I18n.t(context, "trip_ongoing_banner_desc"),
-                            style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                            style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                         ],
                       ),
@@ -330,7 +331,9 @@ class _TripScreenState extends State<TripScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                                   decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+                                    border: Border.all(
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                                    ),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Row(
@@ -350,7 +353,10 @@ class _TripScreenState extends State<TripScreen> {
                                                   Expanded(
                                                     child: Text(
                                                       I18n.t(context, "station_locating"),
-                                                      style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                                                      style: TextStyle(
+                                                        fontSize: 13,
+                                                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                                      ),
                                                       overflow: TextOverflow.ellipsis,
                                                     ),
                                                   ),
@@ -364,7 +370,7 @@ class _TripScreenState extends State<TripScreen> {
                                                   fontWeight: FontWeight.w600,
                                                   color: _origin.name.isNotEmpty
                                                       ? theme.colorScheme.onSurface
-                                                      : Colors.grey.shade500,
+                                                      : Theme.of(context).colorScheme.onSurfaceVariant,
                                                 ),
                                                 overflow: TextOverflow.ellipsis,
                                               ),
@@ -392,12 +398,14 @@ class _TripScreenState extends State<TripScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                                   decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+                                    border: Border.all(
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                                    ),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Row(
                                     children: [
-                                      const Icon(Icons.location_on, size: 18, color: Colors.red),
+                                      Icon(Icons.location_on, size: 18, color: StatusPalette.of(context).bad),
                                       const SizedBox(width: 10),
                                       Expanded(
                                         child: Text(
@@ -410,7 +418,7 @@ class _TripScreenState extends State<TripScreen> {
                                                 : FontWeight.normal,
                                             color: _destination.name.isNotEmpty
                                                 ? theme.colorScheme.onSurface
-                                                : Colors.grey.shade500,
+                                                : Theme.of(context).colorScheme.onSurfaceVariant,
                                           ),
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -421,9 +429,13 @@ class _TripScreenState extends State<TripScreen> {
                                           onTap: () {
                                             setState(() => _destination = Station(id: "", name: ""));
                                           },
-                                          child: const Padding(
+                                          child: Padding(
                                             padding: EdgeInsets.all(4.0),
-                                            child: Icon(Icons.clear, size: 18, color: Colors.grey),
+                                            child: Icon(
+                                              Icons.clear,
+                                              size: 18,
+                                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                            ),
                                           ),
                                         ),
                                     ],
@@ -585,7 +597,7 @@ class _TripScreenState extends State<TripScreen> {
                       const SizedBox(width: 8),
                       Text(
                         I18n.t(context, "trip_results_count", {"count": "${scoredTrips.length}"}),
-                        style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                       ),
                       const Spacer(),
                       FilterChip(
@@ -623,9 +635,12 @@ class _TripScreenState extends State<TripScreen> {
                     padding: const EdgeInsets.all(32.0),
                     child: Column(
                       children: [
-                        Icon(Icons.directions_subway_outlined, size: 48, color: Colors.grey.shade400),
+                        Icon(Icons.directions_subway_outlined, size: 48, color: Theme.of(context).colorScheme.outline),
                         const SizedBox(height: 8),
-                        Text(I18n.t(context, "trip_no_results"), style: TextStyle(color: Colors.grey.shade600)),
+                        Text(
+                          I18n.t(context, "trip_no_results"),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        ),
                       ],
                     ),
                   ),

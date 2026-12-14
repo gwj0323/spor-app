@@ -14,6 +14,7 @@ import '../i18n/translations.dart';
 import '../widgets/station_picker.dart';
 import '../widgets/transit_badge.dart';
 import '../widgets/journey_detail_sheet.dart';
+import '../theme/status_palette.dart';
 
 class BoardScreen extends StatefulWidget {
   final Station? initialStation;
@@ -262,7 +263,11 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
             tooltip: I18n.t(context, "board_auto_refresh"),
             onPressed: () => _toggleAutoRefresh(!_autoRefresh),
           ),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => _fetchBoard()),
+          IconButton(
+            tooltip: I18n.t(context, "a11y_refresh"),
+            icon: const Icon(Icons.refresh),
+            onPressed: () => _fetchBoard(),
+          ),
         ],
         bottom: TabBar(
           controller: _tabController,
@@ -300,7 +305,9 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
                           decoration: BoxDecoration(
                             color: theme.scaffoldBackgroundColor,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: Colors.grey.withValues(alpha: 0.25)),
+                            border: Border.all(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.25),
+                            ),
                           ),
                           child: Row(
                             children: [
@@ -313,7 +320,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                              Icon(Icons.arrow_drop_down, color: Theme.of(context).colorScheme.onSurfaceVariant),
                             ],
                           ),
                         ),
@@ -377,7 +384,11 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
                           children: [
                             Text(
                               "${I18n.t(context, 'board_smart_stations')}:",
-                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.grey.shade600),
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              ),
                             ),
                             const SizedBox(width: 6),
                             for (final pred in smartStations)
@@ -475,24 +486,25 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
   }
 
   Widget _buildBoardTile(BuildContext context, Departure item) {
-    Color statusColor = Colors.green.shade700;
+    final palette = StatusPalette.of(context);
+    Color statusColor = palette.good;
     String statusText = I18n.t(context, "status_ontime");
 
     if (item.isCancelled) {
-      statusColor = Colors.red;
+      statusColor = palette.bad;
       statusText = I18n.t(context, "status_cancelled");
     } else if (item.isPartCancelled) {
-      statusColor = Colors.red;
+      statusColor = palette.bad;
       statusText = I18n.t(context, "status_part_cancelled");
     } else if (!item.hasRealtime) {
       // No prognosis from the API: we do not know whether it is on time.
       statusColor = Theme.of(context).colorScheme.onSurfaceVariant;
       statusText = I18n.t(context, "status_scheduled");
     } else if (item.isDelayed) {
-      statusColor = Colors.red;
+      statusColor = palette.bad;
       statusText = "+${item.delay}m";
     } else if (item.delay > 0) {
-      statusColor = Colors.orange;
+      statusColor = palette.warn;
       statusText = "+${item.delay}m";
     }
 
@@ -501,7 +513,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
       onTap: () {
         JourneyDetailSheet.show(context, departure: item, currentStation: _currentStation.name);
       },
-      trailing: const Icon(Icons.chevron_right, size: 20, color: Colors.grey),
+      trailing: Icon(Icons.chevron_right, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
       leading: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 40, maxWidth: 84),
         child: Align(
@@ -568,7 +580,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
             Expanded(
               child: Text(
                 item.messages,
-                style: TextStyle(fontSize: 11, color: Colors.orange.shade800),
+                style: TextStyle(fontSize: 11, color: StatusPalette.of(context).warn),
                 overflow: TextOverflow.ellipsis,
               ),
             ),

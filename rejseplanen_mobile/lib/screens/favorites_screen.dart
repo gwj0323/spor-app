@@ -43,7 +43,10 @@ class FavoritesScreen extends StatelessWidget {
   Widget _buildStationsList(BuildContext context, FavoritesStore config) {
     if (config.favoriteStations.isEmpty) {
       return Center(
-        child: Text(I18n.t(context, "fav_empty"), style: TextStyle(color: Colors.grey.shade600)),
+        child: Text(
+          I18n.t(context, "fav_empty"),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
       );
     }
 
@@ -68,7 +71,8 @@ class FavoritesScreen extends StatelessWidget {
                 },
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline, color: Colors.grey),
+                tooltip: I18n.t(context, "a11y_remove_favorite"),
+                icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 onPressed: () => config.removeFavoriteStation(station.id),
               ),
             ],
@@ -84,7 +88,10 @@ class FavoritesScreen extends StatelessWidget {
   Widget _buildTripsList(BuildContext context, FavoritesStore config) {
     if (config.favoriteTrips.isEmpty) {
       return Center(
-        child: Text(I18n.t(context, "fav_empty"), style: TextStyle(color: Colors.grey.shade600)),
+        child: Text(
+          I18n.t(context, "fav_empty"),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
       );
     }
 
@@ -101,7 +108,8 @@ class FavoritesScreen extends StatelessWidget {
           leading: const Icon(Icons.route, color: Colors.blue),
           title: Text("${orig.name} → ${dest.name}", style: const TextStyle(fontWeight: FontWeight.w600)),
           trailing: IconButton(
-            icon: const Icon(Icons.delete_outline, color: Colors.grey),
+            tooltip: I18n.t(context, "a11y_remove_favorite"),
+            icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.onSurfaceVariant),
             onPressed: () => config.removeFavoriteTrip(i),
           ),
           onTap: () {
@@ -119,7 +127,10 @@ class FavoritesScreen extends StatelessWidget {
   Widget _buildHistoryList(BuildContext context, FavoritesStore config) {
     if (config.recentStations.isEmpty) {
       return Center(
-        child: Text(I18n.t(context, "fav_history_empty"), style: TextStyle(color: Colors.grey.shade600)),
+        child: Text(
+          I18n.t(context, "fav_history_empty"),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
       );
     }
 
@@ -150,7 +161,7 @@ class FavoritesScreen extends StatelessWidget {
                 title: Text(station.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: Text(
                   station.desc ?? (station.distance != null ? station.distance! : "ID: ${station.id}"),
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                 ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -163,7 +174,8 @@ class FavoritesScreen extends StatelessWidget {
                       },
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, size: 16, color: Colors.grey),
+                      tooltip: I18n.t(context, "a11y_remove_recent"),
+                      icon: Icon(Icons.close, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       onPressed: () => config.removeRecentStation(station.id),
                     ),
                   ],

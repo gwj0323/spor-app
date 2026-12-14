@@ -253,22 +253,29 @@ class TransitBadge extends StatelessWidget {
     final double calcFontSize =
         fontSize ?? (info.isSingle ? 13.0 : (info.display.length > 7 ? 10.0 : (info.display.length > 4 ? 11.0 : 12.0)));
 
-    return Container(
-      height: h,
-      width: w,
-      padding: info.isSingle ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 6.0),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: info.bg,
-        borderRadius: BorderRadius.circular(info.isSingle ? 5.0 : 6.0),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 2, offset: const Offset(0, 1))],
-      ),
-      child: Text(
-        info.display,
-        maxLines: 1,
-        softWrap: false,
-        overflow: TextOverflow.visible,
-        style: TextStyle(color: info.fg, fontWeight: FontWeight.bold, fontSize: calcFontSize, letterSpacing: 0.2),
+    // Screen readers get the full line name ("Bus 5C") instead of the badge text.
+    return Semantics(
+      label: info.fullName,
+      excludeSemantics: true,
+      child: Container(
+        height: h,
+        width: w,
+        padding: info.isSingle ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 6.0),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: info.bg,
+          borderRadius: BorderRadius.circular(info.isSingle ? 5.0 : 6.0),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 2, offset: const Offset(0, 1)),
+          ],
+        ),
+        child: Text(
+          info.display,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.visible,
+          style: TextStyle(color: info.fg, fontWeight: FontWeight.bold, fontSize: calcFontSize, letterSpacing: 0.2),
+        ),
       ),
     );
   }

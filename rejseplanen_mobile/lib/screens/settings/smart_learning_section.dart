@@ -44,7 +44,10 @@ class SmartLearningSection extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(I18n.t(context, "settings_ml_desc"), style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                Text(
+                  I18n.t(context, "settings_ml_desc"),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                ),
                 const SizedBox(height: 12),
                 Align(
                   alignment: Alignment.centerRight,

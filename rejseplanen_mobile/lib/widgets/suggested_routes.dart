@@ -103,9 +103,13 @@ class SuggestedRoutes extends StatelessWidget {
                   ),
                   subtitle: Text(
                     I18n.t(context, pred.reasonKey, pred.reasonParams),
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.grey),
+                  trailing: Icon(
+                    Icons.arrow_forward_ios,
+                    size: 14,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                   onTap: () {
                     onSelect(pred.origin, pred.dest, true);
                   },
@@ -135,7 +139,7 @@ class SuggestedRoutes extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 8),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: Colors.grey.withValues(alpha: 0.2)),
+                side: BorderSide(color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.2)),
               ),
               child: ListTile(
                 leading: CircleAvatar(
@@ -143,8 +147,15 @@ class SuggestedRoutes extends StatelessWidget {
                   child: Icon(item["icon"] as IconData, color: theme.colorScheme.primary, size: 20),
                 ),
                 title: Text(item["title"] as String, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                subtitle: Text(item["desc"] as String, style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.grey),
+                subtitle: Text(
+                  item["desc"] as String,
+                  style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                ),
+                trailing: Icon(
+                  Icons.arrow_forward_ios,
+                  size: 14,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
                 onTap: () {
                   onSelect(item["orig"] as Station, item["dest"] as Station, false);
                 },

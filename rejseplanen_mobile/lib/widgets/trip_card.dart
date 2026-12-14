@@ -13,6 +13,7 @@ import 'trip_reminder_sheet.dart';
 import '../services/calendar_service.dart';
 import '../services/smart_transit_service.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../theme/status_palette.dart';
 
 class TripCard extends StatefulWidget {
   final TripProposal trip;
@@ -131,9 +132,9 @@ class _TripCardState extends State<TripCard> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Text(trip.depTime, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(horizontal: 6.0),
-                    child: Icon(Icons.arrow_forward, size: 16, color: Colors.grey),
+                    child: Icon(Icons.arrow_forward, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                   Text(trip.arrTime, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                   const Spacer(),
@@ -155,7 +156,7 @@ class _TripCardState extends State<TripCard> {
                     trip.changes == 0
                         ? I18n.t(context, "trip_direct")
                         : "${trip.changes} ${I18n.t(context, "trip_changes")}",
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -175,7 +176,7 @@ class _TripCardState extends State<TripCard> {
                       _buildActiveStatusBadge(
                         icon: Icons.notifications_active,
                         label: I18n.t(context, "trip_reminder_active"),
-                        color: Colors.green,
+                        color: StatusPalette.of(context).good,
                       ),
                   ],
                 ),
@@ -194,17 +195,18 @@ class _TripCardState extends State<TripCard> {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.directions_walk, size: 16, color: Colors.grey.shade600),
+                          Icon(Icons.directions_walk, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           const SizedBox(width: 2),
                           Text(
                             I18n.t(context, "trip_walk"),
-                            style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                            style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                         ],
                       )
                     else
                       TransitBadge(text: trip.legs[i].name, typeCode: trip.legs[i].type),
-                    if (i < trip.legs.length - 1) Icon(Icons.chevron_right, size: 16, color: Colors.grey.shade400),
+                    if (i < trip.legs.length - 1)
+                      Icon(Icons.chevron_right, size: 16, color: Theme.of(context).colorScheme.outline),
                   ],
                 ],
               ),
@@ -236,9 +238,9 @@ class _TripCardState extends State<TripCard> {
                     FilledButton.tonalIcon(
                       style: FilledButton.styleFrom(
                         backgroundColor: hasAlert
-                            ? Colors.green.withValues(alpha: 0.15)
+                            ? StatusPalette.of(context).good.withValues(alpha: 0.15)
                             : theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
-                        foregroundColor: hasAlert ? Colors.green.shade800 : theme.colorScheme.primary,
+                        foregroundColor: hasAlert ? StatusPalette.of(context).good : theme.colorScheme.primary,
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                       ),
                       icon: Icon(hasAlert ? Icons.notifications_active : Icons.notifications_outlined, size: 17),
@@ -372,22 +374,22 @@ class _TripCardState extends State<TripCard> {
     );
   }
 
-  Widget _buildActiveStatusBadge({required IconData icon, required String label, required MaterialColor color}) {
+  Widget _buildActiveStatusBadge({required IconData icon, required String label, required Color color}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: color.shade50,
-        border: Border.all(color: color.shade300),
+        color: color.withValues(alpha: 0.10),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 11, color: color.shade700),
+          Icon(icon, size: 11, color: color),
           const SizedBox(width: 3),
           Text(
             label,
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: color.shade800),
+            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: color),
           ),
         ],
       ),
@@ -403,24 +405,24 @@ class _TripCardState extends State<TripCard> {
 
     switch (risk.overallLevel) {
       case TransferRiskLevel.high:
-        bg = Colors.red.withValues(alpha: 0.12);
-        border = Colors.red.withValues(alpha: 0.4);
-        fg = Colors.red.shade700;
+        bg = StatusPalette.of(context).bad.withValues(alpha: 0.12);
+        border = StatusPalette.of(context).bad.withValues(alpha: 0.4);
+        fg = StatusPalette.of(context).bad;
         icon = Icons.warning_amber_rounded;
         text = I18n.t(context, "transfer_risk_high", {"min": "${risk.minEffectiveBufferMin}"});
         break;
       case TransferRiskLevel.medium:
-        bg = Colors.orange.withValues(alpha: 0.12);
-        border = Colors.orange.withValues(alpha: 0.4);
-        fg = Colors.orange.shade800;
+        bg = StatusPalette.of(context).warn.withValues(alpha: 0.12);
+        border = StatusPalette.of(context).warn.withValues(alpha: 0.4);
+        fg = StatusPalette.of(context).warn;
         icon = Icons.schedule;
         text = I18n.t(context, "transfer_risk_medium", {"min": "${risk.minEffectiveBufferMin}"});
         break;
       case TransferRiskLevel.low:
       case TransferRiskLevel.none:
-        bg = Colors.green.withValues(alpha: 0.10);
-        border = Colors.green.withValues(alpha: 0.35);
-        fg = Colors.green.shade700;
+        bg = StatusPalette.of(context).good.withValues(alpha: 0.10);
+        border = StatusPalette.of(context).good.withValues(alpha: 0.35);
+        fg = StatusPalette.of(context).good;
         icon = Icons.check_circle_outline;
         text = I18n.t(context, "transfer_risk_low", {"min": "${risk.minEffectiveBufferMin}"});
         break;
@@ -461,7 +463,9 @@ class _TripCardState extends State<TripCard> {
                   Expanded(
                     flex: (segments[i].ratio * 1000).round().clamp(40, 1000),
                     child: Container(
-                      color: segments[i].isWalk ? Colors.grey.withValues(alpha: 0.45) : segments[i].color,
+                      color: segments[i].isWalk
+                          ? Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.45)
+                          : segments[i].color,
                     ),
                   ),
                   if (i < segments.length - 1) const SizedBox(width: 2),
@@ -487,7 +491,11 @@ class _TripCardState extends State<TripCard> {
                   const SizedBox(width: 3),
                   Text(
                     seg.isWalk ? "🚶 ${seg.label}" : seg.label,
-                    style: TextStyle(fontSize: 10, color: Colors.grey.shade600, fontWeight: FontWeight.w500),
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
@@ -500,7 +508,8 @@ class _TripCardState extends State<TripCard> {
   Widget _buildInlineTransferBanner(BuildContext context, LegTransferRisk tr) {
     final isHigh = tr.level == TransferRiskLevel.high;
     final isMed = tr.level == TransferRiskLevel.medium;
-    final color = isHigh ? Colors.red : (isMed ? Colors.orange : Colors.green);
+    final palette = StatusPalette.of(context);
+    final color = isHigh ? palette.bad : (isMed ? palette.warn : palette.good);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -517,25 +526,25 @@ class _TripCardState extends State<TripCard> {
                 ? Icons.warning_amber_rounded
                 : (isMed ? Icons.transfer_within_a_station : Icons.check_circle_outline),
             size: 15,
-            color: color.shade700,
+            color: color,
           ),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
               I18n.t(context, "transfer_detail_banner", {"station": tr.stationName, "min": "${tr.effectiveBufferMin}"}),
-              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: color.shade800),
+              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: color),
             ),
           ),
           if (tr.samePlatform)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
               decoration: BoxDecoration(
-                color: Colors.green.withValues(alpha: 0.15),
+                color: StatusPalette.of(context).good.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
                 I18n.t(context, "transfer_same_platform"),
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.green.shade800),
+                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: StatusPalette.of(context).good),
               ),
             ),
         ],

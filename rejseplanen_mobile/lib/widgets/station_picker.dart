@@ -6,6 +6,7 @@ import '../models/station.dart';
 import '../services/api_client.dart';
 import '../services/location_service.dart';
 import '../i18n/translations.dart';
+import '../theme/status_palette.dart';
 
 class StationPickerModal extends StatefulWidget {
   final String title;
@@ -115,9 +116,9 @@ class _StationPickerModalState extends State<StationPickerModal> {
       if (!mounted) return;
       setState(() => _locatingGps = false);
       final errorKey = loc.errorKey ?? "location_error";
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(I18n.t(context, errorKey)), backgroundColor: Colors.orange.shade800));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(I18n.t(context, errorKey)), backgroundColor: StatusPalette.of(context).warn),
+      );
     }
   }
 
@@ -158,7 +159,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.grey.withValues(alpha: 0.3),
+              color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -171,6 +172,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
                 Text(widget.title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                 const Spacer(),
                 IconButton(
+                  tooltip: I18n.t(context, "a11y_close"),
                   icon: const Icon(Icons.close),
                   onPressed: () {
                     FocusManager.instance.primaryFocus?.unfocus();
@@ -193,7 +195,11 @@ class _StationPickerModalState extends State<StationPickerModal> {
                 hintText: I18n.t(context, "station_search_placeholder"),
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchCtrl.text.isNotEmpty
-                    ? IconButton(icon: const Icon(Icons.clear), onPressed: () => _searchCtrl.clear())
+                    ? IconButton(
+                        tooltip: I18n.t(context, "a11y_clear_search"),
+                        icon: const Icon(Icons.clear),
+                        onPressed: () => _searchCtrl.clear(),
+                      )
                     : null,
                 filled: true,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -304,10 +310,10 @@ class _StationPickerModalState extends State<StationPickerModal> {
               title: Text(s.name, style: const TextStyle(fontWeight: FontWeight.w600)),
               subtitle: Text(
                 s.desc ?? (s.distance != null ? s.distance! : I18n.t(context, "station_recent_searches")),
-                style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
               ),
               trailing: IconButton(
-                icon: const Icon(Icons.close, size: 16, color: Colors.grey),
+                icon: Icon(Icons.close, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 tooltip: I18n.t(context, "station_clear_recent"),
                 onPressed: () => config.removeRecentStation(s.id),
               ),
@@ -337,7 +343,10 @@ class _StationPickerModalState extends State<StationPickerModal> {
           Padding(
             padding: const EdgeInsets.all(24.0),
             child: Center(
-              child: Text(I18n.t(context, "station_history_empty"), style: const TextStyle(color: Colors.grey)),
+              child: Text(
+                I18n.t(context, "station_history_empty"),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
             ),
           )
         else
@@ -352,7 +361,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
               title: Text(s.name, style: const TextStyle(fontWeight: FontWeight.w600)),
               subtitle: Text(
                 s.desc ?? (s.distance != null ? s.distance! : "ID: ${s.id}"),
-                style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
               ),
               onTap: () => _selectStation(config, s),
             ),
@@ -377,7 +386,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
             Icon(
               _searchFailure != null ? Icons.cloud_off_outlined : Icons.search_off,
               size: 48,
-              color: Colors.grey.shade400,
+              color: Theme.of(context).colorScheme.outline,
             ),
             const SizedBox(height: 8),
             Padding(
@@ -441,7 +450,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
             title: Text(s.name, style: const TextStyle(fontWeight: FontWeight.w600)),
             subtitle: Text(
               s.desc ?? (s.distance != null ? s.distance! : "ID: ${s.id}"),
-              style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
             ),
             onTap: () => _selectStation(config, s),
           ),

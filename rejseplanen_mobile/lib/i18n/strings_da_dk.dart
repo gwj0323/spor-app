@@ -343,4 +343,11 @@ const Map<String, String> daDK = {
   "onboarding_use_demo": "Fortsæt med demodata",
   "onboarding_demo_note":
       "Demodata er ikke en rigtig køreplan og er altid markeret. Du kan tilføje en nøgle senere under Indstillinger.",
+  "a11y_remove_favorite": "Fjern fra favoritter",
+  "a11y_remove_recent": "Fjern fra seneste",
+  "a11y_refresh": "Opdater",
+  "a11y_show_key": "Vis nøgle",
+  "a11y_hide_key": "Skjul nøgle",
+  "a11y_close": "Luk",
+  "a11y_clear_search": "Ryd søgning",
 };

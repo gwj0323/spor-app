@@ -178,7 +178,7 @@ class _AboutSectionState extends State<AboutSection> {
                 const SizedBox(height: 2),
                 Text(
                   I18n.t(context, "settings_about_desc"),
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -188,14 +188,14 @@ class _AboutSectionState extends State<AboutSection> {
                 const SizedBox(height: 4),
                 Text(
                   I18n.t(context, "settings_about_disclaimer"),
-                  style: TextStyle(color: Colors.grey.shade500, fontSize: 11.5),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11.5),
                 ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
                     Text(
                       "Version ${AppConfig.appVersion} (Build ${AppConfig.appBuildNumber})",
-                      style: const TextStyle(color: Colors.grey, fontSize: 12),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                     ),
                     const Spacer(),
                     InkWell(

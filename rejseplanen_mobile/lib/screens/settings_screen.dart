@@ -6,6 +6,7 @@ import '../services/api_client.dart';
 import '../i18n/translations.dart';
 import 'settings/about_section.dart';
 import 'settings/smart_learning_section.dart';
+import '../theme/status_palette.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -124,7 +125,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 4),
                   Text(
                     I18n.t(context, "settings_api_key_desc"),
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                   ),
                   const SizedBox(height: 8),
                   TextField(
@@ -135,6 +136,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                       suffixIcon: IconButton(
+                        tooltip: I18n.t(context, _obscureKey ? "a11y_show_key" : "a11y_hide_key"),
                         icon: Icon(_obscureKey ? Icons.visibility : Icons.visibility_off),
                         onPressed: () => setState(() => _obscureKey = !_obscureKey),
                       ),
@@ -147,7 +149,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Icon(
                         config.hasApiKey ? Icons.check_circle_outline : Icons.info_outline,
                         size: 14,
-                        color: config.hasApiKey ? Colors.green.shade600 : Colors.amber.shade800,
+                        color: config.hasApiKey ? StatusPalette.of(context).good : StatusPalette.of(context).warn,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -156,7 +158,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             : I18n.t(context, "settings_api_status_none"),
                         style: TextStyle(
                           fontSize: 11.5,
-                          color: config.hasApiKey ? Colors.green.shade700 : Colors.amber.shade900,
+                          color: config.hasApiKey ? StatusPalette.of(context).good : StatusPalette.of(context).warn,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -201,7 +203,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   Text(I18n.t(context, "settings_saved_feedback")),
                                 ],
                               ),
-                              backgroundColor: Colors.green.shade700,
+                              backgroundColor: StatusPalette.of(context).good,
                               duration: const Duration(seconds: 2),
                               behavior: SnackBarBehavior.floating,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -220,8 +222,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: _testSuccess == true
-                            ? Colors.green.withValues(alpha: 0.12)
-                            : Colors.red.withValues(alpha: 0.12),
+                            ? StatusPalette.of(context).good.withValues(alpha: 0.12)
+                            : StatusPalette.of(context).bad.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -229,7 +231,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         children: [
                           Icon(
                             _testSuccess == true ? Icons.check_circle : Icons.error,
-                            color: _testSuccess == true ? Colors.green : Colors.red,
+                            color: _testSuccess == true
+                                ? StatusPalette.of(context).good
+                                : StatusPalette.of(context).bad,
                             size: 20,
                           ),
                           const SizedBox(width: 8),
@@ -237,7 +241,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             child: Text(
                               _testResult!,
                               style: TextStyle(
-                                color: _testSuccess == true ? Colors.green.shade900 : Colors.red.shade900,
+                                color: _testSuccess == true
+                                    ? StatusPalette.of(context).good
+                                    : StatusPalette.of(context).bad,
                                 fontSize: 13,
                               ),
                             ),
@@ -255,7 +261,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text(I18n.t(context, "settings_mock_fallback_label")),
                     subtitle: Text(
                       I18n.t(context, "settings_mock_fallback_desc"),
-                      style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                     ),
                     value: config.mockFallback,
                     onChanged: (val) => config.setMockFallback(val),
@@ -332,7 +338,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           title: Text(I18n.t(context, "settings_navbar_style")),
                           subtitle: Text(
                             I18n.t(context, "settings_navbar_style_desc"),
-                            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                            style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -372,7 +378,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text(I18n.t(context, "settings_accent_label")),
                     subtitle: Text(
                       I18n.t(context, "settings_accent_desc"),
-                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                   ),
 
@@ -382,7 +388,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text(I18n.t(context, "accent_follow_system")),
                     subtitle: Text(
                       I18n.t(context, "accent_follow_system_desc"),
-                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                     value: config.isSystemAccentColor,
                     onChanged: (val) {
@@ -462,7 +468,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(I18n.t(context, "accent_custom_error")),
-                                  backgroundColor: Colors.red.shade700,
+                                  backgroundColor: StatusPalette.of(context).bad,
                                 ),
                               );
                             }

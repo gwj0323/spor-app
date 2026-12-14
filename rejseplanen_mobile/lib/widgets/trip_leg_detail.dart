@@ -5,6 +5,7 @@ import '../i18n/translations.dart';
 import '../models/trip.dart';
 import '../services/api_client.dart';
 import 'transit_badge.dart';
+import '../theme/status_palette.dart';
 
 /// One leg of a trip in the expanded trip card, with its intermediate stops
 /// loaded on demand.
@@ -41,7 +42,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
               if (!leg.isWalk)
                 TransitBadge(text: leg.name, typeCode: leg.type)
               else
-                Icon(Icons.directions_walk, size: 18, color: Colors.grey.shade700),
+                Icon(Icons.directions_walk, size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
               const SizedBox(width: 8),
               if (leg.direction.isNotEmpty)
                 Expanded(
@@ -120,10 +121,10 @@ class _TripLegDetailState extends State<TripLegDetail> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline, size: 13, color: Colors.orange.shade800),
+                    Icon(Icons.info_outline, size: 13, color: StatusPalette.of(context).warn),
                     const SizedBox(width: 4),
                     Expanded(
-                      child: Text(note, style: TextStyle(fontSize: 11.5, color: Colors.orange.shade900)),
+                      child: Text(note, style: TextStyle(fontSize: 11.5, color: StatusPalette.of(context).warn)),
                     ),
                   ],
                 ),
@@ -206,7 +207,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
                   const SizedBox(width: 8),
                   Text(
                     I18n.t(context, "trip_loading_stops"),
-                    style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                    style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -218,7 +219,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.grey.withValues(alpha: 0.12)),
+                border: Border.all(color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.12)),
               ),
               child: Column(
                 children: [
@@ -232,7 +233,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
               child: Text(
                 I18n.t(context, "trip_no_stops"),
-                style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ),
         ],
@@ -256,7 +257,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: isTerminal ? FontWeight.bold : FontWeight.w500,
-                color: isTerminal ? theme.colorScheme.onSurface : Colors.grey.shade600,
+                color: isTerminal ? theme.colorScheme.onSurface : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -265,19 +266,23 @@ class _TripLegDetailState extends State<TripLegDetail> {
             child: Column(
               children: [
                 Expanded(
-                  child: isFirst ? const SizedBox() : Center(child: Container(width: 1.5, color: Colors.grey.shade300)),
+                  child: isFirst
+                      ? const SizedBox()
+                      : Center(child: Container(width: 1.5, color: Theme.of(context).colorScheme.outlineVariant)),
                 ),
                 Container(
                   width: isTerminal ? 9 : 6,
                   height: isTerminal ? 9 : 6,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isTerminal ? theme.colorScheme.primary : Colors.grey.shade400,
+                    color: isTerminal ? theme.colorScheme.primary : Theme.of(context).colorScheme.outline,
                     border: isTerminal ? Border.all(color: Colors.white, width: 1.5) : null,
                   ),
                 ),
                 Expanded(
-                  child: isLast ? const SizedBox() : Center(child: Container(width: 1.5, color: Colors.grey.shade300)),
+                  child: isLast
+                      ? const SizedBox()
+                      : Center(child: Container(width: 1.5, color: Theme.of(context).colorScheme.outlineVariant)),
                 ),
               ],
             ),
@@ -299,16 +304,23 @@ class _TripLegDetailState extends State<TripLegDetail> {
                     Container(
                       margin: const EdgeInsets.only(right: 4),
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                      decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(3)),
+                      decoration: BoxDecoration(
+                        color: StatusPalette.of(context).badContainer,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
                       child: Text(
                         stop.rtTime,
-                        style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.red.shade700),
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                          color: StatusPalette.of(context).bad,
+                        ),
                       ),
                     ),
                   if (stop.track.isNotEmpty && stop.track != '-')
                     Text(
                       "${I18n.t(context, "trip_platform")} ${stop.track}",
-                      style: TextStyle(fontSize: 10, color: Colors.grey.shade600),
+                      style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                 ],
               ),

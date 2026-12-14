@@ -344,4 +344,11 @@ const Map<String, String> enUS = {
   "onboarding_use_demo": "Continue with demo data",
   "onboarding_demo_note":
       "Demo data is not a real timetable and is always labelled as such. You can add a key later in Settings.",
+  "a11y_remove_favorite": "Remove from favorites",
+  "a11y_remove_recent": "Remove from recent",
+  "a11y_refresh": "Refresh",
+  "a11y_show_key": "Show key",
+  "a11y_hide_key": "Hide key",
+  "a11y_close": "Close",
+  "a11y_clear_search": "Clear search",
 };

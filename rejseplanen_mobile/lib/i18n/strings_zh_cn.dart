@@ -339,4 +339,11 @@ const Map<String, String> zhCN = {
   "onboarding_key_failed": "无法用此 Key 连接 Rejseplanen。",
   "onboarding_use_demo": "先用演示数据",
   "onboarding_demo_note": "演示数据不是真实时刻表，页面顶部会一直显示提示。之后可在设置中填写 Key。",
+  "a11y_remove_favorite": "移除收藏",
+  "a11y_remove_recent": "从最近记录中移除",
+  "a11y_refresh": "刷新",
+  "a11y_show_key": "显示 Key",
+  "a11y_hide_key": "隐藏 Key",
+  "a11y_close": "关闭",
+  "a11y_clear_search": "清空搜索",
 };

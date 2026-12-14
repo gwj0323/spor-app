@@ -6,6 +6,7 @@ import '../services/api_client.dart';
 import '../services/location_service.dart';
 import '../i18n/translations.dart';
 import 'transit_badge.dart';
+import '../theme/status_palette.dart';
 
 class JourneyDetailSheet extends StatefulWidget {
   final Departure departure;
@@ -85,7 +86,10 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
               width: 40,
               height: 4,
               margin: const EdgeInsets.only(top: 12, bottom: 8),
-              decoration: BoxDecoration(color: Colors.grey.shade400, borderRadius: BorderRadius.circular(2)),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.outline,
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
           ),
 
@@ -110,19 +114,23 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                         children: [
                           Text(
                             "${dep.time} ${dep.track != '-' ? '(${I18n.t(context, 'trip_platform')} ${dep.track})' : ''}",
-                            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                            style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                           if (dep.isDelayed) ...[
                             const SizedBox(width: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                               decoration: BoxDecoration(
-                                color: Colors.red.shade50,
+                                color: StatusPalette.of(context).badContainer,
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 "+${dep.delay} min",
-                                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.red.shade800),
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: StatusPalette.of(context).bad,
+                                ),
                               ),
                             ),
                           ],
@@ -140,6 +148,7 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                   },
                 ),
                 IconButton(
+                  tooltip: I18n.t(context, "a11y_close"),
                   icon: const Icon(Icons.close),
                   onPressed: () {
                     FocusManager.instance.primaryFocus?.unfocus();
@@ -167,7 +176,7 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                           Text(
                             _error!,
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
+                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
                           ),
                           const SizedBox(height: 14),
                           OutlinedButton.icon(
@@ -181,7 +190,10 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                   )
                 : (_stops == null || _stops!.isEmpty)
                 ? Center(
-                    child: Text(I18n.t(context, "trip_no_stops"), style: TextStyle(color: Colors.grey.shade600)),
+                    child: Text(
+                      I18n.t(context, "trip_no_stops"),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -214,7 +226,7 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                                       fontWeight: isTerminal || isCurrent ? FontWeight.bold : FontWeight.w500,
                                       color: isTerminal || isCurrent
                                           ? theme.colorScheme.onSurface
-                                          : Colors.grey.shade700,
+                                          : Theme.of(context).colorScheme.onSurfaceVariant,
                                     ),
                                   ),
                                 ],
@@ -229,7 +241,12 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                                   Expanded(
                                     child: isFirst
                                         ? const SizedBox()
-                                        : Center(child: Container(width: 2, color: Colors.grey.shade300)),
+                                        : Center(
+                                            child: Container(
+                                              width: 2,
+                                              color: Theme.of(context).colorScheme.outlineVariant,
+                                            ),
+                                          ),
                                   ),
                                   Container(
                                     width: isCurrent ? 14 : (isTerminal ? 12 : 9),
@@ -237,8 +254,10 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: isCurrent
-                                          ? Colors.green.shade600
-                                          : (isTerminal ? theme.colorScheme.primary : Colors.grey.shade400),
+                                          ? StatusPalette.of(context).good
+                                          : (isTerminal
+                                                ? theme.colorScheme.primary
+                                                : Theme.of(context).colorScheme.outline),
                                       border: isTerminal || isCurrent
                                           ? Border.all(color: Colors.white, width: 2)
                                           : null,
@@ -247,7 +266,12 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                                   Expanded(
                                     child: isLast
                                         ? const SizedBox()
-                                        : Center(child: Container(width: 2, color: Colors.grey.shade300)),
+                                        : Center(
+                                            child: Container(
+                                              width: 2,
+                                              color: Theme.of(context).colorScheme.outlineVariant,
+                                            ),
+                                          ),
                                   ),
                                 ],
                               ),
@@ -266,7 +290,9 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                                         style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: isCurrent || isTerminal ? FontWeight.bold : FontWeight.normal,
-                                          color: isCurrent ? Colors.green.shade800 : theme.colorScheme.onSurface,
+                                          color: isCurrent
+                                              ? StatusPalette.of(context).good
+                                              : theme.colorScheme.onSurface,
                                         ),
                                       ),
                                     ),
@@ -275,7 +301,7 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                                         margin: const EdgeInsets.only(right: 6),
                                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                         decoration: BoxDecoration(
-                                          color: Colors.green.shade100,
+                                          color: StatusPalette.of(context).goodContainer,
                                           borderRadius: BorderRadius.circular(4),
                                         ),
                                         child: Text(
@@ -283,7 +309,7 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                                           style: TextStyle(
                                             fontSize: 10,
                                             fontWeight: FontWeight.bold,
-                                            color: Colors.green.shade900,
+                                            color: StatusPalette.of(context).good,
                                           ),
                                         ),
                                       ),
@@ -293,7 +319,7 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                                         margin: const EdgeInsets.only(right: 6),
                                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                         decoration: BoxDecoration(
-                                          color: Colors.red.shade50,
+                                          color: StatusPalette.of(context).badContainer,
                                           borderRadius: BorderRadius.circular(4),
                                         ),
                                         child: Text(
@@ -301,7 +327,7 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                                           style: TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.bold,
-                                            color: Colors.red.shade700,
+                                            color: StatusPalette.of(context).bad,
                                           ),
                                         ),
                                       ),
@@ -329,7 +355,11 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                                       },
                                       child: Padding(
                                         padding: const EdgeInsets.all(4.0),
-                                        child: Icon(Icons.map_outlined, size: 16, color: Colors.grey.shade500),
+                                        child: Icon(
+                                          Icons.map_outlined,
+                                          size: 16,
+                                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                        ),
                                       ),
                                     ),
                                   ],
