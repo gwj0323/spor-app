@@ -330,6 +330,11 @@ class I18n {
       "board_no_departures_live": "这个时段没有班次。",
       "trip_leg_cancelled": "此段已停运",
       "conn_test_failed": "连接失败：{reason}",
+      "notif_channel_reminders": "行程提醒",
+      "notif_channel_reminders_desc": "出发、换乘和下车提醒",
+      "notif_channel_ongoing": "实时行程卡片",
+      "notif_channel_ongoing_desc": "在通知栏显示正在进行的行程",
+      "trip_ongoing_over_snack": "这趟行程已经结束",
     },
 
     "en_US": {
@@ -658,6 +663,11 @@ class I18n {
       "board_no_departures_live": "No services at this time.",
       "trip_leg_cancelled": "This leg is cancelled",
       "conn_test_failed": "Connection failed: {reason}",
+      "notif_channel_reminders": "Trip reminders",
+      "notif_channel_reminders_desc": "Departure, transfer and arrival alerts",
+      "notif_channel_ongoing": "Live trip card",
+      "notif_channel_ongoing_desc": "Shows the trip in progress in the notification shade",
+      "trip_ongoing_over_snack": "This trip is already over",
     },
 
     "da_DK": {
@@ -986,6 +996,11 @@ class I18n {
       "board_no_departures_live": "Ingen afgange på dette tidspunkt.",
       "trip_leg_cancelled": "Denne strækning er aflyst",
       "conn_test_failed": "Forbindelsen mislykkedes: {reason}",
+      "notif_channel_reminders": "Rejsepåmindelser",
+      "notif_channel_reminders_desc": "Påmindelser om afgang, skift og ankomst",
+      "notif_channel_ongoing": "Live rejsekort",
+      "notif_channel_ongoing_desc": "Viser den igangværende rejse i notifikationslinjen",
+      "trip_ongoing_over_snack": "Denne rejse er allerede slut",
     }
   };
 

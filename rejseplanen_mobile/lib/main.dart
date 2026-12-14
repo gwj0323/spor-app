@@ -8,7 +8,10 @@ import 'screens/main_navigation.dart';
 import 'services/api/response_cache.dart';
 import 'services/api_client.dart';
 import 'services/notification_service.dart';
+import 'state/favorites_store.dart';
+import 'state/habits_store.dart';
 import 'state/navigation_controller.dart';
+import 'state/trip_alerts_store.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,12 +19,24 @@ void main() async {
     debugPrint = (String? message, {int? wrapWidth}) {};
   }
   final config = AppConfig();
+  final favorites = FavoritesStore();
+  final habits = HabitsStore();
+  final tripAlerts = TripAlertsStore();
   await config.loadSettings();
-  await NotificationService().init();
+  await Future.wait([favorites.load(), habits.load()]);
+  await NotificationService().init(lang: config.effectiveLanguage);
+  await tripAlerts.load(lang: config.effectiveLanguage);
+
+  // Keep the Android notification channel names in the app language.
+  config.addListener(() => NotificationService().updateLanguage(config.effectiveLanguage));
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: config),
+        ChangeNotifierProvider.value(value: favorites),
+        ChangeNotifierProvider.value(value: habits),
+        ChangeNotifierProvider.value(value: tripAlerts),
         ChangeNotifierProvider(create: (_) => NavigationController()),
         Provider<RejseplanenApiClient>(
           create: (_) => RejseplanenApiClient(config, cache: FileResponseCache()),

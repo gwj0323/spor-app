@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import '../models/trip.dart';
 import '../models/station.dart';
 import '../config/app_config.dart';
+import '../state/trip_alerts_store.dart';
 import '../i18n/translations.dart';
 import '../services/notification_service.dart';
 
@@ -64,7 +65,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
       final enabled = await NotificationService().areNotificationsEnabled();
       if (!enabled) {
         await NotificationService().requestPermission();
-        _checkPermission();
+        await _checkPermission();
       }
     });
   }
@@ -95,7 +96,8 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final config = Provider.of<AppConfig>(context);
-    final isAlreadyActive = config.isTripReminderActive(widget.trip.idx);
+    final alerts = context.watch<TripAlertsStore>();
+    final isAlreadyActive = alerts.isTripReminderActive(widget.trip.idx);
 
     return Container(
       decoration: BoxDecoration(
@@ -226,7 +228,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                         if (!granted) {
                           await Geolocator.openAppSettings();
                         }
-                        _checkPermission();
+                        await _checkPermission();
                       },
                       child: Text(
                         I18n.t(context, "reminder_perm_enable_btn"),
@@ -365,7 +367,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    onPressed: () => _handleConfirmReminders(config),
+                    onPressed: () => _handleConfirmReminders(config, alerts),
                     icon: const Icon(Icons.notifications_active, size: 18),
                     label: Text(I18n.t(context, "reminder_enable_btn")),
                   ),
@@ -380,7 +382,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                   style: TextButton.styleFrom(foregroundColor: Colors.red.shade700),
                   icon: const Icon(Icons.notifications_off_outlined, size: 18),
                   label: Text(I18n.t(context, "reminder_cancel_btn")),
-                  onPressed: () => _handleCancelReminders(config),
+                  onPressed: () => _handleCancelReminders(alerts),
                 ),
               ),
             ],
@@ -474,6 +476,8 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
   Future<void> _handleTestNotification() async {
     setState(() => _testing = true);
     final notificationService = NotificationService();
+    final testTitle = I18n.t(context, "reminder_test_title");
+    final testBody = I18n.t(context, "reminder_test_body");
 
     // 1. Verify or prompt permission first
     bool granted = await notificationService.areNotificationsEnabled();
@@ -492,8 +496,8 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
 
     await notificationService.showInstantNotification(
       id: 999,
-      title: I18n.t(context, "reminder_test_title"),
-      body: I18n.t(context, "reminder_test_body"),
+      title: testTitle,
+      body: testBody,
     );
     if (mounted) {
       setState(() => _testing = false);
@@ -507,7 +511,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
     }
   }
 
-  Future<void> _handleConfirmReminders(AppConfig config) async {
+  Future<void> _handleConfirmReminders(AppConfig config, TripAlertsStore alerts) async {
     final notificationService = NotificationService();
 
     // Verify or prompt permission first
@@ -524,27 +528,30 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
       return;
     }
 
-    await notificationService.scheduleTripReminders(
+    final lang = config.effectiveLanguage;
+    await alerts.enableReminders(
       trip: widget.trip,
       origin: widget.origin,
       destination: widget.destination,
-      enableDeparture: _enableDep,
-      depAdvanceMinutes: _depMinutes,
-      enableTransfer: _enableTransfer,
-      enableArrival: _enableArr,
-      arrAdvanceMinutes: _arrMinutes,
-      lang: config.effectiveLanguage,
+      lang: lang,
+      departure: _enableDep,
+      departureAdvanceMinutes: _depMinutes,
+      transfer: _enableTransfer,
+      arrival: _enableArr,
+      arrivalAdvanceMinutes: _arrMinutes,
     );
 
-    config.setTripReminderActive(widget.trip.idx, true);
-
+    var ongoingStarted = true;
     if (_enableOngoingCard) {
-      config.startOngoingTrip(widget.trip, widget.origin, widget.destination);
-      await notificationService.showOngoingTripNotification(
-        trip: widget.trip,
-        origin: widget.origin,
-        destination: widget.destination,
-        lang: config.effectiveLanguage,
+      ongoingStarted = await alerts.startOngoingTrip(widget.trip, widget.origin, widget.destination, lang);
+    }
+
+    if (mounted && !ongoingStarted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(I18n.t(context, "trip_ongoing_over_snack")),
+          behavior: SnackBarBehavior.floating,
+        ),
       );
     }
 
@@ -568,19 +575,12 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
     }
   }
 
-  Future<void> _handleCancelReminders(AppConfig config) async {
-    final notificationService = NotificationService();
-    await notificationService.cancelTripReminders(
+  Future<void> _handleCancelReminders(TripAlertsStore alerts) async {
+    await alerts.cancelReminders(
       widget.trip,
       origin: widget.origin,
       destination: widget.destination,
     );
-    config.setTripReminderActive(widget.trip.idx, false);
-
-    if (config.isOngoingTripActive(widget.trip.idx)) {
-      await notificationService.stopOngoingTripNotification();
-      config.stopOngoingTrip();
-    }
 
     if (mounted) {
       Navigator.pop(context);

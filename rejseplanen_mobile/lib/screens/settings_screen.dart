@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../config/app_config.dart';
+import '../state/habits_store.dart';
 import '../services/api_client.dart';
 import '../services/update_service.dart';
 import '../i18n/translations.dart';
@@ -94,7 +96,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _testResult = message;
       });
       if (success) {
-        config.setApiKey(_keyCtrl.text);
+        unawaited(config.setApiKey(_keyCtrl.text));
         config.setBaseUrl(_urlCtrl.text);
       }
     }
@@ -287,7 +289,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onPressed: () => setState(() => _obscureKey = !_obscureKey),
                       ),
                     ),
-                    onSubmitted: (val) => config.setApiKey(val),
+                    onSubmitted: (val) => unawaited(config.setApiKey(val)),
                   ),
                   const SizedBox(height: 6),
                   Row(
@@ -345,7 +347,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onPressed: () {
                           final key = _keyCtrl.text.trim();
                           final url = _urlCtrl.text.trim();
-                          config.setApiKey(key);
+                          unawaited(config.setApiKey(key));
                           config.setBaseUrl(url);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
@@ -682,8 +684,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Expanded(
                         child: Text(
                           I18n.t(context, "settings_ml_stats", {
-                            "samples": "${config.smartService.learnedSamplesCount}",
-                            "events": "${config.smartService.commuteHistoryCount}",
+                            "samples": "${context.watch<HabitsStore>().smartService.learnedSamplesCount}",
+                            "events": "${context.watch<HabitsStore>().smartService.commuteHistoryCount}",
                           }),
                           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
                         ),
@@ -700,7 +702,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     alignment: Alignment.centerRight,
                     child: OutlinedButton.icon(
                       onPressed: () {
-                        config.resetMlModel(clearHistory: true);
+                        context.read<HabitsStore>().reset(clearHistory: true);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(I18n.t(context, "settings_ml_reset_done")),

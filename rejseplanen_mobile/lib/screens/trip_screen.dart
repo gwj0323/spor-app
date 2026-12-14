@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import '../config/app_config.dart';
+import '../state/favorites_store.dart';
+import '../state/habits_store.dart';
+import '../state/trip_alerts_store.dart';
 import '../models/station.dart';
 import '../models/trip.dart';
 import '../services/api_client.dart';
@@ -11,7 +13,6 @@ import '../i18n/translations.dart';
 import '../widgets/station_picker.dart';
 import '../widgets/trip_card.dart';
 import '../widgets/data_status_banner.dart';
-import '../services/notification_service.dart';
 
 class TripScreen extends StatefulWidget {
   final Station? initialOrigin;
@@ -152,10 +153,10 @@ class _TripScreenState extends State<TripScreen> {
       _hasSearched = true;
     });
 
-    final config = Provider.of<AppConfig>(context, listen: false);
-    config.addRecentStation(_origin);
-    config.addRecentStation(_destination);
-    config.recordRouteSearch(_origin, _destination);
+    final favorites = context.read<FavoritesStore>();
+    favorites.addRecentStation(_origin);
+    favorites.addRecentStation(_destination);
+    context.read<HabitsStore>().recordRouteSearch(_origin, _destination);
     final client = context.read<RejseplanenApiClient>();
 
     final dateStr = DateFormat('yyyy-MM-dd').format(_selectedDate);
@@ -210,10 +211,11 @@ class _TripScreenState extends State<TripScreen> {
   Widget _buildSuggestedRoutesSection(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final config = Provider.of<AppConfig>(context);
+    final favorites = context.watch<FavoritesStore>();
+    final habits = context.watch<HabitsStore>();
 
-    final predictedRoutes = config.smartService.predictRoutes(
-      favoriteTrips: config.favoriteTrips,
+    final predictedRoutes = habits.smartService.predictRoutes(
+      favoriteTrips: favorites.favoriteTrips,
       currentLat: _currentLat,
       currentLon: _currentLon,
       limit: 3,
@@ -369,12 +371,13 @@ class _TripScreenState extends State<TripScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final config = Provider.of<AppConfig>(context);
+    final habits = context.watch<HabitsStore>();
+    final alerts = context.watch<TripAlertsStore>();
     final dateStr = DateFormat('dd.MM.yyyy').format(_selectedDate);
     final timeStr =
         "${_selectedTime.hour.toString().padLeft(2, '0')}:${_selectedTime.minute.toString().padLeft(2, '0')}";
     final displayedTrips = _trips.where(_tripMatchesFilters).toList();
-    final scoredTrips = config.smartService.scoreProposals(displayedTrips);
+    final scoredTrips = habits.smartService.scoreProposals(displayedTrips);
     if (_sortBySmartRank) {
       scoredTrips.sort((a, b) => b.score.compareTo(a.score));
     }
@@ -389,7 +392,7 @@ class _TripScreenState extends State<TripScreen> {
           padding: const EdgeInsets.only(bottom: 100),
           children: [
             // Active Ongoing Trip Banner
-            if (config.hasActiveOngoingTrip && config.activeOngoingTrip != null) ...[
+            if (alerts.hasActiveOngoingTrip && alerts.activeOngoingTrip != null) ...[
               Container(
                 margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 padding: const EdgeInsets.all(14),
@@ -435,7 +438,7 @@ class _TripScreenState extends State<TripScreen> {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            "${config.activeOngoingOrigin?.name} ➔ ${config.activeOngoingDest?.name} (${config.activeOngoingTrip?.depTime} - ${config.activeOngoingTrip?.arrTime})",
+                            "${alerts.activeOngoingOrigin?.name} ➔ ${alerts.activeOngoingDest?.name} (${alerts.activeOngoingTrip?.depTime} - ${alerts.activeOngoingTrip?.arrTime})",
                             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -451,8 +454,7 @@ class _TripScreenState extends State<TripScreen> {
                       icon: const Icon(Icons.close, size: 18),
                       tooltip: I18n.t(context, "trip_ongoing_stop"),
                       onPressed: () async {
-                        await NotificationService().stopOngoingTripNotification();
-                        config.stopOngoingTrip();
+                        await alerts.stopOngoingTrip();
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text(I18n.t(context, "trip_ongoing_stopped_snack"))),
@@ -770,7 +772,7 @@ class _TripScreenState extends State<TripScreen> {
                     smartReasonKey: item.reasonKey,
                     transferRisk: item.transferRisk,
                     onTripSelected: () {
-                      config.recordTripChoice(
+                      habits.recordTripChoice(
                         _origin,
                         _destination,
                         item.trip,

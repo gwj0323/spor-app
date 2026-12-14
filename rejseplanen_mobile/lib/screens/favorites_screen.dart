@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import '../config/app_config.dart';
+import '../state/favorites_store.dart';
 import '../services/location_service.dart';
 import '../i18n/translations.dart';
 import 'board_screen.dart';
@@ -11,7 +11,7 @@ class FavoritesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final config = Provider.of<AppConfig>(context);
+    final config = context.watch<FavoritesStore>();
 
     return DefaultTabController(
       length: 3,
@@ -40,7 +40,7 @@ class FavoritesScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStationsList(BuildContext context, AppConfig config) {
+  Widget _buildStationsList(BuildContext context, FavoritesStore config) {
     if (config.favoriteStations.isEmpty) {
       return Center(
         child: Text(
@@ -86,7 +86,7 @@ class FavoritesScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTripsList(BuildContext context, AppConfig config) {
+  Widget _buildTripsList(BuildContext context, FavoritesStore config) {
     if (config.favoriteTrips.isEmpty) {
       return Center(
         child: Text(
@@ -124,7 +124,7 @@ class FavoritesScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHistoryList(BuildContext context, AppConfig config) {
+  Widget _buildHistoryList(BuildContext context, FavoritesStore config) {
     if (config.recentStations.isEmpty) {
       return Center(
         child: Text(

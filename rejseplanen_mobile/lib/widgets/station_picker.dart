@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import '../config/app_config.dart';
+import '../state/favorites_store.dart';
 import '../models/station.dart';
 import '../services/api_client.dart';
 import '../services/location_service.dart';
@@ -126,7 +126,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
     }
   }
 
-  void _selectStation(AppConfig config, Station station) {
+  void _selectStation(FavoritesStore config, Station station) {
     FocusManager.instance.primaryFocus?.unfocus();
     config.addRecentStation(station);
     Navigator.of(context).pop(station);
@@ -134,7 +134,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
 
   @override
   Widget build(BuildContext context) {
-    final config = Provider.of<AppConfig>(context);
+    final config = context.watch<FavoritesStore>();
     final theme = Theme.of(context);
     final query = _searchCtrl.text.trim();
     final bool isSearching = query.isNotEmpty;
@@ -277,7 +277,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
   }
 
   /// View shown when search query is empty: History at top, followed by suggestions
-  Widget _buildIdleStationList(BuildContext context, AppConfig config) {
+  Widget _buildIdleStationList(BuildContext context, FavoritesStore config) {
     final theme = Theme.of(context);
     final recentList = config.recentStations;
     final suggestedList = _suggestedResults;
@@ -392,7 +392,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
   /// View shown when actively searching: History matches first, then live API results
   Widget _buildSearchResults(
     BuildContext context,
-    AppConfig config,
+    FavoritesStore config,
     List<Station> matchingHistory,
     List<Station> apiResults,
   ) {

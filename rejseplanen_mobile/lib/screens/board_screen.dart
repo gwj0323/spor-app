@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../config/app_config.dart';
+import '../state/favorites_store.dart';
+import '../state/habits_store.dart';
 import '../models/station.dart';
 import '../models/departure.dart';
 import '../services/api_client.dart';
@@ -57,10 +59,10 @@ class _BoardScreenState extends State<BoardScreen>
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        final config = Provider.of<AppConfig>(context, listen: false);
-        final preds = config.smartService.predictBoardStations(
-          favoriteStations: config.favoriteStations,
-          recentStations: config.recentStations,
+        final favorites = context.read<FavoritesStore>();
+        final preds = context.read<HabitsStore>().smartService.predictBoardStations(
+          favoriteStations: favorites.favoriteStations,
+          recentStations: favorites.recentStations,
           limit: 1,
         );
         if (preds.isNotEmpty && preds.first.station.name != _currentStation.name) {
@@ -135,7 +137,7 @@ class _BoardScreenState extends State<BoardScreen>
     if (loc.isSuccess && loc.lat != null && loc.lon != null) {
       _currentLat = loc.lat;
       _currentLon = loc.lon;
-      final config = Provider.of<AppConfig>(context, listen: false);
+      final habits = context.read<HabitsStore>();
       final client = context.read<RejseplanenApiClient>();
       final res = await client.nearbyStops(loc.lat!, loc.lon!, maxNo: 6);
       if (!mounted) return;
@@ -143,7 +145,7 @@ class _BoardScreenState extends State<BoardScreen>
         setState(() => _locatingGps = false);
         if (res.data.isNotEmpty) {
           final nearest = res.data.first;
-          config.recordBoardStationView(nearest);
+          habits.recordBoardStationView(nearest);
           setState(() => _currentStation = nearest);
           unawaited(_fetchBoard());
           ScaffoldMessenger.of(context).showSnackBar(
@@ -227,7 +229,8 @@ class _BoardScreenState extends State<BoardScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final config = Provider.of<AppConfig>(context);
+    final config = context.watch<FavoritesStore>();
+    final habits = context.watch<HabitsStore>();
     final isArrival = _tabController.index == 1;
     final currentList = isArrival ? _arrivals : _departures;
 
@@ -297,9 +300,8 @@ class _BoardScreenState extends State<BoardScreen>
                           final s = await StationPickerModal.show(context,
                               title: I18n.t(context, "board_station"));
                           if (s != null && context.mounted) {
-                            final config = Provider.of<AppConfig>(context, listen: false);
-                            config.addRecentStation(s);
-                            config.recordBoardStationView(s);
+                            context.read<FavoritesStore>().addRecentStation(s);
+                            context.read<HabitsStore>().recordBoardStationView(s);
                             setState(() => _currentStation = s);
                             unawaited(_fetchBoard());
                           }
@@ -374,7 +376,7 @@ class _BoardScreenState extends State<BoardScreen>
                 ),
                 Builder(
                   builder: (context) {
-                    final smartStations = config.smartService.predictBoardStations(
+                    final smartStations = habits.smartService.predictBoardStations(
                       favoriteStations: config.favoriteStations,
                       recentStations: config.recentStations,
                       currentLat: _currentLat,
@@ -417,7 +419,7 @@ class _BoardScreenState extends State<BoardScreen>
                                   ),
                                   onPressed: () {
                                     if (pred.station.name != _currentStation.name) {
-                                      config.recordBoardStationView(pred.station);
+                                      habits.recordBoardStationView(pred.station);
                                       setState(() => _currentStation = pred.station);
                                       _fetchBoard();
                                     }

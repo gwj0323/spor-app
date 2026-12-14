@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../models/trip.dart';
 import '../models/station.dart';
 import '../config/app_config.dart';
+import '../state/favorites_store.dart';
+import '../state/trip_alerts_store.dart';
 import '../i18n/translations.dart';
 import 'transit_badge.dart';
 import 'trip_reminder_sheet.dart';
@@ -48,6 +50,8 @@ class _TripCardState extends State<TripCard> {
     final isDark = theme.brightness == Brightness.dark;
     final trip = widget.trip;
     final config = Provider.of<AppConfig>(context);
+    final alerts = context.watch<TripAlertsStore>();
+    final hasAlert = alerts.isTripReminderActive(trip.idx) || alerts.isOngoingTripActive(trip.idx);
     final risk = widget.transferRisk ?? SmartTransitService.analyzeTransferRisk(trip);
     final legSegments = SmartTransitService.computeLegSegments(trip);
 
@@ -185,8 +189,7 @@ class _TripCardState extends State<TripCard> {
               // Status & Transfer Warning Row (only show transfer badge when tight/high risk)
               if (risk.overallLevel == TransferRiskLevel.high ||
                   risk.overallLevel == TransferRiskLevel.medium ||
-                  config.isTripReminderActive(trip.idx) ||
-                  config.isOngoingTripActive(trip.idx)) ...[
+                  hasAlert) ...[
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 6,
@@ -195,8 +198,7 @@ class _TripCardState extends State<TripCard> {
                     if (risk.overallLevel == TransferRiskLevel.high ||
                         risk.overallLevel == TransferRiskLevel.medium)
                       _buildTransferRiskChip(context, risk),
-                    if (config.isTripReminderActive(trip.idx) ||
-                        config.isOngoingTripActive(trip.idx))
+                    if (hasAlert)
                       _buildActiveStatusBadge(
                         icon: Icons.notifications_active,
                         label: I18n.t(context, "trip_reminder_active"),
@@ -270,26 +272,22 @@ class _TripCardState extends State<TripCard> {
                     // 1. Unified Trip Reminders & Live Status Sheet
                     FilledButton.tonalIcon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: (config.isTripReminderActive(trip.idx) ||
-                                config.isOngoingTripActive(trip.idx))
+                        backgroundColor: hasAlert
                             ? Colors.green.withValues(alpha: 0.15)
                             : theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
-                        foregroundColor: (config.isTripReminderActive(trip.idx) ||
-                                config.isOngoingTripActive(trip.idx))
+                        foregroundColor: hasAlert
                             ? Colors.green.shade800
                             : theme.colorScheme.primary,
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                       ),
                       icon: Icon(
-                        (config.isTripReminderActive(trip.idx) ||
-                                config.isOngoingTripActive(trip.idx))
+                        hasAlert
                             ? Icons.notifications_active
                             : Icons.notifications_outlined,
                         size: 17,
                       ),
                       label: Text(
-                        (config.isTripReminderActive(trip.idx) ||
-                                config.isOngoingTripActive(trip.idx))
+                        hasAlert
                             ? I18n.t(context, "trip_reminder_active")
                             : I18n.t(context, "trip_reminder_btn"),
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
@@ -412,7 +410,7 @@ class _TripCardState extends State<TripCard> {
                         style: const TextStyle(fontSize: 12),
                       ),
                       onPressed: () {
-                        config.addFavoriteTrip(widget.origin, widget.destination);
+                        context.read<FavoritesStore>().addFavoriteTrip(widget.origin, widget.destination);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(I18n.t(context, "saved_to_fav")),
