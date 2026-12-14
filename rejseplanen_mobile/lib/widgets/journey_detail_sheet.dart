@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../models/departure.dart';
@@ -6,7 +7,9 @@ import '../services/api_client.dart';
 import '../services/location_service.dart';
 import '../i18n/translations.dart';
 import 'transit_badge.dart';
+import '../theme/app_theme.dart';
 import '../theme/status_palette.dart';
+import 'ios.dart';
 
 class JourneyDetailSheet extends StatefulWidget {
   final Departure departure;
@@ -69,310 +72,234 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final ios = IosColors.of(context);
+    final palette = StatusPalette.of(context);
     final dep = widget.departure;
+    final lineColor = TransitBadgeHelper.parse(dep.name, dep.type).bg;
+    final details = [
+      dep.time,
+      if (dep.track.isNotEmpty && dep.track != '-') "${I18n.t(context, 'trip_platform')} ${dep.track}",
+    ].join(" · ");
 
-    return Container(
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.75),
-      decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Drag handle
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              margin: const EdgeInsets.only(top: 12, bottom: 8),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.outline,
-                borderRadius: BorderRadius.circular(2),
+    Widget body;
+    if (_loading) {
+      body = const Center(child: CircularProgressIndicator());
+    } else if (_error != null && _error!.isNotEmpty && (_stops == null || _stops!.isEmpty)) {
+      body = Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: ios.secondaryLabel),
               ),
-            ),
+              const SizedBox(height: 8),
+              TextButton(onPressed: _loadJourneyDetail, child: Text(I18n.t(context, "api_retry"))),
+            ],
           ),
-
-          // Header
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-            child: Row(
+        ),
+      );
+    } else if (_stops == null || _stops!.isEmpty) {
+      body = Center(
+        child: Text(I18n.t(context, "trip_no_stops"), style: TextStyle(color: ios.secondaryLabel)),
+      );
+    } else {
+      body = ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              color: ios.secondaryGroupedBackground,
+              borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+            ),
+            child: Column(
               children: [
-                TransitBadge(text: dep.name, typeCode: dep.type),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "${dep.name} → ${dep.direction}",
-                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Text(
-                            "${dep.time} ${dep.track != '-' ? '(${I18n.t(context, 'trip_platform')} ${dep.track})' : ''}",
-                            style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                          ),
-                          if (dep.isDelayed) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                              decoration: BoxDecoration(
-                                color: StatusPalette.of(context).badContainer,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                "+${dep.delay} min",
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: StatusPalette.of(context).bad,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.map_outlined),
-                  tooltip: I18n.t(context, "station_open_in_maps"),
-                  onPressed: () {
-                    final targetName = dep.direction.isNotEmpty ? dep.direction : dep.stop;
-                    LocationService.openInMaps(0.0, 0.0, name: targetName);
-                  },
-                ),
-                IconButton(
-                  tooltip: I18n.t(context, "a11y_close"),
-                  icon: const Icon(Icons.close),
-                  onPressed: () {
-                    FocusManager.instance.primaryFocus?.unfocus();
-                    Navigator.pop(context);
-                  },
-                ),
+                for (var idx = 0; idx < _stops!.length; idx++)
+                  _stopRow(context, _stops![idx], idx == 0, idx == _stops!.length - 1, lineColor, palette),
               ],
             ),
           ),
-          const Divider(height: 1),
+        ],
+      );
+    }
 
-          // Content: Stops Timeline
-          Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : (_error != null && _error!.isNotEmpty && (_stops == null || _stops!.isEmpty))
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 28),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.info_outline, size: 36, color: Colors.orange.shade400),
-                          const SizedBox(height: 10),
-                          Text(
-                            _error!,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
+    return Container(
+      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.75),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: ios.groupedBackground,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 5,
+                margin: const EdgeInsets.only(top: 6, bottom: 8),
+                decoration: BoxDecoration(color: ios.tertiaryLabel, borderRadius: BorderRadius.circular(3)),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 16, 12),
+              child: Row(
+                children: [
+                  TransitBadge(text: dep.name, typeCode: dep.type),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          I18n.t(context, "leg_towards", {"dest": dep.direction}),
+                          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(text: details),
+                              if (dep.isDelayed)
+                                TextSpan(
+                                  text: " · +${dep.delay} min",
+                                  style: TextStyle(color: palette.bad, fontWeight: FontWeight.w500),
+                                ),
+                            ],
                           ),
-                          const SizedBox(height: 14),
-                          OutlinedButton.icon(
-                            onPressed: _loadJourneyDetail,
-                            icon: const Icon(Icons.refresh, size: 16),
-                            label: Text(I18n.t(context, "board_refresh")),
-                          ),
-                        ],
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  CircleIconButton(
+                    icon: CupertinoIcons.xmark,
+                    size: 30,
+                    tooltip: I18n.t(context, "a11y_close"),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+            ),
+            Flexible(child: body),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The stop the user is looking at: an exact name match if there is one,
+  /// otherwise the first stop whose name contains it ("København H" must not
+  /// also mark "København H C").
+  int? get _currentIndex {
+    final current = widget.currentStation?.trim().toLowerCase();
+    final stops = _stops;
+    if (current == null || current.isEmpty || stops == null) return null;
+    final exact = stops.indexWhere((s) => s.name.trim().toLowerCase() == current);
+    if (exact >= 0) return exact;
+    final partial = stops.indexWhere((s) => s.name.toLowerCase().contains(current));
+    return partial >= 0 ? partial : null;
+  }
+
+  /// One stop on the line's route. Long-press opens it in the maps app.
+  Widget _stopRow(
+    BuildContext context,
+    TripStop stop,
+    bool isFirst,
+    bool isLast,
+    Color lineColor,
+    StatusPalette palette,
+  ) {
+    final theme = Theme.of(context);
+    final ios = IosColors.of(context);
+    final isTerminal = isFirst || isLast;
+    final isCurrent = _currentIndex != null && _stops!.indexOf(stop) == _currentIndex;
+    final hasDelay = stop.rtTime.isNotEmpty && stop.rtTime != stop.time;
+    final strong = isTerminal || isCurrent;
+
+    return InkWell(
+      onLongPress: () => LocationService.openInMaps(0.0, 0.0, name: stop.name),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: 64,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 16),
+                child: Center(
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Text(
+                      hasDelay ? stop.rtTime : stop.time,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: strong ? FontWeight.w600 : FontWeight.w400,
+                        color: hasDelay ? palette.bad : (strong ? ios.label : ios.secondaryLabel),
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
-                  )
-                : (_stops == null || _stops!.isEmpty)
-                ? Center(
-                    child: Text(
-                      I18n.t(context, "trip_no_stops"),
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                    ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    itemCount: _stops!.length,
-                    itemBuilder: (ctx, idx) {
-                      final stop = _stops![idx];
-                      final isFirst = idx == 0;
-                      final isLast = idx == _stops!.length - 1;
-                      final isTerminal = isFirst || isLast;
-                      final isCurrent =
-                          widget.currentStation != null &&
-                          stop.name.toLowerCase().contains(widget.currentStation!.toLowerCase());
-                      final hasDelay = stop.rtTime.isNotEmpty && stop.rtTime != stop.time;
-
-                      return IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // Time Column
-                            SizedBox(
-                              width: 48,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    stop.time,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: isTerminal || isCurrent ? FontWeight.bold : FontWeight.w500,
-                                      color: isTerminal || isCurrent
-                                          ? theme.colorScheme.onSurface
-                                          : Theme.of(context).colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            // Timeline Indicator Column
-                            SizedBox(
-                              width: 24,
-                              child: Column(
-                                children: [
-                                  Expanded(
-                                    child: isFirst
-                                        ? const SizedBox()
-                                        : Center(
-                                            child: Container(
-                                              width: 2,
-                                              color: Theme.of(context).colorScheme.outlineVariant,
-                                            ),
-                                          ),
-                                  ),
-                                  Container(
-                                    width: isCurrent ? 14 : (isTerminal ? 12 : 9),
-                                    height: isCurrent ? 14 : (isTerminal ? 12 : 9),
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: isCurrent
-                                          ? StatusPalette.of(context).good
-                                          : (isTerminal
-                                                ? theme.colorScheme.primary
-                                                : Theme.of(context).colorScheme.outline),
-                                      border: isTerminal || isCurrent
-                                          ? Border.all(color: Colors.white, width: 2)
-                                          : null,
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: isLast
-                                        ? const SizedBox()
-                                        : Center(
-                                            child: Container(
-                                              width: 2,
-                                              color: Theme.of(context).colorScheme.outlineVariant,
-                                            ),
-                                          ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-
-                            // Station Name & Details
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        stop.name,
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: isCurrent || isTerminal ? FontWeight.bold : FontWeight.normal,
-                                          color: isCurrent
-                                              ? StatusPalette.of(context).good
-                                              : theme.colorScheme.onSurface,
-                                        ),
-                                      ),
-                                    ),
-                                    if (isCurrent) ...[
-                                      Container(
-                                        margin: const EdgeInsets.only(right: 6),
-                                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                        decoration: BoxDecoration(
-                                          color: StatusPalette.of(context).goodContainer,
-                                          borderRadius: BorderRadius.circular(4),
-                                        ),
-                                        child: Text(
-                                          I18n.t(context, "journey_detail_current_stop"),
-                                          style: TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.bold,
-                                            color: StatusPalette.of(context).good,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                    if (hasDelay)
-                                      Container(
-                                        margin: const EdgeInsets.only(right: 6),
-                                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                        decoration: BoxDecoration(
-                                          color: StatusPalette.of(context).badContainer,
-                                          borderRadius: BorderRadius.circular(4),
-                                        ),
-                                        child: Text(
-                                          stop.rtTime,
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold,
-                                            color: StatusPalette.of(context).bad,
-                                          ),
-                                        ),
-                                      ),
-                                    if (stop.track.isNotEmpty && stop.track != '-')
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: Colors.blueGrey.withValues(alpha: 0.12),
-                                          borderRadius: BorderRadius.circular(4),
-                                        ),
-                                        child: Text(
-                                          "${I18n.t(context, 'trip_platform')} ${stop.track}",
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.blueGrey.shade800,
-                                          ),
-                                        ),
-                                      ),
-                                    const SizedBox(width: 4),
-                                    InkWell(
-                                      borderRadius: BorderRadius.circular(12),
-                                      onTap: () {
-                                        LocationService.openInMaps(0.0, 0.0, name: stop.name);
-                                      },
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(4.0),
-                                        child: Icon(
-                                          Icons.map_outlined,
-                                          size: 16,
-                                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
                   ),
-          ),
-        ],
+                ),
+              ),
+            ),
+            SizedBox(
+              width: 24,
+              child: Column(
+                children: [
+                  Expanded(child: Container(width: 4, color: isFirst ? Colors.transparent : lineColor)),
+                  Container(
+                    width: isCurrent ? 14 : 10,
+                    height: isCurrent ? 14 : 10,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isCurrent || isTerminal ? lineColor : ios.secondaryGroupedBackground,
+                      border: Border.all(color: lineColor, width: isCurrent || isTerminal ? 0 : 2.5),
+                    ),
+                  ),
+                  Expanded(child: Container(width: 4, color: isLast ? Colors.transparent : lineColor)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(0, 9, 16, 9),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        stop.name,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: strong ? FontWeight.w600 : FontWeight.w400,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (isCurrent)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 6),
+                        child: Text(I18n.t(context, "journey_detail_current_stop"), style: theme.textTheme.bodySmall),
+                      ),
+                    if (stop.track.isNotEmpty && stop.track != '-')
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: Text(
+                          "${I18n.t(context, 'trip_platform')} ${stop.track}",
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

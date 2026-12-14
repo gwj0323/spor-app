@@ -66,18 +66,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(Icons.train_outlined, size: 56, color: scheme.primary, semanticLabel: 'Spor'),
+                  Center(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: Image.asset('assets/icon.png', width: 80, height: 80, semanticLabel: 'Spor'),
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     I18n.t(context, 'onboarding_title'),
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                    style: theme.textTheme.displayMedium,
                   ),
                   const SizedBox(height: 8),
                   Text(
                     I18n.t(context, 'onboarding_intro'),
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                    style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                   const SizedBox(height: 28),
                   TextField(
@@ -86,9 +91,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     autocorrect: false,
                     enableSuggestions: false,
                     decoration: InputDecoration(
-                      labelText: I18n.t(context, 'settings_api_key_label'),
-                      hintText: I18n.t(context, 'settings_api_key_placeholder'),
-                      border: const OutlineInputBorder(),
+                      hintText: I18n.t(context, 'settings_api_key_label'),
                       errorText: _error,
                       errorMaxLines: 4,
                     ),
@@ -97,15 +100,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(height: 4),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      icon: const Icon(Icons.open_in_new, size: 16),
-                      label: Text(I18n.t(context, 'settings_labs_link_btn')),
+                    child: TextButton(
+                      child: Text(I18n.t(context, 'settings_labs_link_btn')),
                       onPressed: () =>
                           unawaited(launchUrl(Uri.parse(AppConfig.apiSignupUrl), mode: LaunchMode.externalApplication)),
                     ),
                   ),
                   const SizedBox(height: 12),
                   FilledButton(
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
                     onPressed: _checking ? null : _saveKey,
                     child: _checking
                         ? SizedBox(
@@ -119,7 +122,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         : Text(I18n.t(context, 'onboarding_use_key')),
                   ),
                   const SizedBox(height: 12),
-                  OutlinedButton(
+                  TextButton(
+                    style: TextButton.styleFrom(minimumSize: const Size.fromHeight(50)),
                     onPressed: _checking
                         ? null
                         : () => unawaited(context.read<AppConfig>().completeOnboarding(useDemo: true)),

@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -5,6 +6,7 @@ import '../i18n/translations.dart';
 import '../models/trip.dart';
 import '../services/api_client.dart';
 import 'transit_badge.dart';
+import '../theme/app_theme.dart';
 import '../theme/status_palette.dart';
 
 /// One leg of a trip in the expanded trip card, with its intermediate stops
@@ -27,112 +29,95 @@ class _TripLegDetailState extends State<TripLegDetail> {
     final leg = widget.leg;
     final theme = Theme.of(context);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final ios = IosColors.of(context);
+    final palette = StatusPalette.of(context);
+    final lineColor = leg.isWalk ? ios.fillStrong : TransitBadgeHelper.parse(leg.name, leg.type).bg;
+
+    Widget stopRow(TripStop stop) {
+      final hasTrack = stop.track.isNotEmpty && stop.track != "-";
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
         children: [
-          Row(
-            children: [
-              if (!leg.isWalk)
-                TransitBadge(text: leg.name, typeCode: leg.type)
-              else
-                Icon(Icons.directions_walk, size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
-              const SizedBox(width: 8),
-              if (leg.direction.isNotEmpty)
-                Expanded(
-                  child: Text(
-                    "${I18n.t(context, "board_col_dir")}: ${leg.direction}",
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-            ],
+          SizedBox(
+            width: 50,
+            child: Text(
+              stop.time,
+              style: theme.textTheme.titleSmall?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
           ),
-          const SizedBox(height: 8),
-          // Boarding
-          Row(
-            children: [
-              Text(leg.origin.time, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-              const SizedBox(width: 8),
-              Expanded(child: Text(leg.origin.name, style: const TextStyle(fontSize: 13))),
-              if (leg.origin.track.isNotEmpty && leg.origin.track != "-")
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: Colors.blueGrey.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    "${I18n.t(context, "trip_platform")} ${leg.origin.track}",
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-                  ),
-                ),
-            ],
+          Expanded(
+            child: Text(stop.name, style: theme.textTheme.titleSmall, overflow: TextOverflow.ellipsis),
           ),
-          const SizedBox(height: 4),
-          // Arrival
-          Row(
-            children: [
-              Text(leg.destination.time, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-              const SizedBox(width: 8),
-              Expanded(child: Text(leg.destination.name, style: const TextStyle(fontSize: 13))),
-              if (leg.destination.track.isNotEmpty && leg.destination.track != "-")
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: Colors.blueGrey.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(4),
+          if (hasTrack) Text("${I18n.t(context, "trip_platform")} ${stop.track}", style: theme.textTheme.bodySmall),
+        ],
+      );
+    }
+
+    // A coloured line down the side, in the line's own colour, ties the
+    // boarding and alighting stops together.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              width: 4,
+              decoration: BoxDecoration(color: lineColor, borderRadius: BorderRadius.circular(2)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  stopRow(leg.origin),
+                  const SizedBox(height: 6),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 50),
+                    child: Row(
+                      children: [
+                        if (!leg.isWalk)
+                          TransitBadge(text: leg.name, typeCode: leg.type, height: 20)
+                        else
+                          Icon(Icons.directions_walk, size: 16, color: ios.secondaryLabel),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            leg.isWalk
+                                ? I18n.t(context, "trip_walk")
+                                : (leg.direction.isNotEmpty
+                                      ? I18n.t(context, "leg_towards", {"dest": leg.direction})
+                                      : leg.name),
+                            style: theme.textTheme.bodySmall,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Text(
-                    "${I18n.t(context, "trip_platform")} ${leg.destination.track}",
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-                  ),
-                ),
-            ],
-          ),
-          if (leg.cancelled) ...[
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Icon(Icons.cancel_outlined, size: 14, color: Theme.of(context).colorScheme.error),
-                const SizedBox(width: 4),
-                Text(
-                  I18n.t(context, "trip_leg_cancelled"),
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                ),
-              ],
+                  if (leg.cancelled)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 50, top: 4),
+                      child: Text(
+                        I18n.t(context, "trip_leg_cancelled"),
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+                      ),
+                    ),
+                  for (final note in leg.notes.split('\n').where((n) => n.trim().isNotEmpty))
+                    Padding(
+                      padding: const EdgeInsets.only(left: 50, top: 4),
+                      child: Text(note, style: theme.textTheme.bodySmall?.copyWith(color: palette.warn)),
+                    ),
+                  if (!leg.isWalk)
+                    Padding(padding: const EdgeInsets.only(left: 46, top: 2), child: _buildStopsExpander(context, leg)),
+                  const SizedBox(height: 6),
+                  stopRow(leg.destination),
+                ],
+              ),
             ),
           ],
-          if (leg.notes.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            for (final note in leg.notes.split('\n'))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 2),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.info_outline, size: 13, color: StatusPalette.of(context).warn),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(note, style: TextStyle(fontSize: 11.5, color: StatusPalette.of(context).warn)),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-          // Intermediate Stops Section (journeyDetail)
-          if (!leg.isWalk) ...[const SizedBox(height: 8), _buildStopsExpander(context, leg)],
-        ],
+        ),
       ),
     );
   }
@@ -183,7 +168,11 @@ class _TripLegDetailState extends State<TripLegDetail> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(isExpanded ? Icons.expand_less : Icons.expand_more, size: 16, color: theme.colorScheme.primary),
+                Icon(
+                  isExpanded ? CupertinoIcons.chevron_up : CupertinoIcons.chevron_down,
+                  size: 12,
+                  color: theme.colorScheme.primary,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   isExpanded
@@ -191,7 +180,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
                       : (stops != null && stops.isNotEmpty
                             ? "${I18n.t(context, 'trip_view_stops')} (${stops.length})"
                             : I18n.t(context, "trip_view_stops")),
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: theme.colorScheme.primary),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: theme.colorScheme.primary),
                 ),
               ],
             ),
@@ -217,9 +206,8 @@ class _TripLegDetailState extends State<TripLegDetail> {
               margin: const EdgeInsets.only(top: 6),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.12)),
+                color: IosColors.of(context).tertiaryGroupedBackground,
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 children: [

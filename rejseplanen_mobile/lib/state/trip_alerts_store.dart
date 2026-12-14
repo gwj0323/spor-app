@@ -7,14 +7,59 @@ import '../models/station.dart';
 import '../models/trip.dart';
 import '../services/notification_service.dart';
 
+/// Which reminders the user chose for a trip, so the sheet can show them
+/// again when it is reopened.
+class ReminderPrefs {
+  final bool departure;
+  final int departureMinutes;
+  final bool transfer;
+  final bool arrival;
+  final int arrivalMinutes;
+
+  const ReminderPrefs({
+    this.departure = true,
+    this.departureMinutes = 10,
+    this.transfer = true,
+    this.arrival = true,
+    this.arrivalMinutes = 5,
+  });
+
+  bool get any => departure || transfer || arrival;
+
+  Map<String, dynamic> toJson() => {
+    'dep': departure,
+    'depMin': departureMinutes,
+    'transfer': transfer,
+    'arr': arrival,
+    'arrMin': arrivalMinutes,
+  };
+
+  static ReminderPrefs fromJson(dynamic json) {
+    if (json is! Map) return const ReminderPrefs();
+    return ReminderPrefs(
+      departure: json['dep'] as bool? ?? true,
+      departureMinutes: (json['depMin'] as num?)?.toInt() ?? 10,
+      transfer: json['transfer'] as bool? ?? true,
+      arrival: json['arr'] as bool? ?? true,
+      arrivalMinutes: (json['arrMin'] as num?)?.toInt() ?? 5,
+    );
+  }
+}
+
 /// A trip the user asked to be reminded about or to follow live.
 class TrackedTrip {
   final TripProposal trip;
   final Station origin;
   final Station destination;
-  const TrackedTrip(this.trip, this.origin, this.destination);
+  final ReminderPrefs prefs;
+  const TrackedTrip(this.trip, this.origin, this.destination, [this.prefs = const ReminderPrefs()]);
 
-  Map<String, dynamic> toJson() => {'trip': trip.toJson(), 'origin': origin.toJson(), 'dest': destination.toJson()};
+  Map<String, dynamic> toJson() => {
+    'trip': trip.toJson(),
+    'origin': origin.toJson(),
+    'dest': destination.toJson(),
+    'prefs': prefs.toJson(),
+  };
 
   static TrackedTrip? fromJson(dynamic json) {
     if (json is! Map) return null;
@@ -23,6 +68,7 @@ class TrackedTrip {
         TripProposal.fromJson(Map<String, dynamic>.from(json['trip'] as Map)),
         Station.fromJson(Map<String, dynamic>.from(json['origin'] as Map)),
         Station.fromJson(Map<String, dynamic>.from(json['dest'] as Map)),
+        ReminderPrefs.fromJson(json['prefs']),
       );
     } catch (_) {
       return null;
@@ -55,6 +101,9 @@ class TripAlertsStore extends ChangeNotifier {
   TrackedTrip? _ongoing;
 
   bool isTripReminderActive(String tripIdx) => _reminders.containsKey(tripIdx);
+
+  /// The reminders chosen for [tripIdx], or null when none are set.
+  ReminderPrefs? reminderPrefs(String tripIdx) => _reminders[tripIdx]?.prefs;
   bool isOngoingTripActive(String tripIdx) => _ongoing?.trip.idx == tripIdx;
   bool get hasActiveOngoingTrip => _ongoing != null;
   TripProposal? get activeOngoingTrip => _ongoing?.trip;
@@ -128,6 +177,11 @@ class TripAlertsStore extends ChangeNotifier {
     bool arrival = true,
     int arrivalAdvanceMinutes = 5,
   }) async {
+    // Clear what an earlier save scheduled, so a reminder switched off since
+    // then does not still fire.
+    if (_reminders.containsKey(trip.idx)) {
+      await _notifications.cancelTripReminders(trip, origin: origin, destination: destination);
+    }
     await _notifications.scheduleTripReminders(
       trip: trip,
       origin: origin,
@@ -139,7 +193,18 @@ class TripAlertsStore extends ChangeNotifier {
       arrAdvanceMinutes: arrivalAdvanceMinutes,
       lang: lang,
     );
-    _reminders[trip.idx] = TrackedTrip(trip, origin, destination);
+    _reminders[trip.idx] = TrackedTrip(
+      trip,
+      origin,
+      destination,
+      ReminderPrefs(
+        departure: departure,
+        departureMinutes: departureAdvanceMinutes,
+        transfer: transfer,
+        arrival: arrival,
+        arrivalMinutes: arrivalAdvanceMinutes,
+      ),
+    );
     _dropFinished();
     notifyListeners();
     await _save();

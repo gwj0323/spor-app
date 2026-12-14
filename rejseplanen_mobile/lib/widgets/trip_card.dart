@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -51,6 +52,11 @@ class _TripCardState extends State<TripCard> {
     final alerts = context.watch<TripAlertsStore>();
     final hasAlert = alerts.isTripReminderActive(trip.idx) || alerts.isOngoingTripActive(trip.idx);
     final risk = widget.transferRisk ?? TripAnalysis.analyzeTransferRisk(trip);
+    // Count changes from the rides themselves: some responses report 0 for
+    // a trip that does change between two lines.
+    final rides = trip.legs.where((l) => !l.isWalk).length;
+    final changes = rides > 1 ? (trip.changes > rides - 1 ? trip.changes : rides - 1) : trip.changes;
+    final legSegments = _expanded ? TripAnalysis.computeLegSegments(trip) : const <LegSegmentShare>[];
 
     final ios = IosColors.of(context);
     final palette = StatusPalette.of(context);
@@ -60,9 +66,7 @@ class _TripCardState extends State<TripCard> {
     // a second look (a tight change, an active reminder, the suggestion).
     final facts = <InlineSpan>[
       TextSpan(
-        text: trip.changes == 0
-            ? I18n.t(context, "trip_direct")
-            : I18n.t(context, "trip_changes_n", {"n": "${trip.changes}"}),
+        text: changes == 0 ? I18n.t(context, "trip_direct") : I18n.t(context, "trip_changes_n", {"n": "$changes"}),
       ),
       if (riskVisible)
         TextSpan(
@@ -145,39 +149,27 @@ class _TripCardState extends State<TripCard> {
 
               // Expandable Detail Timeline
               if (_expanded) ...[
-                const Padding(padding: EdgeInsets.symmetric(vertical: 12.0), child: Divider(height: 1)),
-                Text(
-                  I18n.t(context, "trip_step_by_step"),
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 10),
+                const Padding(padding: EdgeInsets.symmetric(vertical: 14.0), child: Divider()),
+                // How the journey time splits between rides and walks.
+                if (legSegments.isNotEmpty) ...[
+                  _buildLegProportionBar(context, legSegments),
+                  const SizedBox(height: 16),
+                ],
                 for (int i = 0; i < trip.legs.length; i++) ...[
                   TripLegDetail(key: ValueKey(i), leg: trip.legs[i]),
                   // Show transfer buffer pill between motorized legs
                   for (final tr in risk.transfers)
                     if (tr.fromLegIndex == i) _buildInlineTransferBanner(context, tr),
                 ],
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                const SizedBox(height: 4),
+                Row(
                   children: [
                     // 1. Unified Trip Reminders & Live Status Sheet
-                    FilledButton.tonalIcon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: hasAlert
-                            ? StatusPalette.of(context).good.withValues(alpha: 0.15)
-                            : theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
-                        foregroundColor: hasAlert ? StatusPalette.of(context).good : theme.colorScheme.primary,
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      ),
-                      icon: Icon(hasAlert ? Icons.notifications_active : Icons.notifications_outlined, size: 17),
-                      label: Text(
-                        hasAlert ? I18n.t(context, "trip_reminder_active") : I18n.t(context, "trip_reminder_btn"),
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                      ),
-                      onPressed: () {
+                    _ActionTile(
+                      icon: hasAlert ? CupertinoIcons.bell_fill : CupertinoIcons.bell,
+                      label: hasAlert ? I18n.t(context, "trip_reminder_active") : I18n.t(context, "trip_reminder_btn"),
+                      active: hasAlert,
+                      onTap: () {
                         widget.onTripSelected?.call();
                         TripReminderSheet.show(
                           context,
@@ -189,14 +181,10 @@ class _TripCardState extends State<TripCard> {
                     ),
 
                     // 2. Copy Trip Summary
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
-                      icon: const Icon(Icons.share_outlined, size: 16),
-                      label: Text(
-                        I18n.t(context, "trip_share_btn"),
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                      ),
-                      onPressed: () async {
+                    _ActionTile(
+                      icon: CupertinoIcons.doc_on_doc,
+                      label: I18n.t(context, "trip_share_btn"),
+                      onTap: () async {
                         widget.onTripSelected?.call();
                         final text = TripAnalysis.formatTripShareText(
                           context: context,
@@ -217,14 +205,10 @@ class _TripCardState extends State<TripCard> {
                     ),
 
                     // 5. Add to Calendar
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
-                      icon: const Icon(Icons.calendar_month_outlined, size: 17),
-                      label: Text(
-                        I18n.t(context, "trip_add_calendar"),
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                      ),
-                      onPressed: () async {
+                    _ActionTile(
+                      icon: CupertinoIcons.calendar_badge_plus,
+                      label: I18n.t(context, "trip_add_calendar"),
+                      onTap: () async {
                         widget.onTripSelected?.call();
                         final ok = await CalendarService.addTripToCalendar(
                           trip: widget.trip,
@@ -244,26 +228,19 @@ class _TripCardState extends State<TripCard> {
                                 showDialog(
                                   context: context,
                                   builder: (ctx) => AlertDialog(
-                                    title: Row(
-                                      children: [
-                                        const Icon(Icons.calendar_today, color: Colors.amber),
-                                        const SizedBox(width: 8),
-                                        Expanded(child: Text(I18n.t(ctx, "trip_calendar_perm_title"))),
-                                      ],
-                                    ),
+                                    title: Text(I18n.t(ctx, "trip_calendar_perm_title")),
                                     content: Text(I18n.t(ctx, "trip_calendar_perm_body")),
                                     actions: [
                                       TextButton(
                                         onPressed: () => Navigator.pop(ctx),
                                         child: Text(I18n.t(ctx, "common_cancel")),
                                       ),
-                                      FilledButton.icon(
-                                        icon: const Icon(Icons.settings, size: 16),
+                                      FilledButton(
                                         onPressed: () async {
                                           Navigator.pop(ctx);
                                           await openAppSettings();
                                         },
-                                        label: Text(I18n.t(ctx, "trip_calendar_open_settings")),
+                                        child: Text(I18n.t(ctx, "trip_calendar_open_settings")),
                                       ),
                                     ],
                                   ),
@@ -280,10 +257,10 @@ class _TripCardState extends State<TripCard> {
                     ),
 
                     // 6. Save to Favorites
-                    TextButton.icon(
-                      icon: const Icon(Icons.star_border, size: 17),
-                      label: Text(I18n.t(context, "trip_save_fav"), style: const TextStyle(fontSize: 12)),
-                      onPressed: () {
+                    _ActionTile(
+                      icon: CupertinoIcons.star,
+                      label: I18n.t(context, "trip_save_fav"),
+                      onTap: () {
                         context.read<FavoritesStore>().addFavoriteTrip(widget.origin, widget.destination);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
@@ -303,49 +280,114 @@ class _TripCardState extends State<TripCard> {
     );
   }
 
-  Widget _buildInlineTransferBanner(BuildContext context, LegTransferRisk tr) {
-    final isHigh = tr.level == TransferRiskLevel.high;
-    final isMed = tr.level == TransferRiskLevel.medium;
-    final palette = StatusPalette.of(context);
-    final color = isHigh ? palette.bad : (isMed ? palette.warn : palette.good);
+  Widget _buildLegProportionBar(BuildContext context, List<LegSegmentShare> segments) {
+    final theme = Theme.of(context);
+    final ios = IosColors.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: 6,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (int i = 0; i < segments.length; i++) ...[
+                Expanded(
+                  flex: (segments[i].ratio * 1000).round().clamp(40, 1000),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: segments[i].isWalk ? ios.fillStrong : segments[i].color,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ),
+                if (i < segments.length - 1) const SizedBox(width: 2),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          [
+            for (final seg in segments)
+              seg.isWalk
+                  ? "${I18n.t(context, "trip_walk")} ${I18n.t(context, "duration_min", {"n": "${seg.durationMin}"})}"
+                  : "${TransitBadgeHelper.parse(seg.leg.name, seg.leg.type).display} ${I18n.t(context, "duration_min", {"n": "${seg.durationMin}"})}",
+          ].join("  ·  "),
+          style: theme.textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
+  Widget _buildInlineTransferBanner(BuildContext context, LegTransferRisk tr) {
+    final palette = StatusPalette.of(context);
+    final ios = IosColors.of(context);
+    final color = switch (tr.level) {
+      TransferRiskLevel.high => palette.bad,
+      TransferRiskLevel.medium => palette.warn,
+      _ => ios.secondaryLabel,
+    };
+    final text = [
+      I18n.t(context, "transfer_detail_banner", {"station": tr.stationName, "min": "${tr.effectiveBufferMin}"}),
+      if (tr.samePlatform) I18n.t(context, "transfer_same_platform"),
+    ].join(" · ");
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 16, bottom: 14),
       child: Row(
         children: [
-          Icon(
-            isHigh
-                ? Icons.warning_amber_rounded
-                : (isMed ? Icons.transfer_within_a_station : Icons.check_circle_outline),
-            size: 15,
-            color: color,
-          ),
+          Icon(Icons.directions_walk, size: 15, color: color),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
-              I18n.t(context, "transfer_detail_banner", {"station": tr.stationName, "min": "${tr.effectiveBufferMin}"}),
-              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: color),
+            child: Text(text, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Square action button with the icon above the label, as in Apple Maps.
+class _ActionTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool active;
+
+  const _ActionTile({required this.icon, required this.label, required this.onTap, this.active = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ios = IosColors.of(context);
+    final color = active ? StatusPalette.of(context).good : theme.colorScheme.primary;
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: Material(
+          color: ios.tertiaryGroupedBackground,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+              child: Column(
+                children: [
+                  Icon(icon, size: 20, color: color),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(color: color, fontSize: 11),
+                  ),
+                ],
+              ),
             ),
           ),
-          if (tr.samePlatform)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-              decoration: BoxDecoration(
-                color: StatusPalette.of(context).good.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                I18n.t(context, "transfer_same_platform"),
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: StatusPalette.of(context).good),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }

@@ -20,7 +20,15 @@ import '../widgets/settings_action.dart';
 import '../widgets/home_work_bar.dart';
 import '../widgets/ios.dart';
 import '../theme/app_theme.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show
+        CupertinoDatePicker,
+        CupertinoDatePickerMode,
+        CupertinoIcons,
+        CupertinoSlidingSegmentedControl,
+        CupertinoTextThemeData,
+        CupertinoTheme,
+        CupertinoThemeData;
 
 class TripScreen extends StatefulWidget {
   final Station? initialOrigin;
@@ -188,31 +196,6 @@ class _TripScreenState extends State<TripScreen> {
       _selectedDate = DateTime.now();
       _selectedTime = TimeOfDay.now();
     });
-  }
-
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime.now().subtract(const Duration(days: 1)),
-      lastDate: DateTime.now().add(const Duration(days: 30)),
-    );
-    if (picked != null) {
-      setState(() {
-        _selectedDate = picked;
-        _useNow = false;
-      });
-    }
-  }
-
-  Future<void> _pickTime() async {
-    final picked = await showTimePicker(context: context, initialTime: _selectedTime);
-    if (picked != null) {
-      setState(() {
-        _selectedTime = picked;
-        _useNow = false;
-      });
-    }
   }
 
   Future<void> _searchTrips() async {
@@ -494,9 +477,20 @@ class _TripScreenState extends State<TripScreen> {
     return names.join(", ");
   }
 
-  /// Bottom sheet for date, time and departure/arrival.
+  /// Bottom sheet for date, time and departure/arrival, with the iOS wheel
+  /// picker. Changes apply as the wheel turns; "Now" goes back to leaving now.
   Future<void> _openWhenSheet() async {
     final before = (_useNow, _selectedDate, _selectedTime, _searchForArrival);
+    final now = DateTime.now();
+    final initial = _useNow
+        ? now
+        : DateTime(
+            _selectedDate.year,
+            _selectedDate.month,
+            _selectedDate.day,
+            _selectedTime.hour,
+            _selectedTime.minute,
+          );
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -507,72 +501,68 @@ class _TripScreenState extends State<TripScreen> {
             setSheet(() {});
           }
 
-          final dateStr = DateFormat('dd.MM.yyyy').format(_selectedDate);
-          final timeStr =
-              "${_selectedTime.hour.toString().padLeft(2, '0')}:${_selectedTime.minute.toString().padLeft(2, '0')}";
+          final theme = Theme.of(context);
           return SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    I18n.t(context, "trip_when_title"),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  SegmentedButton<bool>(
-                    segments: [
-                      ButtonSegment(value: false, label: Text(I18n.t(context, "trip_mode_dep"))),
-                      ButtonSegment(value: true, label: Text(I18n.t(context, "trip_mode_arr"))),
-                    ],
-                    selected: {_searchForArrival},
-                    onSelectionChanged: (val) => update(() => _searchForArrival = val.first),
-                  ),
-                  const SizedBox(height: 12),
                   Row(
                     children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () async {
-                            await _pickDate();
-                            setSheet(() {});
-                          },
-                          icon: const Icon(Icons.calendar_today, size: 16),
-                          label: Text(dateStr),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () async {
-                            await _pickTime();
-                            setSheet(() {});
-                          },
-                          icon: const Icon(Icons.access_time, size: 16),
-                          label: Text(timeStr),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      TextButton.icon(
-                        icon: const Icon(Icons.restore),
-                        label: Text(I18n.t(context, "trip_now")),
+                      TextButton(
                         onPressed: () {
                           update(_resetToNow);
                           Navigator.of(sheetContext).pop();
                         },
+                        child: Text(I18n.t(context, "trip_now")),
                       ),
-                      const Spacer(),
-                      FilledButton(
+                      Expanded(
+                        child: Text(
+                          I18n.t(context, "trip_when_title"),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                      TextButton(
                         onPressed: () => Navigator.of(sheetContext).pop(),
-                        child: Text(I18n.t(context, "trip_done")),
+                        child: Text(I18n.t(context, "trip_done"), style: const TextStyle(fontWeight: FontWeight.w600)),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 8),
+                  CupertinoSlidingSegmentedControl<bool>(
+                    groupValue: _searchForArrival,
+                    children: {
+                      false: Text(I18n.t(context, "trip_mode_dep")),
+                      true: Text(I18n.t(context, "trip_mode_arr")),
+                    },
+                    onValueChanged: (v) => update(() => _searchForArrival = v ?? false),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 216,
+                    child: CupertinoTheme(
+                      data: CupertinoThemeData(
+                        brightness: theme.brightness,
+                        textTheme: CupertinoTextThemeData(
+                          dateTimePickerTextStyle: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w400),
+                        ),
+                      ),
+                      child: CupertinoDatePicker(
+                        mode: CupertinoDatePickerMode.dateAndTime,
+                        use24hFormat: true,
+                        initialDateTime: initial,
+                        minimumDate: now.subtract(const Duration(days: 1)),
+                        maximumDate: now.add(const Duration(days: 30)),
+                        onDateTimeChanged: (dt) => update(() {
+                          _useNow = false;
+                          _selectedDate = DateTime(dt.year, dt.month, dt.day);
+                          _selectedTime = TimeOfDay(hour: dt.hour, minute: dt.minute);
+                        }),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -585,7 +575,7 @@ class _TripScreenState extends State<TripScreen> {
     if (before != (_useNow, _selectedDate, _selectedTime, _searchForArrival)) _maybeSearch();
   }
 
-  /// Bottom sheet for the transport mode filter.
+  /// Bottom sheet for the transport mode filter: a checklist, at least one on.
   Future<void> _openModesSheet() async {
     final before = (_filterTrain, _filterStog, _filterMetro, _filterBus);
     await showModalBottomSheet<void>(
@@ -593,65 +583,63 @@ class _TripScreenState extends State<TripScreen> {
       showDragHandle: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, setSheet) {
-          void toggle(void Function() fn) {
-            setState(fn);
-            // Keep at least one mode on, or nothing could ever match.
-            if (!_filterTrain && !_filterStog && !_filterMetro && !_filterBus) {
-              setState(() {
-                _filterTrain = _filterStog = _filterMetro = _filterBus = true;
-              });
-            }
-            setSheet(() {});
-          }
+          final theme = Theme.of(context);
+          final onCount = [_filterTrain, _filterStog, _filterMetro, _filterBus].where((v) => v).length;
+
+          Widget modeRow(String labelKey, IconData icon, bool value, void Function(bool) set) => GroupedRow(
+            leading: RowIcon(icon),
+            title: Text(I18n.t(context, labelKey)),
+            trailing: value
+                ? Icon(CupertinoIcons.checkmark_alt, size: 20, color: theme.colorScheme.primary)
+                : const SizedBox(width: 20),
+            // The last mode left on cannot be switched off.
+            onTap: value && onCount == 1
+                ? null
+                : () {
+                    setState(() => set(!value));
+                    setSheet(() {});
+                  },
+          );
 
           return SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    I18n.t(context, "trip_filter"),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                  child: Row(
                     children: [
-                      FilterChip(
-                        label: Text(I18n.t(context, "filter_train")),
-                        selected: _filterTrain,
-                        onSelected: (v) => toggle(() => _filterTrain = v),
+                      const SizedBox(width: 64),
+                      Expanded(
+                        child: Text(
+                          I18n.t(context, "trip_filter"),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleMedium,
+                        ),
                       ),
-                      FilterChip(
-                        label: Text(I18n.t(context, "filter_stog")),
-                        selected: _filterStog,
-                        onSelected: (v) => toggle(() => _filterStog = v),
-                      ),
-                      FilterChip(
-                        label: Text(I18n.t(context, "filter_metro")),
-                        selected: _filterMetro,
-                        onSelected: (v) => toggle(() => _filterMetro = v),
-                      ),
-                      FilterChip(
-                        label: Text(I18n.t(context, "filter_bus")),
-                        selected: _filterBus,
-                        onSelected: (v) => toggle(() => _filterBus = v),
+                      SizedBox(
+                        width: 64,
+                        child: TextButton(
+                          onPressed: () => Navigator.of(sheetContext).pop(),
+                          child: Text(
+                            I18n.t(context, "trip_done"),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: FilledButton(
-                      onPressed: () => Navigator.of(sheetContext).pop(),
-                      child: Text(I18n.t(context, "trip_done")),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                SettingsGroup(
+                  children: [
+                    modeRow("filter_train", CupertinoIcons.train_style_one, _filterTrain, (v) => _filterTrain = v),
+                    modeRow("filter_stog", CupertinoIcons.tram_fill, _filterStog, (v) => _filterStog = v),
+                    modeRow("filter_metro", CupertinoIcons.train_style_two, _filterMetro, (v) => _filterMetro = v),
+                    modeRow("filter_bus", CupertinoIcons.bus, _filterBus, (v) => _filterBus = v),
+                  ],
+                ),
+              ],
             ),
           );
         },

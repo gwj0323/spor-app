@@ -265,3 +265,98 @@ class PillButton extends StatelessWidget {
     );
   }
 }
+
+/// A settings group: small grey header, a [GroupedSection] and an optional
+/// footnote, as in the iOS Settings app.
+class SettingsGroup extends StatelessWidget {
+  final String? header;
+  final String? footer;
+  final List<Widget> children;
+
+  const SettingsGroup({super.key, this.header, this.footer, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ios = IosColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (header != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(36, 8, 36, 2),
+              child: Text(header!, style: theme.textTheme.bodySmall?.copyWith(color: ios.secondaryLabel)),
+            ),
+          GroupedSection(margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4), children: children),
+          if (footer != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(36, 2, 36, 0),
+              child: Text(footer!, style: theme.textTheme.bodySmall?.copyWith(color: ios.secondaryLabel)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A row showing the current choice on the right; tapping opens a menu of
+/// the options (an iOS pull-down menu).
+class MenuRow<T> extends StatelessWidget {
+  final String title;
+  final T value;
+  final List<(T, String)> options;
+  final ValueChanged<T> onSelected;
+
+  const MenuRow({super.key, required this.title, required this.value, required this.options, required this.onSelected});
+
+  @override
+  Widget build(BuildContext context) {
+    final ios = IosColors.of(context);
+    final current = options.firstWhere((o) => o.$1 == value, orElse: () => options.first).$2;
+    return PopupMenuButton<T>(
+      initialValue: value,
+      tooltip: title,
+      position: PopupMenuPosition.under,
+      offset: const Offset(1000, 0),
+      onSelected: onSelected,
+      itemBuilder: (context) => [
+        for (final o in options) CheckedPopupMenuItem<T>(value: o.$1, checked: o.$1 == value, child: Text(o.$2)),
+      ],
+      child: GroupedRow(
+        title: Text(title),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(current, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: ios.secondaryLabel)),
+            const SizedBox(width: 4),
+            Icon(Icons.unfold_more_rounded, size: 18, color: ios.tertiaryLabel),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A row with a switch on the right.
+class SwitchRow extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  const SwitchRow({super.key, required this.title, this.subtitle, required this.value, this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: GroupedRow(
+        title: Text(title),
+        subtitle: subtitle == null ? null : Text(subtitle!),
+        trailing: Switch.adaptive(value: value, onChanged: onChanged),
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+      ),
+    );
+  }
+}

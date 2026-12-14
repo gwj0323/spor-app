@@ -1,6 +1,7 @@
 // Renders the main screens with demo data to PNG files for design review.
 // Not part of the normal test run: set SPOR_SCREENSHOTS=<output dir> to run.
 //   SPOR_SCREENSHOTS=/tmp/shots flutter test test/screenshots
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -11,7 +12,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/config/app_config.dart';
 import 'package:mobile/models/station.dart';
+import 'package:mobile/i18n/translations.dart';
 import 'package:mobile/screens/main_navigation.dart';
+import 'package:mobile/screens/settings_screen.dart';
+import 'package:mobile/widgets/station_picker.dart';
+import 'package:mobile/widgets/transit_badge.dart';
+import 'package:mobile/widgets/trip_card.dart';
 import 'package:mobile/services/api_client.dart';
 import 'package:mobile/state/favorites_store.dart';
 import 'package:mobile/state/habits_store.dart';
@@ -94,6 +100,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     final boundary = GlobalKey();
+    final navKey = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
       MultiProvider(
         providers: [
@@ -108,6 +115,7 @@ void main() {
           key: boundary,
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
+            navigatorKey: navKey,
             theme: AppTheme.build(
               config.customAccentColor,
               dark ? Brightness.dark : Brightness.light,
@@ -145,5 +153,29 @@ void main() {
     await shot('3_board');
     nav.select(AppTab.favorites);
     await shot('4_favorites');
+
+    // Secondary screens.
+    nav.openTrip(_kbh, _aar);
+    await settle();
+    await tester.tapAt(tester.getTopLeft(find.byType(TripCard).first) + const Offset(40, 30));
+    await shot('5_trip_detail');
+    final reminderButton = find.text(I18n.tr('trip_reminder_btn', lang)).first;
+    await tester.dragUntilVisible(reminderButton, find.byType(ListView).first, const Offset(0, -120));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -120));
+    await settle();
+    await tester.tap(reminderButton);
+    await shot('6_reminder');
+    navKey.currentState!.pop();
+    await settle();
+    unawaited(StationPickerModal.show(navKey.currentContext!, title: I18n.tr('trip_dest', lang)));
+    await shot('7_picker');
+    navKey.currentState!.pop();
+    nav.openBoard(_kbh);
+    await settle();
+    await tester.tap(find.byType(TransitBadge).first);
+    await shot('8_journey');
+    navKey.currentState!.pop();
+    unawaited(navKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())));
+    await shot('9_settings');
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

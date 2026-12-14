@@ -237,6 +237,36 @@ void main() {
       expect(fake2.calls, ['stop']);
     });
 
+    test('remembers the chosen reminders and replaces them on a new save', () async {
+      SharedPreferences.setMockInitialValues({});
+      final now = DateTime(2026, 12, 14, 9, 50);
+      final fake = FakeNotifications();
+      final store = TripAlertsStore(notifications: fake, now: () => now);
+      await store.load();
+      final trip = _trip('t1');
+      expect(store.reminderPrefs('t1'), isNull);
+      await store.enableReminders(
+        trip: trip,
+        origin: _a,
+        destination: _c,
+        lang: 'en_US',
+        departure: false,
+        arrivalAdvanceMinutes: 3,
+      );
+      expect(store.reminderPrefs('t1')?.departure, isFalse);
+      expect(store.reminderPrefs('t1')?.arrivalMinutes, 3);
+
+      // Saving again first clears what the earlier save scheduled.
+      await store.enableReminders(trip: trip, origin: _a, destination: _c, lang: 'en_US');
+      expect(fake.calls, ['schedule:t1', 'cancel:t1', 'schedule:t1']);
+      expect(store.reminderPrefs('t1')?.departure, isTrue);
+
+      final restored = TripAlertsStore(notifications: FakeNotifications(), now: () => now);
+      await restored.load();
+      expect(restored.reminderPrefs('t1')?.departure, isTrue);
+      expect(restored.reminderPrefs('t1')?.departureMinutes, 10);
+    });
+
     test('cancelling reminders also stops the live card', () async {
       SharedPreferences.setMockInitialValues({});
       final fake = FakeNotifications();
