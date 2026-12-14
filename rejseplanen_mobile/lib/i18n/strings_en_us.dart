@@ -375,4 +375,8 @@ const Map<String, String> enUS = {
   "hw_tap_to_set": "Tap to set",
   "hw_long_press_hint": "Long press to change",
   "hw_already_there": "You are already nearby",
+
+  // Nearby departures
+  "board_nearby": "Nearby departures",
+  "board_nearby_title": "{count} stops nearby",
 };

@@ -374,4 +374,8 @@ const Map<String, String> daDK = {
   "hw_tap_to_set": "Tryk for at vælge",
   "hw_long_press_hint": "Tryk længe for at ændre",
   "hw_already_there": "Du er allerede i nærheden",
+
+  // Nearby departures
+  "board_nearby": "Afgange i nærheden",
+  "board_nearby_title": "{count} stoppesteder i nærheden",
 };

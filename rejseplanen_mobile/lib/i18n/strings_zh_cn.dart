@@ -370,4 +370,8 @@ const Map<String, String> zhCN = {
   "hw_tap_to_set": "点击设置",
   "hw_long_press_hint": "长按修改位置",
   "hw_already_there": "你已经在附近了",
+
+  // Nearby departures
+  "board_nearby": "附近发车",
+  "board_nearby_title": "附近 {count} 个站",
 };
