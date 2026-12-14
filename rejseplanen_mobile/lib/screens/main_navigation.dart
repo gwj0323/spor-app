@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -103,9 +102,9 @@ class _MainNavigationState extends State<MainNavigation> with SingleTickerProvid
   }
 
   static const _tabs = [
-    (icon: CupertinoIcons.map, activeIcon: CupertinoIcons.map_fill, label: "nav_trip"),
-    (icon: CupertinoIcons.clock, activeIcon: CupertinoIcons.clock_fill, label: "nav_board"),
-    (icon: CupertinoIcons.star, activeIcon: CupertinoIcons.star_fill, label: "nav_favorites"),
+    (icon: Icons.map_outlined, activeIcon: Icons.map_rounded, label: "nav_trip"),
+    (icon: Icons.schedule_outlined, activeIcon: Icons.schedule_rounded, label: "nav_board"),
+    (icon: Icons.star_border_rounded, activeIcon: Icons.star_rounded, label: "nav_favorites"),
   ];
 
   Widget _buildMaterial3Bar(BuildContext context) {

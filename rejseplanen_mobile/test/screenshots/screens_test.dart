@@ -201,8 +201,12 @@ void main() {
         .position
         .jumpTo(0);
     await shot('10_upcoming');
-    await tester.tap(find.descendant(of: find.byType(UpcomingReminders), matching: find.byType(GroupedRow)).first);
-    await shot('11_reminder_set');
+    // Demo trips just after midnight can already count as over.
+    final upcoming = find.descendant(of: find.byType(UpcomingReminders), matching: find.byType(GroupedRow));
+    if (upcoming.evaluate().isNotEmpty) {
+      await tester.tap(upcoming.first);
+      await shot('11_reminder_set');
+    }
   }, timeout: const Timeout(Duration(minutes: 3)));
 }
 

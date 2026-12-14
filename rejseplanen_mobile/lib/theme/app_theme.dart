@@ -1,11 +1,9 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// iOS-style system colours (labels, fills, grouped backgrounds), resolved
-/// for the current brightness. Read with `IosColors.of(context)`.
-///
-/// Values follow Apple's semantic UIKit colours so the app sits next to
-/// system apps without looking like a themed Material app.
+/// Neutral colour roles the shared widgets use (backgrounds, labels,
+/// separators, fills). [AppTheme] fills them from the Material scheme; read
+/// with `IosColors.of(context)`.
 @immutable
 class IosColors extends ThemeExtension<IosColors> {
   /// Screen background behind grouped content (systemGroupedBackground).
@@ -90,272 +88,116 @@ class IosColors extends ThemeExtension<IosColors> {
   }
 }
 
-/// App theme modelled on iOS: neutral grouped backgrounds, one tint colour,
-/// the iOS type scale, hairline separators and no ripples or tonal washes.
+/// Material 3 theme for Android: a tonal colour scheme from one seed colour,
+/// the Material type scale (body 16 sp, titles 22 sp), 56 dp list rows, 40 dp
+/// buttons and ripples. [IosColors] is kept as a set of neutral roles that the
+/// shared widgets read, now taken from the Material scheme.
 class AppTheme {
-  /// Corner radius for cards and grouped sections.
-  static const double cardRadius = 22;
+  /// Corner radius for cards and grouped sections (Material "large" shape).
+  static const double cardRadius = 16;
 
-  /// Sheets rise quickly and settle softly, like iOS sheets.
+  /// Minimum height of a one-line list row.
+  static const double rowHeight = 56;
+
+  /// Sheets rise with Material's emphasized deceleration.
   static const AnimationStyle sheetAnimation = AnimationStyle(
-    duration: Duration(milliseconds: 420),
-    reverseDuration: Duration(milliseconds: 260),
-    curve: Curves.easeOutQuart,
+    duration: Duration(milliseconds: 400),
+    reverseDuration: Duration(milliseconds: 200),
+    curve: Easing.emphasizedDecelerate,
   );
 
-  /// The tint is used only for interactive elements and the selected tab.
   static ThemeData build(Color accent, Brightness brightness, {String? fontFamily, List<String>? fontFamilyFallback}) {
     final dark = brightness == Brightness.dark;
-    final ios = dark ? IosColors.dark : IosColors.light;
-    // Like iOS system colours, the tint gets a little lighter in dark mode.
-    final tint = dark ? Color.lerp(accent, Colors.white, 0.18)! : accent;
-    final tintSoft = Color.alphaBlend(tint.withValues(alpha: dark ? 0.24 : 0.12), ios.secondaryGroupedBackground);
-
-    final scheme = ColorScheme(
+    final scheme = ColorScheme.fromSeed(
+      seedColor: accent,
       brightness: brightness,
-      primary: tint,
-      onPrimary: Colors.white,
-      primaryContainer: tintSoft,
-      onPrimaryContainer: tint,
-      secondary: ios.secondaryLabel,
-      onSecondary: ios.secondaryGroupedBackground,
-      secondaryContainer: Color.alphaBlend(ios.fill, ios.secondaryGroupedBackground),
-      onSecondaryContainer: ios.label,
-      tertiary: ios.secondaryLabel,
-      onTertiary: ios.secondaryGroupedBackground,
-      tertiaryContainer: Color.alphaBlend(ios.fill, ios.secondaryGroupedBackground),
-      onTertiaryContainer: ios.label,
-      error: dark ? const Color(0xFFFF453A) : const Color(0xFFD70015),
-      onError: Colors.white,
-      errorContainer: dark ? const Color(0xFF3A1A1A) : const Color(0xFFFDECEC),
-      onErrorContainer: dark ? const Color(0xFFFF8A80) : const Color(0xFFB00010),
-      surface: ios.groupedBackground,
-      onSurface: ios.label,
-      onSurfaceVariant: ios.secondaryLabel,
-      surfaceContainerLowest: ios.secondaryGroupedBackground,
-      surfaceContainerLow: ios.secondaryGroupedBackground,
-      surfaceContainer: ios.secondaryGroupedBackground,
-      surfaceContainerHigh: ios.secondaryGroupedBackground,
-      surfaceContainerHighest: Color.alphaBlend(ios.fill, ios.secondaryGroupedBackground),
-      outline: ios.tertiaryLabel,
-      outlineVariant: ios.separator,
-      inverseSurface: dark ? const Color(0xFFF2F2F7) : const Color(0xFF1C1C1E),
-      onInverseSurface: dark ? Colors.black : Colors.white,
-      inversePrimary: tint,
-      shadow: Colors.black,
-      scrim: Colors.black,
-      surfaceTint: Colors.transparent,
+      dynamicSchemeVariant: DynamicSchemeVariant.tonalSpot,
+    );
+    // Keep the chosen colour itself for buttons and the selected tab, as
+    // the seed alone would wash a bright red out into a muted one.
+    final cs = dark ? scheme : scheme.copyWith(primary: accent, onPrimary: Colors.white);
+
+    final roles = IosColors(
+      groupedBackground: cs.surface,
+      secondaryGroupedBackground: dark ? cs.surfaceContainer : cs.surfaceContainerLow,
+      tertiaryGroupedBackground: cs.surfaceContainerHighest,
+      label: cs.onSurface,
+      secondaryLabel: cs.onSurfaceVariant,
+      tertiaryLabel: cs.outline,
+      separator: cs.outlineVariant,
+      fill: cs.surfaceContainerHighest,
+      fillStrong: cs.outlineVariant,
     );
 
-    // iOS text styles (Large Title 34 … Caption 2 11), slightly tighter
-    // tracking at large sizes as SF Pro does.
-    TextStyle s(double size, FontWeight w, {double tracking = 0, Color? color}) => TextStyle(
-      fontFamily: fontFamily,
-      fontFamilyFallback: fontFamilyFallback,
-      fontSize: size,
-      fontWeight: w,
-      letterSpacing: tracking,
-      color: color ?? ios.label,
-      height: 1.25,
-    );
-    final textTheme = TextTheme(
-      displayLarge: s(34, FontWeight.w700, tracking: 0.4),
-      displayMedium: s(28, FontWeight.w700, tracking: 0.3),
-      displaySmall: s(22, FontWeight.w700),
-      headlineLarge: s(34, FontWeight.w700, tracking: 0.4),
-      headlineMedium: s(28, FontWeight.w700, tracking: 0.3),
-      headlineSmall: s(22, FontWeight.w700),
-      titleLarge: s(20, FontWeight.w600),
-      titleMedium: s(17, FontWeight.w600, tracking: -0.4),
-      titleSmall: s(15, FontWeight.w600, tracking: -0.2),
-      bodyLarge: s(17, FontWeight.w400, tracking: -0.4),
-      bodyMedium: s(15, FontWeight.w400, tracking: -0.2),
-      bodySmall: s(13, FontWeight.w400, color: ios.secondaryLabel),
-      labelLarge: s(15, FontWeight.w600, tracking: -0.2),
-      labelMedium: s(13, FontWeight.w500),
-      labelSmall: s(11, FontWeight.w500, tracking: 0.1),
-    );
-
-    final rounded12 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+    final base = Typography.material2021(platform: TargetPlatform.android, colorScheme: cs);
+    final textTheme = (dark ? base.white : base.black)
+        .apply(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
+          bodyColor: cs.onSurface,
+          displayColor: cs.onSurface,
+        )
+        .copyWith();
+    final tt = textTheme.copyWith(bodySmall: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant));
 
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       fontFamily: fontFamily,
       fontFamilyFallback: fontFamilyFallback,
-      colorScheme: scheme,
-      textTheme: textTheme,
-      extensions: [ios],
-      scaffoldBackgroundColor: ios.groupedBackground,
-      canvasColor: ios.groupedBackground,
-      // iOS highlights on press instead of drawing ripples.
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: ios.fill,
-      hoverColor: Colors.transparent,
-      dividerColor: ios.separator,
-      iconTheme: IconThemeData(color: tint, size: 22),
-      cupertinoOverrideTheme: CupertinoThemeData(primaryColor: tint, brightness: brightness),
-      // iOS back chevron instead of the Material arrow.
-      actionIconTheme: ActionIconThemeData(backButtonIconBuilder: (_) => const Icon(CupertinoIcons.back, size: 26)),
+      colorScheme: cs,
+      textTheme: tt,
+      extensions: [roles],
+      scaffoldBackgroundColor: cs.surface,
+      canvasColor: cs.surface,
+      dividerColor: cs.outlineVariant,
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
-        scrolledUnderElevation: 0,
-        backgroundColor: ios.groupedBackground,
-        surfaceTintColor: Colors.transparent,
-        foregroundColor: ios.label,
-        iconTheme: IconThemeData(color: tint),
-        actionsIconTheme: IconThemeData(color: tint),
-        titleTextStyle: textTheme.titleMedium,
+        scrolledUnderElevation: 3,
+        backgroundColor: cs.surface,
+        foregroundColor: cs.onSurface,
+        toolbarHeight: 64,
+        titleTextStyle: tt.titleLarge,
       ),
       cardTheme: CardThemeData(
-        color: ios.secondaryGroupedBackground,
+        color: roles.secondaryGroupedBackground,
         elevation: 0,
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius)),
         clipBehavior: Clip.antiAlias,
       ),
       listTileTheme: ListTileThemeData(
-        iconColor: ios.secondaryLabel,
-        titleTextStyle: textTheme.bodyLarge,
-        subtitleTextStyle: textTheme.bodySmall,
-        minLeadingWidth: 24,
+        iconColor: cs.onSurfaceVariant,
+        titleTextStyle: tt.bodyLarge,
+        subtitleTextStyle: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        minTileHeight: rowHeight,
       ),
-      dividerTheme: DividerThemeData(color: ios.separator, thickness: 0.5, space: 0.5),
-      chipTheme: ChipThemeData(
-        backgroundColor: ios.fill,
-        selectedColor: tintSoft,
-        disabledColor: ios.fill,
-        side: BorderSide.none,
-        shape: const StadiumBorder(),
-        labelStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w500, fontSize: 14),
-        secondaryLabelStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w500, fontSize: 14, color: tint),
-        iconTheme: IconThemeData(color: ios.secondaryLabel, size: 16),
-        checkmarkColor: tint,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        showCheckmark: false,
-      ),
-      segmentedButtonTheme: SegmentedButtonThemeData(
-        style: ButtonStyle(
-          side: WidgetStatePropertyAll(BorderSide(color: ios.separator, width: 0.5)),
-          backgroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? ios.secondaryGroupedBackground : ios.fill,
-          ),
-          foregroundColor: WidgetStatePropertyAll(ios.label),
-          textStyle: WidgetStatePropertyAll(textTheme.labelLarge?.copyWith(fontSize: 13)),
-          visualDensity: VisualDensity.compact,
-        ),
-        selectedIcon: const SizedBox.shrink(),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          shape: const StadiumBorder(),
-          textStyle: textTheme.labelLarge,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          elevation: 0,
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        // iOS "gray" button: tinted text on a light fill, no outline.
-        style: OutlinedButton.styleFrom(
-          backgroundColor: ios.fill,
-          foregroundColor: tint,
-          side: BorderSide.none,
-          shape: const StadiumBorder(),
-          textStyle: textTheme.labelLarge,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        ),
-      ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: tint,
-          textStyle: textTheme.bodyLarge?.copyWith(color: null),
-          shape: rounded12,
-        ),
-      ),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: tint,
-        foregroundColor: Colors.white,
-        elevation: 2,
-        shape: const StadiumBorder(),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: ios.fill,
-        hintStyle: textTheme.bodyLarge?.copyWith(color: ios.secondaryLabel),
-        prefixIconColor: ios.secondaryLabel,
-        suffixIconColor: ios.secondaryLabel,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-      ),
+      dividerTheme: DividerThemeData(color: cs.outlineVariant, thickness: 1, space: 1),
+      filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(minimumSize: const Size(64, 40))),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: ios.groupedBackground,
-        modalBackgroundColor: ios.groupedBackground,
-        surfaceTintColor: Colors.transparent,
-        dragHandleColor: ios.tertiaryLabel,
-        dragHandleSize: const Size(36, 5),
-        elevation: 0,
+        backgroundColor: cs.surfaceContainerLow,
+        modalBackgroundColor: cs.surfaceContainerLow,
+        showDragHandle: false,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       ),
-      dialogTheme: DialogThemeData(
-        backgroundColor: ios.secondaryGroupedBackground,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-        titleTextStyle: textTheme.titleMedium,
-        contentTextStyle: textTheme.bodyMedium,
+      snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: cs.surfaceContainerHighest,
+        hintStyle: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide.none),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide.none),
       ),
-      snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: scheme.inverseSurface,
-        contentTextStyle: textTheme.bodyMedium?.copyWith(color: scheme.onInverseSurface),
-        actionTextColor: dark ? accent : Color.lerp(accent, Colors.white, 0.45),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        elevation: 0,
-      ),
-      switchTheme: SwitchThemeData(
-        thumbColor: const WidgetStatePropertyAll(Colors.white),
-        trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? const Color(0xFF34C759) : ios.fillStrong,
-        ),
-        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
-      ),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: ios.secondaryLabel, linearTrackColor: ios.fill),
-      tabBarTheme: TabBarThemeData(
-        labelColor: ios.label,
-        unselectedLabelColor: ios.secondaryLabel,
-        indicatorColor: tint,
-        dividerColor: Colors.transparent,
-        labelStyle: textTheme.labelLarge,
-        unselectedLabelStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w500),
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: ios.secondaryGroupedBackground,
-        surfaceTintColor: Colors.transparent,
-        indicatorColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: WidgetStateProperty.resolveWith(
-          (s) => IconThemeData(color: s.contains(WidgetState.selected) ? tint : ios.secondaryLabel, size: 24),
-        ),
-        labelTextStyle: WidgetStateProperty.resolveWith(
-          (s) => textTheme.labelSmall?.copyWith(
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-            color: s.contains(WidgetState.selected) ? tint : ios.secondaryLabel,
-          ),
-        ),
-      ),
-      popupMenuTheme: PopupMenuThemeData(
-        color: ios.secondaryGroupedBackground,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: textTheme.bodyLarge,
-      ),
+      chipTheme: ChipThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
+      popupMenuTheme: PopupMenuThemeData(textStyle: tt.bodyLarge),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          // Android's own transition, with predictive back.
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
         },
       ),

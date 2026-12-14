@@ -1,4 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -169,7 +168,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  isExpanded ? CupertinoIcons.chevron_up : CupertinoIcons.chevron_down,
+                  isExpanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
                   size: 12,
                   color: theme.colorScheme.primary,
                 ),
@@ -299,7 +298,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
                       child: Text(
                         stop.rtTime,
                         style: TextStyle(
-                          fontSize: 9,
+                          fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: StatusPalette.of(context).bad,
                         ),
@@ -308,7 +307,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
                   if (stop.track.isNotEmpty && stop.track != '-')
                     Text(
                       "${I18n.t(context, "trip_platform")} ${stop.track}",
-                      style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                 ],
               ),

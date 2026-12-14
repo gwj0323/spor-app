@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -147,7 +146,7 @@ class _UpcomingRemindersState extends State<UpcomingReminders> with WidgetsBindi
 
     return GroupedRow(
       leading: RowIcon(
-        live ? CupertinoIcons.location_fill : CupertinoIcons.bell_fill,
+        live ? Icons.near_me_rounded : Icons.notifications_active_rounded,
         color: live ? Colors.white : theme.colorScheme.primary,
         background: live ? palette.good : theme.colorScheme.primaryContainer,
       ),
@@ -179,11 +178,11 @@ class _UpcomingRemindersState extends State<UpcomingReminders> with WidgetsBindi
   /// A live card started by an older version, without reminders.
   Widget _liveOnlyRow(BuildContext context, TripAlertsStore alerts) {
     return GroupedRow(
-      leading: RowIcon(CupertinoIcons.location_fill, color: Colors.white, background: StatusPalette.of(context).good),
+      leading: RowIcon(Icons.near_me_rounded, color: Colors.white, background: StatusPalette.of(context).good),
       title: Text("${alerts.activeOngoingOrigin?.name} → ${alerts.activeOngoingDest?.name}"),
       subtitle: Text(I18n.t(context, "reminder_live_on")),
       trailing: CircleIconButton(
-        icon: CupertinoIcons.xmark,
+        icon: Icons.close_rounded,
         size: 30,
         tooltip: I18n.t(context, "trip_ongoing_stop"),
         onPressed: alerts.stopOngoingTrip,

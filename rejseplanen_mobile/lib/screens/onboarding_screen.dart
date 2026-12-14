@@ -108,7 +108,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   const SizedBox(height: 12),
                   FilledButton(
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(40)),
                     onPressed: _checking ? null : _saveKey,
                     child: _checking
                         ? SizedBox(
@@ -123,7 +123,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   const SizedBox(height: 12),
                   TextButton(
-                    style: TextButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+                    style: TextButton.styleFrom(minimumSize: const Size.fromHeight(40)),
                     onPressed: _checking
                         ? null
                         : () => unawaited(context.read<AppConfig>().completeOnboarding(useDemo: true)),

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../config/app_config.dart';
@@ -117,7 +116,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final palette = StatusPalette.of(context);
 
     return Scaffold(
-      appBar: AppBar(centerTitle: true, title: Text(I18n.t(context, "settings_title"))),
+      appBar: AppBar(title: Text(I18n.t(context, "settings_title"))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(0, 8, 0, 60),
         children: [
@@ -276,7 +275,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     IconButton(
                       tooltip: I18n.t(context, _obscureKey ? "a11y_show_key" : "a11y_hide_key"),
                       icon: Icon(
-                        _obscureKey ? CupertinoIcons.eye : CupertinoIcons.eye_slash,
+                        _obscureKey ? Icons.visibility_outlined : Icons.visibility_off_outlined,
                         size: 20,
                         color: ios.secondaryLabel,
                       ),

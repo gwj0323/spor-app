@@ -1,4 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,9 +38,9 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('Stop map'), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.tram_fill), findsWidgets);
+    expect(find.byIcon(Icons.directions_transit_rounded), findsWidgets);
 
-    await tester.tap(find.byIcon(CupertinoIcons.tram_fill).first);
+    await tester.tap(find.byIcon(Icons.directions_transit_rounded).first);
     await tester.pumpAndSettle();
     expect(find.text('Show departures'), findsOneWidget);
   });

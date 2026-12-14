@@ -1,4 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons, CupertinoSlidingSegmentedControl;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../models/station.dart';
@@ -41,15 +40,14 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
             child: SizedBox(
               width: double.infinity,
-              child: CupertinoSlidingSegmentedControl<int>(
-                groupValue: _segment,
-                children: {
-                  0: Text(I18n.t(context, "fav_stations_title")),
-                  1: Text(I18n.t(context, "fav_trips_title")),
-                  2: Text(I18n.t(context, "fav_history_title")),
-                },
-                onValueChanged: (v) => setState(() {
-                  final next = v ?? 0;
+              child: Segmented<int>(
+                value: _segment,
+                options: [
+                  (0, I18n.t(context, "fav_stations_title")),
+                  (1, I18n.t(context, "fav_trips_title")),
+                  (2, I18n.t(context, "fav_history_title")),
+                ],
+                onChanged: (next) => setState(() {
                   _direction = next >= _segment ? 1 : -1;
                   _segment = next;
                 }),
@@ -89,7 +87,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
         color: Theme.of(context).colorScheme.error,
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
-        child: const Icon(CupertinoIcons.trash_fill, color: Colors.white, size: 20),
+        child: const Icon(Icons.delete_outline_rounded, color: Colors.white, size: 20),
       ),
       child: child,
     );
@@ -104,7 +102,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     final ios = IosColors.of(context);
     return PopupMenuButton<String>(
       tooltip: I18n.t(context, "a11y_more"),
-      icon: Icon(CupertinoIcons.ellipsis, size: 20, color: ios.secondaryLabel),
+      icon: Icon(Icons.more_vert_rounded, size: 20, color: ios.secondaryLabel),
       onSelected: (v) {
         if (v == "map") LocationService.openInMaps(station.lat, station.lon, name: station.name);
         if (v == "remove") onRemove();
@@ -113,14 +111,14 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
         PopupMenuItem(
           value: "map",
           child: ListTile(
-            leading: const Icon(CupertinoIcons.map),
+            leading: const Icon(Icons.map_outlined),
             title: Text(I18n.t(context, "station_open_in_maps")),
           ),
         ),
         PopupMenuItem(
           value: "remove",
           child: ListTile(
-            leading: Icon(CupertinoIcons.trash, color: Theme.of(context).colorScheme.error),
+            leading: Icon(Icons.delete_outline_rounded, color: Theme.of(context).colorScheme.error),
             title: Text(removeLabel, style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ),
@@ -130,7 +128,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
   Widget _buildStationsList(BuildContext context, FavoritesStore store) {
     if (store.favoriteStations.isEmpty) {
-      return _empty(context, CupertinoIcons.star, I18n.t(context, "fav_empty"));
+      return _empty(context, Icons.star_border_rounded, I18n.t(context, "fav_empty"));
     }
     return ListView(
       padding: const EdgeInsets.only(top: 4, bottom: 110),
@@ -161,7 +159,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
   Widget _buildTripsList(BuildContext context, FavoritesStore store) {
     if (store.favoriteTrips.isEmpty) {
-      return _empty(context, CupertinoIcons.star, I18n.t(context, "fav_empty"));
+      return _empty(context, Icons.star_border_rounded, I18n.t(context, "fav_empty"));
     }
     return ListView(
       padding: const EdgeInsets.only(top: 4, bottom: 110),
@@ -190,7 +188,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
   Widget _buildHistoryList(BuildContext context, FavoritesStore store) {
     if (store.recentStations.isEmpty) {
-      return _empty(context, CupertinoIcons.clock, I18n.t(context, "fav_history_empty"));
+      return _empty(context, Icons.schedule_outlined, I18n.t(context, "fav_history_empty"));
     }
     return ListView(
       padding: const EdgeInsets.only(top: 4, bottom: 110),

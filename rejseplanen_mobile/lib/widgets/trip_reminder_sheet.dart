@@ -1,4 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons, CupertinoSlidingSegmentedControl;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:geolocator/geolocator.dart';
@@ -149,7 +148,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                       ),
                     ),
                     CircleIconButton(
-                      icon: CupertinoIcons.xmark,
+                      icon: Icons.close_rounded,
                       size: 30,
                       tooltip: I18n.t(context, "a11y_close"),
                       onPressed: () => Navigator.of(context).pop(),
@@ -176,21 +175,18 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                           ),
                           Padding(
                             padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
-                            child: CupertinoSlidingSegmentedControl<int>(
-                              groupValue: _prefs.leaveMinutes,
-                              children: {
+                            child: Segmented<int>(
+                              value: _prefs.leaveMinutes,
+                              options: [
                                 for (final m in ReminderPrefs.leaveOptions)
-                                  m: Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 6),
-                                    child: Text(
-                                      m == 0
-                                          ? I18n.t(context, "reminder_leave_off")
-                                          : I18n.t(context, "reminder_leave_min", {"min": "$m"}),
-                                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-                                    ),
+                                  (
+                                    m,
+                                    m == 0
+                                        ? I18n.t(context, "reminder_leave_off")
+                                        : I18n.t(context, "reminder_leave_min", {"min": "$m"}),
                                   ),
-                              },
-                              onValueChanged: (v) => setState(() => _prefs = _prefs.copyWith(leaveMinutes: v ?? 0)),
+                              ],
+                              onChanged: (v) => setState(() => _prefs = _prefs.copyWith(leaveMinutes: v)),
                             ),
                           ),
                         ],
@@ -257,7 +253,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(40)),
                   onPressed: _saving || unchanged || (!_prefs.any && !isActive) ? null : () => _save(config, alerts),
                   child: Text(
                     I18n.t(
@@ -292,7 +288,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
       footer: I18n.t(context, "reminder_perm_banner_desc"),
       children: [
         GroupedRow(
-          leading: Icon(CupertinoIcons.exclamationmark_triangle_fill, size: 20, color: StatusPalette.of(context).warn),
+          leading: Icon(Icons.warning_amber_rounded, size: 20, color: StatusPalette.of(context).warn),
           title: Text(I18n.t(context, "reminder_perm_banner_title")),
           trailing: Text(
             I18n.t(context, "reminder_perm_enable_btn"),

@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
-
 import '../i18n/translations.dart';
 import '../theme/app_theme.dart';
 import '../models/station.dart';
@@ -26,7 +24,7 @@ class HomeWorkBar extends StatelessWidget {
         children: [
           Expanded(
             child: _PlaceButton(
-              icon: CupertinoIcons.house_fill,
+              icon: Icons.home_rounded,
               label: I18n.t(context, "hw_home"),
               station: favorites.home,
               pickTitle: I18n.t(context, "hw_pick_home"),
@@ -37,7 +35,7 @@ class HomeWorkBar extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: _PlaceButton(
-              icon: CupertinoIcons.briefcase_fill,
+              icon: Icons.work_rounded,
               label: I18n.t(context, "hw_work"),
               station: favorites.work,
               pickTitle: I18n.t(context, "hw_pick_work"),

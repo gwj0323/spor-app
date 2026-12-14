@@ -2,11 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
-/// Small building blocks in the style of iOS grouped lists and toolbars, so
+/// Small building blocks for lists, toolbars and settings, sized to the
+/// Material 3 specs (56 dp rows, 16 sp body text, 48 dp touch targets), so
 /// screens share one look instead of styling cards one by one.
 
-/// App bar for a main tab: a large, left-aligned title with round toolbar
-/// buttons on the right.
+/// Top app bar of a main tab: Material's small top app bar (64 dp, 22 sp
+/// title), with icon buttons on the right.
 class LargeTitleAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget title;
   final List<Widget> actions;
@@ -15,60 +16,51 @@ class LargeTitleAppBar extends StatelessWidget implements PreferredSizeWidget {
   const LargeTitleAppBar({super.key, required this.title, this.actions = const [], this.bottom});
 
   @override
-  Size get preferredSize => Size.fromHeight(60 + (bottom?.preferredSize.height ?? 0));
+  Size get preferredSize => Size.fromHeight(64 + (bottom?.preferredSize.height ?? 0));
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AppBar(
-      toolbarHeight: 60,
-      titleSpacing: 20,
+      toolbarHeight: 64,
+      titleSpacing: 16,
       title: DefaultTextStyle.merge(
-        style: theme.textTheme.headlineLarge,
+        style: theme.textTheme.titleLarge,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         child: title,
       ),
-      actions: [
-        for (final a in actions) Padding(padding: const EdgeInsets.only(left: 8), child: a),
-        const SizedBox(width: 16),
-      ],
+      actions: [...actions, const SizedBox(width: 4)],
       bottom: bottom,
     );
   }
 }
 
-/// Round toolbar button with a light fill, as in iOS 26+ navigation bars.
+/// Standard icon button: a 24 dp icon in a 48 dp touch target.
 class CircleIconButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onPressed;
   final String? tooltip;
   final Color? color;
+
+  /// Kept for older call sites; the Material size is always used.
   final double size;
 
-  const CircleIconButton({super.key, required this.icon, this.onPressed, this.tooltip, this.color, this.size = 36});
+  const CircleIconButton({super.key, required this.icon, this.onPressed, this.tooltip, this.color, this.size = 40});
 
   @override
   Widget build(BuildContext context) {
-    final ios = IosColors.of(context);
-    final button = Material(
-      color: ios.fill,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onPressed,
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: Icon(icon, size: size * 0.5, color: onPressed == null ? ios.tertiaryLabel : (color ?? ios.label)),
-        ),
-      ),
+    return IconButton(
+      icon: Icon(icon),
+      color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
+      tooltip: tooltip,
+      onPressed: onPressed,
     );
-    return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
   }
 }
 
-/// Bold section title above a group, like "Favourites" in Apple Maps.
+/// List subheader above a group: small text in the accent colour, as in
+/// Android settings.
 class SectionTitle extends StatelessWidget {
   final String text;
   final Widget? trailing;
@@ -77,12 +69,13 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 18, 16, 6),
+      padding: EdgeInsets.fromLTRB(32, 16, trailing == null ? 16 : 8, trailing == null ? 8 : 0),
       child: Row(
         children: [
           Expanded(
-            child: Text(text, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+            child: Text(text, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
           ),
           ?trailing,
         ],
@@ -91,7 +84,7 @@ class SectionTitle extends StatelessWidget {
   }
 }
 
-/// A rounded white section holding rows separated by inset hairlines.
+/// A rounded section holding rows separated by inset dividers.
 class GroupedSection extends StatelessWidget {
   final List<Widget> children;
 
@@ -122,7 +115,7 @@ class GroupedSection extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) Divider(indent: separatorIndent, height: 0.5),
+              if (i > 0) Divider(indent: separatorIndent, endIndent: separatorIndent, height: 1),
               children[i],
             ],
           ],
@@ -132,7 +125,8 @@ class GroupedSection extends StatelessWidget {
   }
 }
 
-/// One row in a [GroupedSection].
+/// One row in a [GroupedSection]: a Material list item, 56 dp high with one
+/// line and 72 dp with two.
 class GroupedRow extends StatelessWidget {
   final Widget? leading;
   final Widget title;
@@ -140,6 +134,8 @@ class GroupedRow extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
+
+  /// Android lists do not show disclosure arrows; kept for call sites.
   final bool chevron;
 
   const GroupedRow({
@@ -156,17 +152,16 @@ class GroupedRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final ios = IosColors.of(context);
     return InkWell(
       onTap: onTap,
       onLongPress: onLongPress,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
+        constraints: BoxConstraints(minHeight: subtitle == null ? AppTheme.rowHeight : 72),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(
             children: [
-              if (leading != null) ...[leading!, const SizedBox(width: 12)],
+              if (leading != null) ...[leading!, const SizedBox(width: 16)],
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -178,23 +173,17 @@ class GroupedRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       child: title,
                     ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 1),
+                    if (subtitle != null)
                       DefaultTextStyle.merge(
-                        style: theme.textTheme.bodySmall,
+                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         child: subtitle!,
                       ),
-                    ],
                   ],
                 ),
               ),
-              if (trailing != null) ...[const SizedBox(width: 8), trailing!],
-              if (chevron) ...[
-                const SizedBox(width: 6),
-                Icon(Icons.chevron_right_rounded, size: 22, color: ios.tertiaryLabel),
-              ],
+              if (trailing != null) ...[const SizedBox(width: 16), trailing!],
             ],
           ),
         ),
@@ -210,7 +199,7 @@ class RowIcon extends StatelessWidget {
   final Color? background;
   final double size;
 
-  const RowIcon(this.icon, {super.key, this.color, this.background, this.size = 32});
+  const RowIcon(this.icon, {super.key, this.color, this.background, this.size = 40});
 
   @override
   Widget build(BuildContext context) {
@@ -219,12 +208,13 @@ class RowIcon extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(color: background ?? ios.fill, shape: BoxShape.circle),
-      child: Icon(icon, size: size * 0.53, color: color ?? ios.secondaryLabel),
+      child: Icon(icon, size: 24, color: color ?? ios.secondaryLabel),
     );
   }
 }
 
-/// Compact pill button with a light fill, for options such as "Leave now".
+/// Compact option button such as "Leave now": a Material filter chip with a
+/// drop-down arrow, 32 dp high.
 class PillButton extends StatelessWidget {
   final String label;
   final IconData? icon;
@@ -234,40 +224,36 @@ class PillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final ios = IosColors.of(context);
-    return Material(
-      color: ios.fill,
-      shape: const StadiumBorder(),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: onPressed,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 7, 10, 7),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[Icon(icon, size: 15, color: ios.label), const SizedBox(width: 5)],
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge?.copyWith(fontSize: 14, fontWeight: FontWeight.w500),
-                ),
-              ),
-              const SizedBox(width: 3),
-              Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: ios.secondaryLabel),
-            ],
-          ),
+    final cs = Theme.of(context).colorScheme;
+    return SizedBox(
+      height: 32,
+      child: OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: cs.onSurfaceVariant,
+          side: BorderSide(color: cs.outline),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          padding: const EdgeInsets.only(left: 12, right: 8),
+          minimumSize: const Size(0, 32),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          textStyle: Theme.of(context).textTheme.labelLarge,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 8)],
+            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            const SizedBox(width: 4),
+            const Icon(Icons.arrow_drop_down, size: 18),
+          ],
         ),
       ),
     );
   }
 }
 
-/// A settings group: small grey header, a [GroupedSection] and an optional
-/// footnote, as in the iOS Settings app.
+/// A settings group: a subheader in the accent colour, a [GroupedSection]
+/// and an optional note under it.
 class SettingsGroup extends StatelessWidget {
   final String? header;
   final String? footer;
@@ -278,22 +264,20 @@ class SettingsGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final ios = IosColors.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (header != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(36, 8, 36, 2),
-              child: Text(header!, style: theme.textTheme.bodySmall?.copyWith(color: ios.secondaryLabel)),
-            ),
+          if (header != null) SectionTitle(header!),
           GroupedSection(margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4), children: children),
-          if (footer != null)
+          if (footer != null && footer!.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(36, 2, 36, 0),
-              child: Text(footer!, style: theme.textTheme.bodySmall?.copyWith(color: ios.secondaryLabel)),
+              padding: const EdgeInsets.fromLTRB(32, 4, 32, 8),
+              child: Text(
+                footer!,
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
             ),
         ],
       ),
@@ -301,8 +285,8 @@ class SettingsGroup extends StatelessWidget {
   }
 }
 
-/// A row showing the current choice on the right; tapping opens a menu of
-/// the options (an iOS pull-down menu).
+/// A setting with a fixed set of choices: the current one under the title,
+/// as Android settings show it; tapping opens a menu.
 class MenuRow<T> extends StatelessWidget {
   final String title;
   final T value;
@@ -313,28 +297,17 @@ class MenuRow<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ios = IosColors.of(context);
     final current = options.firstWhere((o) => o.$1 == value, orElse: () => options.first).$2;
     return PopupMenuButton<T>(
       initialValue: value,
       tooltip: title,
       position: PopupMenuPosition.under,
-      offset: const Offset(1000, 0),
+      offset: const Offset(16, 0),
       onSelected: onSelected,
       itemBuilder: (context) => [
         for (final o in options) CheckedPopupMenuItem<T>(value: o.$1, checked: o.$1 == value, child: Text(o.$2)),
       ],
-      child: GroupedRow(
-        title: Text(title),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(current, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: ios.secondaryLabel)),
-            const SizedBox(width: 4),
-            Icon(Icons.unfold_more_rounded, size: 18, color: ios.tertiaryLabel),
-          ],
-        ),
-      ),
+      child: GroupedRow(title: Text(title), subtitle: Text(current)),
     );
   }
 }
@@ -354,7 +327,7 @@ class SwitchRow extends StatelessWidget {
       child: GroupedRow(
         title: Text(title),
         subtitle: subtitle == null ? null : Text(subtitle!),
-        trailing: Switch.adaptive(value: value, onChanged: onChanged),
+        trailing: Switch(value: value, onChanged: onChanged),
         onTap: onChanged == null ? null : () => onChanged!(!value),
       ),
     );
@@ -445,6 +418,32 @@ class SwitchTransition extends StatelessWidget {
         );
       },
       child: KeyedSubtree(key: ValueKey(valueKey), child: child),
+    );
+  }
+}
+
+/// A Material 3 segmented button for two to five choices (40 dp high).
+class Segmented<T> extends StatelessWidget {
+  final T value;
+  final List<(T, String)> options;
+  final ValueChanged<T> onChanged;
+
+  const Segmented({super.key, required this.value, required this.options, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return SegmentedButton<T>(
+      segments: [
+        for (final o in options)
+          ButtonSegment<T>(
+            value: o.$1,
+            label: Text(o.$2, maxLines: 1, overflow: TextOverflow.fade, softWrap: false),
+          ),
+      ],
+      selected: {value},
+      showSelectedIcon: false,
+      onSelectionChanged: (s) => onChanged(s.first),
+      style: const ButtonStyle(visualDensity: VisualDensity.standard),
     );
   }
 }

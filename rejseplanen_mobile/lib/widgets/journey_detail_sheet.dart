@@ -1,4 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../models/departure.dart';
@@ -180,7 +179,7 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                     ),
                   ),
                   CircleIconButton(
-                    icon: CupertinoIcons.xmark,
+                    icon: Icons.close_rounded,
                     size: 30,
                     tooltip: I18n.t(context, "a11y_close"),
                     onPressed: () => Navigator.pop(context),

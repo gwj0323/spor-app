@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:async';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons, CupertinoSlidingSegmentedControl;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../config/app_config.dart';
@@ -310,7 +309,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
     final ios = IosColors.of(context);
     final isDark = theme.brightness == Brightness.dark;
     // White in light mode and black in dark mode, as iOS plain lists.
-    final listBackground = isDark ? ios.groupedBackground : ios.secondaryGroupedBackground;
+    final listBackground = ios.groupedBackground;
     final modes = [
       ("ALL", I18n.t(context, "board_filter_all"), countAll),
       ("TRAIN", I18n.t(context, "board_filter_train"), countTrain),
@@ -325,7 +324,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
       backgroundColor: listBackground,
       body: RefreshIndicator(
         // The app bar floats over the list, so start the spinner below it.
-        edgeOffset: MediaQuery.of(context).padding.top + 60 + 52,
+        edgeOffset: MediaQuery.of(context).padding.top + 64 + 56,
         onRefresh: () => _fetchBoard(),
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -333,7 +332,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
             SliverAppBar(
               floating: true,
               snap: true,
-              toolbarHeight: 60,
+              toolbarHeight: 64,
               titleSpacing: 12,
               backgroundColor: listBackground,
               // Tapping the station name changes station.
@@ -359,12 +358,12 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                             _nearbyMode
                                 ? I18n.t(context, "board_nearby_title", {"count": "${_nearbyStops.length}"})
                                 : _currentStation.name,
-                            style: theme.textTheme.headlineMedium,
+                            style: theme.textTheme.titleLarge,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         const SizedBox(width: 4),
-                        Icon(CupertinoIcons.chevron_down, size: 16, color: ios.secondaryLabel),
+                        Icon(Icons.arrow_drop_down, color: ios.secondaryLabel),
                       ],
                     ),
                   ),
@@ -379,7 +378,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                         ),
                       )
                     : CircleIconButton(
-                        icon: _nearbyMode ? CupertinoIcons.location_fill : CupertinoIcons.location,
+                        icon: _nearbyMode ? Icons.near_me_rounded : Icons.near_me_outlined,
                         color: _nearbyMode ? theme.colorScheme.primary : null,
                         tooltip: I18n.t(context, "board_nearby"),
                         onPressed: _showNearby,
@@ -387,7 +386,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                 if (!_nearbyMode) ...[
                   const SizedBox(width: 8),
                   CircleIconButton(
-                    icon: isFavorite ? CupertinoIcons.star_fill : CupertinoIcons.star,
+                    icon: isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
                     color: isFavorite ? theme.colorScheme.primary : null,
                     tooltip: I18n.t(context, isFavorite ? "a11y_remove_favorite" : "board_add_fav"),
                     onPressed: () {
@@ -430,7 +429,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                     PopupMenuItem(
                       value: "refresh",
                       child: ListTile(
-                        leading: const Icon(CupertinoIcons.arrow_clockwise),
+                        leading: const Icon(Icons.refresh_rounded),
                         title: Text(I18n.t(context, "a11y_refresh")),
                       ),
                     ),
@@ -443,7 +442,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                       PopupMenuItem(
                         value: "map",
                         child: ListTile(
-                          leading: const Icon(CupertinoIcons.map),
+                          leading: const Icon(Icons.map_outlined),
                           title: Text(I18n.t(context, "map_title")),
                         ),
                       ),
@@ -456,33 +455,32 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                     PopupMenuItem(
                       value: "settings",
                       child: ListTile(
-                        leading: const Icon(CupertinoIcons.gear_alt),
+                        leading: const Icon(Icons.settings_outlined),
                         title: Text(I18n.t(context, "nav_settings")),
                       ),
                     ),
                   ],
                   child: const IgnorePointer(
-                    child: CircleIconButton(icon: CupertinoIcons.ellipsis, onPressed: _noop),
+                    child: CircleIconButton(icon: Icons.more_vert_rounded, onPressed: _noop),
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 4),
               ],
               // Departures/arrivals and the mode filter share one row.
               bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(52),
+                preferredSize: const Size.fromHeight(56),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                   child: Row(
                     children: [
                       Expanded(
-                        child: CupertinoSlidingSegmentedControl<bool>(
-                          groupValue: _showArrivals,
-                          children: {
-                            false: Text(I18n.t(context, "board_type_dep")),
-                            true: Text(I18n.t(context, "board_type_arr")),
-                          },
-                          onValueChanged: (val) {
-                            if (val == null) return;
+                        child: Segmented<bool>(
+                          value: _showArrivals,
+                          options: [
+                            (false, I18n.t(context, "board_type_dep")),
+                            (true, I18n.t(context, "board_type_arr")),
+                          ],
+                          onChanged: (val) {
                             setState(() => _showArrivals = val);
                             _fetchBoard();
                           },
@@ -677,7 +675,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                       ? I18n.t(context, "board_now")
                       : I18n.t(context, "board_in_min", {"min": "$mins"}),
                   style: TextStyle(
-                    fontSize: 17,
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
                     fontFeatures: const [FontFeature.tabularFigures()],
                     color: item.isCancelled ? muted : (isLate ? statusColor : null),

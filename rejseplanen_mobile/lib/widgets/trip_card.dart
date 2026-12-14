@@ -1,4 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -166,7 +165,7 @@ class _TripCardState extends State<TripCard> {
                             children: [
                               // 1. Unified Trip Reminders & Live Status Sheet
                               _ActionTile(
-                                icon: hasAlert ? CupertinoIcons.bell_fill : CupertinoIcons.bell,
+                                icon: hasAlert ? Icons.notifications_active_rounded : Icons.notifications_none_rounded,
                                 label: hasAlert
                                     ? I18n.t(context, "trip_reminder_active")
                                     : I18n.t(context, "trip_reminder_btn"),
@@ -184,7 +183,7 @@ class _TripCardState extends State<TripCard> {
 
                               // 2. Copy Trip Summary
                               _ActionTile(
-                                icon: CupertinoIcons.doc_on_doc,
+                                icon: Icons.content_copy_rounded,
                                 label: I18n.t(context, "trip_share_btn"),
                                 onTap: () async {
                                   widget.onTripSelected?.call();
@@ -208,7 +207,7 @@ class _TripCardState extends State<TripCard> {
 
                               // 5. Add to Calendar
                               _ActionTile(
-                                icon: CupertinoIcons.calendar_badge_plus,
+                                icon: Icons.calendar_month_outlined,
                                 label: I18n.t(context, "trip_add_calendar"),
                                 onTap: () async {
                                   widget.onTripSelected?.call();
@@ -260,7 +259,7 @@ class _TripCardState extends State<TripCard> {
 
                               // 6. Save to Favorites
                               _ActionTile(
-                                icon: CupertinoIcons.star,
+                                icon: Icons.star_border_rounded,
                                 label: I18n.t(context, "trip_save_fav"),
                                 onTap: () {
                                   context.read<FavoritesStore>().addFavoriteTrip(widget.origin, widget.destination);

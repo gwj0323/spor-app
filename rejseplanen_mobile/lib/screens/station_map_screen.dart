@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -129,14 +128,14 @@ class _StationMapScreenState extends State<StationMapScreen> {
               SettingsGroup(
                 children: [
                   GroupedRow(
-                    leading: const RowIcon(CupertinoIcons.map),
+                    leading: const RowIcon(Icons.map_outlined),
                     title: Text(I18n.t(context, "station_open_in_maps")),
                     chevron: true,
                     onTap: () => LocationService.openInMaps(s.lat, s.lon, name: s.name),
                   ),
                   GroupedRow(
                     leading: RowIcon(
-                      favorites.isFavoriteStation(s.id) ? CupertinoIcons.star_fill : CupertinoIcons.star,
+                      favorites.isFavoriteStation(s.id) ? Icons.star_rounded : Icons.star_border_rounded,
                     ),
                     title: Text(I18n.t(context, favorites.isFavoriteStation(s.id) ? "saved_to_fav" : "board_add_fav")),
                     onTap: favorites.isFavoriteStation(s.id)
@@ -163,7 +162,6 @@ class _StationMapScreenState extends State<StationMapScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        centerTitle: true,
         title: Text(I18n.t(context, "map_title")),
         bottom: _loading
             ? const PreferredSize(preferredSize: Size.fromHeight(2), child: LinearProgressIndicator(minHeight: 2))
@@ -258,7 +256,7 @@ class _StationMapScreenState extends State<StationMapScreen> {
         foregroundColor: theme.colorScheme.primary,
         shape: const CircleBorder(),
         onPressed: _loading ? null : () => unawaited(_locate()),
-        child: const Icon(CupertinoIcons.location_fill, size: 20),
+        child: const Icon(Icons.near_me_rounded, size: 20),
       ),
     );
   }
@@ -287,7 +285,7 @@ class _StopPin extends StatelessWidget {
           border: Border.all(color: Colors.white, width: 2),
           boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black26, offset: Offset(0, 1))],
         ),
-        child: Icon(CupertinoIcons.tram_fill, size: size * 0.5, color: fg),
+        child: Icon(Icons.directions_transit_rounded, size: size * 0.5, color: fg),
       ),
     );
   }

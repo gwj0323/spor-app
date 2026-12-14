@@ -20,15 +20,6 @@ import '../widgets/home_work_bar.dart';
 import '../widgets/ios.dart';
 import '../widgets/upcoming_reminders.dart';
 import '../theme/app_theme.dart';
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show
-        CupertinoDatePicker,
-        CupertinoDatePickerMode,
-        CupertinoIcons,
-        CupertinoSlidingSegmentedControl,
-        CupertinoTextThemeData,
-        CupertinoTheme,
-        CupertinoThemeData;
 
 class TripScreen extends StatefulWidget {
   final Station? initialOrigin;
@@ -412,7 +403,7 @@ class _TripScreenState extends State<TripScreen> {
                       padding: const EdgeInsets.all(32.0),
                       child: Column(
                         children: [
-                          Icon(CupertinoIcons.tram_fill, size: 40, color: IosColors.of(context).tertiaryLabel),
+                          Icon(Icons.directions_transit_rounded, size: 40, color: IosColors.of(context).tertiaryLabel),
                           const SizedBox(height: 8),
                           Text(
                             I18n.t(context, "trip_no_results"),
@@ -462,20 +453,15 @@ class _TripScreenState extends State<TripScreen> {
     return names.join(", ");
   }
 
-  /// Bottom sheet for date, time and departure/arrival, with the iOS wheel
-  /// picker. Changes apply as the wheel turns; "Now" goes back to leaving now.
+  /// Bottom sheet for departure/arrival, date and time, using the Material
+  /// date and time pickers. "Now" goes back to leaving now.
   Future<void> _openWhenSheet() async {
-    final before = (_useNow, _selectedDate, _selectedTime, _searchForArrival);
     final now = DateTime.now();
-    final initial = _useNow
-        ? now
-        : DateTime(
-            _selectedDate.year,
-            _selectedDate.month,
-            _selectedDate.day,
-            _selectedTime.hour,
-            _selectedTime.minute,
-          );
+    if (_useNow) {
+      _selectedDate = DateTime(now.year, now.month, now.day);
+      _selectedTime = TimeOfDay.fromDateTime(now);
+    }
+    final before = (_useNow, _selectedDate, _selectedTime, _searchForArrival);
     await showModalBottomSheet<void>(
       sheetAnimationStyle: AppTheme.sheetAnimation,
       context: context,
@@ -488,14 +474,77 @@ class _TripScreenState extends State<TripScreen> {
           }
 
           final theme = Theme.of(context);
+          final today = DateTime(now.year, now.month, now.day);
+          final diff = _selectedDate.difference(today).inDays;
+          final dayLabel = diff == 0
+              ? I18n.t(context, "trip_today")
+              : diff == 1
+              ? I18n.t(context, "trip_tomorrow")
+              : DateFormat('dd.MM.yyyy').format(_selectedDate);
+          final timeLabel =
+              "${_selectedTime.hour.toString().padLeft(2, '0')}:${_selectedTime.minute.toString().padLeft(2, '0')}";
+
           return SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                  child: Text(I18n.t(context, "trip_when_title"), style: theme.textTheme.titleLarge),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Segmented<bool>(
+                    value: _searchForArrival,
+                    options: [(false, I18n.t(context, "trip_mode_dep")), (true, I18n.t(context, "trip_mode_arr"))],
+                    onChanged: (v) => update(() => _searchForArrival = v),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  leading: const Icon(Icons.calendar_today_outlined),
+                  title: Text(I18n.t(context, "trip_date")),
+                  subtitle: Text(dayLabel),
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: sheetContext,
+                      initialDate: _selectedDate,
+                      firstDate: today.subtract(const Duration(days: 1)),
+                      lastDate: today.add(const Duration(days: 30)),
+                    );
+                    if (picked != null) {
+                      update(() {
+                        _useNow = false;
+                        _selectedDate = picked;
+                      });
+                    }
+                  },
+                ),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  leading: const Icon(Icons.schedule_outlined),
+                  title: Text(I18n.t(context, "trip_time")),
+                  subtitle: Text(timeLabel),
+                  onTap: () async {
+                    final picked = await showTimePicker(
+                      context: sheetContext,
+                      initialTime: _selectedTime,
+                      builder: (ctx, child) =>
+                          MediaQuery(data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true), child: child!),
+                    );
+                    if (picked != null) {
+                      update(() {
+                        _useNow = false;
+                        _selectedTime = picked;
+                      });
+                    }
+                  },
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                  child: Row(
                     children: [
                       TextButton(
                         onPressed: () {
@@ -504,54 +553,15 @@ class _TripScreenState extends State<TripScreen> {
                         },
                         child: Text(I18n.t(context, "trip_now")),
                       ),
-                      Expanded(
-                        child: Text(
-                          I18n.t(context, "trip_when_title"),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ),
-                      TextButton(
+                      const Spacer(),
+                      FilledButton(
                         onPressed: () => Navigator.of(sheetContext).pop(),
-                        child: Text(I18n.t(context, "trip_done"), style: const TextStyle(fontWeight: FontWeight.w600)),
+                        child: Text(I18n.t(context, "trip_done")),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  CupertinoSlidingSegmentedControl<bool>(
-                    groupValue: _searchForArrival,
-                    children: {
-                      false: Text(I18n.t(context, "trip_mode_dep")),
-                      true: Text(I18n.t(context, "trip_mode_arr")),
-                    },
-                    onValueChanged: (v) => update(() => _searchForArrival = v ?? false),
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    height: 216,
-                    child: CupertinoTheme(
-                      data: CupertinoThemeData(
-                        brightness: theme.brightness,
-                        textTheme: CupertinoTextThemeData(
-                          dateTimePickerTextStyle: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w400),
-                        ),
-                      ),
-                      child: CupertinoDatePicker(
-                        mode: CupertinoDatePickerMode.dateAndTime,
-                        use24hFormat: true,
-                        initialDateTime: initial,
-                        minimumDate: now.subtract(const Duration(days: 1)),
-                        maximumDate: now.add(const Duration(days: 30)),
-                        onDateTimeChanged: (dt) => update(() {
-                          _useNow = false;
-                          _selectedDate = DateTime(dt.year, dt.month, dt.day);
-                          _selectedTime = TimeOfDay(hour: dt.hour, minute: dt.minute);
-                        }),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           );
         },
@@ -576,7 +586,7 @@ class _TripScreenState extends State<TripScreen> {
           Widget modeRow(String labelKey, IconData icon, bool value, void Function(bool) set) => GroupedRow(
             title: Text(I18n.t(context, labelKey)),
             trailing: value
-                ? Icon(CupertinoIcons.checkmark_alt, size: 20, color: theme.colorScheme.primary)
+                ? Icon(Icons.check_rounded, size: 20, color: theme.colorScheme.primary)
                 : const SizedBox(width: 20),
             // The last mode left on cannot be switched off.
             onTap: value && onCount == 1
@@ -619,10 +629,10 @@ class _TripScreenState extends State<TripScreen> {
                 ),
                 SettingsGroup(
                   children: [
-                    modeRow("filter_train", CupertinoIcons.train_style_one, _filterTrain, (v) => _filterTrain = v),
-                    modeRow("filter_stog", CupertinoIcons.tram_fill, _filterStog, (v) => _filterStog = v),
-                    modeRow("filter_metro", CupertinoIcons.train_style_two, _filterMetro, (v) => _filterMetro = v),
-                    modeRow("filter_bus", CupertinoIcons.bus, _filterBus, (v) => _filterBus = v),
+                    modeRow("filter_train", Icons.train_rounded, _filterTrain, (v) => _filterTrain = v),
+                    modeRow("filter_stog", Icons.directions_transit_rounded, _filterStog, (v) => _filterStog = v),
+                    modeRow("filter_metro", Icons.directions_subway_rounded, _filterMetro, (v) => _filterMetro = v),
+                    modeRow("filter_bus", Icons.directions_bus_rounded, _filterBus, (v) => _filterBus = v),
                   ],
                 ),
               ],
@@ -740,14 +750,14 @@ class _TripScreenState extends State<TripScreen> {
                                 )
                               : null,
                           trailing: smallButton(
-                            CupertinoIcons.location,
+                            Icons.near_me_outlined,
                             I18n.t(context, "station_get_current_location"),
                             _locatingOrigin ? null : _autoLocateOrigin,
                           ),
                         ),
                         const Divider(indent: 44, height: 0.5),
                         _stationRow(
-                          marker: Icon(CupertinoIcons.circle_fill, size: 13, color: tint),
+                          marker: Icon(Icons.circle, size: 13, color: tint),
                           text: _destination.name.isNotEmpty
                               ? _destination.name
                               : I18n.t(context, "trip_dest_placeholder"),
@@ -762,7 +772,7 @@ class _TripScreenState extends State<TripScreen> {
                           trailing: _destination.name.isEmpty
                               ? null
                               : smallButton(
-                                  CupertinoIcons.xmark_circle_fill,
+                                  Icons.cancel_rounded,
                                   I18n.t(context, "a11y_clear_search"),
                                   () => setState(() => _destination = Station(id: "", name: "")),
                                 ),
@@ -776,7 +786,7 @@ class _TripScreenState extends State<TripScreen> {
                       _swapStations();
                       _maybeSearch();
                     },
-                    icon: Icon(CupertinoIcons.arrow_up_arrow_down, size: 20, color: tint),
+                    icon: Icon(Icons.swap_vert_rounded, size: 20, color: tint),
                     tooltip: I18n.t(context, "trip_swap"),
                   ),
                   const SizedBox(width: 4),

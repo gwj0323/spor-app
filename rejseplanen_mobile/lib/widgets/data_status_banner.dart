@@ -1,8 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
-
 import '../i18n/translations.dart';
 import '../theme/app_theme.dart';
 import '../theme/status_palette.dart';
@@ -53,18 +51,18 @@ class DataStatusBanner extends StatelessWidget {
     var showSettings = false;
 
     if (source == DataSource.demo) {
-      icon = CupertinoIcons.info_circle_fill;
+      icon = Icons.info_outline_rounded;
       text = I18n.t(context, 'demo_banner');
       iconColor = ios.secondaryLabel;
       showSettings = true;
     } else if (source == DataSource.cache) {
-      icon = CupertinoIcons.wifi_exclamationmark;
+      icon = Icons.wifi_off_rounded;
       final time = fetchedAt != null ? DateFormat('HH:mm').format(fetchedAt!) : '';
       final reason = failure != null ? I18n.t(context, failure!.messageKey) : '';
       text = I18n.t(context, 'cache_banner', {'time': time, 'reason': reason}).trim();
       iconColor = StatusPalette.of(context).warn;
     } else {
-      icon = CupertinoIcons.exclamationmark_triangle_fill;
+      icon = Icons.warning_amber_rounded;
       text = I18n.t(context, failure!.messageKey);
       iconColor = theme.colorScheme.error;
       showSettings = failure!.kind == ApiFailureKind.noApiKey || failure!.kind == ApiFailureKind.invalidKey;

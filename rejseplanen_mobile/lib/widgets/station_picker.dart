@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../state/favorites_store.dart';
@@ -175,7 +174,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
                     child: Text(widget.title, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
                   ),
                   CircleIconButton(
-                    icon: CupertinoIcons.xmark,
+                    icon: Icons.close_rounded,
                     size: 30,
                     tooltip: I18n.t(context, "a11y_close"),
                     onPressed: () {
@@ -196,11 +195,11 @@ class _StationPickerModalState extends State<StationPickerModal> {
                 style: theme.textTheme.bodyLarge,
                 decoration: InputDecoration(
                   hintText: I18n.t(context, "station_search_placeholder"),
-                  prefixIcon: const Icon(CupertinoIcons.search, size: 20),
+                  prefixIcon: const Icon(Icons.search_rounded, size: 20),
                   suffixIcon: _searchCtrl.text.isNotEmpty
                       ? IconButton(
                           tooltip: I18n.t(context, "a11y_clear_search"),
-                          icon: const Icon(CupertinoIcons.xmark_circle_fill, size: 18),
+                          icon: const Icon(Icons.cancel_rounded, size: 18),
                           onPressed: () => _searchCtrl.clear(),
                         )
                       : null,
@@ -215,7 +214,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                 children: [
                   _QuickChip(
-                    icon: CupertinoIcons.location_fill,
+                    icon: Icons.near_me_rounded,
                     iconColor: theme.colorScheme.primary,
                     label: _locatingGps
                         ? I18n.t(context, "station_locating")
@@ -225,7 +224,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
                   for (var s in config.favoriteStations) ...[
                     const SizedBox(width: 8),
                     _QuickChip(
-                      icon: CupertinoIcons.star_fill,
+                      icon: Icons.star_rounded,
                       iconColor: ios.secondaryLabel,
                       label: s.name,
                       onTap: () => _selectStation(config, s),
@@ -272,9 +271,9 @@ class _StationPickerModalState extends State<StationPickerModal> {
                 _stationRow(
                   config,
                   s,
-                  CupertinoIcons.clock,
+                  Icons.schedule_outlined,
                   trailing: IconButton(
-                    icon: Icon(CupertinoIcons.xmark, size: 14, color: ios.tertiaryLabel),
+                    icon: Icon(Icons.close_rounded, size: 14, color: ios.tertiaryLabel),
                     tooltip: I18n.t(context, "a11y_remove_recent"),
                     onPressed: () => config.removeRecentStation(s.id),
                   ),
@@ -291,7 +290,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
         else if (suggestedList.isNotEmpty)
           SettingsGroup(
             header: I18n.t(context, "station_nearby_or_common"),
-            children: [for (var s in suggestedList) _stationRow(config, s, CupertinoIcons.tram_fill)],
+            children: [for (var s in suggestedList) _stationRow(config, s, Icons.directions_transit_rounded)],
           ),
       ],
     );
@@ -313,7 +312,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                _searchFailure != null ? CupertinoIcons.wifi_exclamationmark : CupertinoIcons.search,
+                _searchFailure != null ? Icons.wifi_off_rounded : Icons.search_rounded,
                 size: 40,
                 color: ios.tertiaryLabel,
               ),
@@ -338,10 +337,10 @@ class _StationPickerModalState extends State<StationPickerModal> {
         if (matchingHistory.isNotEmpty)
           SettingsGroup(
             header: I18n.t(context, "station_recent_searches"),
-            children: [for (var s in matchingHistory) _stationRow(config, s, CupertinoIcons.clock)],
+            children: [for (var s in matchingHistory) _stationRow(config, s, Icons.schedule_outlined)],
           ),
         if (apiResults.isNotEmpty)
-          SettingsGroup(children: [for (var s in apiResults) _stationRow(config, s, CupertinoIcons.tram_fill)]),
+          SettingsGroup(children: [for (var s in apiResults) _stationRow(config, s, Icons.directions_transit_rounded)]),
       ],
     );
   }
