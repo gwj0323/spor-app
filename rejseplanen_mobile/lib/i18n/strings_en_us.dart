@@ -384,4 +384,22 @@ const Map<String, String> enUS = {
   "map_title": "Stop map",
   "map_show_board": "Show departures",
   "map_search_here": "Search this area",
+
+  // Background alerts and widget
+  "widget_updated": "Updated",
+  "alert_cancelled_title": "{route}: cancelled",
+  "alert_cancelled_body": "The {time} {line} is cancelled.",
+  "alert_cancelled_body_next": "The {time} {line} is cancelled. Next one leaves at {next}.",
+  "alert_delayed_title": "{route}: {min} min late",
+  "alert_delayed_body": "The {time} {line} is expected {min} min late.",
+  "settings_background_group": "Alerts and widget",
+  "settings_route_alerts": "Alerts for saved routes",
+  "settings_route_alerts_desc":
+      "About every 30 minutes, checks your saved routes and home/work in the background and notifies you when a trip in the next 90 minutes is cancelled or 5+ minutes late. Quiet from 23:00 to 05:00. Needs an API key.",
+  "settings_widget_station": "Widget station",
+  "settings_widget_desc":
+      "Long-press your home screen and add the Spor widget to see this station's next departures. Change the station from the board's menu.",
+  "settings_widget_none": "Not set (save a station first)",
+  "board_set_widget": "Show on home-screen widget",
+  "board_widget_set_snack": "The widget will show {station}",
 };

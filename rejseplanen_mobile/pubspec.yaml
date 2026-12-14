@@ -27,6 +27,8 @@ dependencies:
   path_provider: ^2.1.6
   flutter_map: ^8.4.0
   latlong2: ^0.10.1
+  workmanager: ^0.10.10
+  home_widget: ^0.11.0
 
 dev_dependencies:
   flutter_test:

@@ -29,6 +29,12 @@ class FavoritesStore extends ChangeNotifier {
   Station? _home;
   Station? _work;
 
+  /// Station shown on the home-screen widget; defaults to the first favourite.
+  Station? _widgetStation;
+
+  Station? get widgetStation => _widgetStation ?? _favoriteStations.firstOrNull;
+  bool isWidgetStation(String id) => widgetStation?.id == id;
+
   Station? get home => _home;
   Station? get work => _work;
 
@@ -72,6 +78,7 @@ class FavoritesStore extends ChangeNotifier {
     }
     _home = data['home'] is Map ? s(data['home']) : null;
     _work = data['work'] is Map ? s(data['work']) : null;
+    _widgetStation = data['widget_station'] is Map ? s(data['widget_station']) : null;
     if (data['recent_stations'] is List) {
       _recentStations = (data['recent_stations'] as List).map(s).toList();
     } else if (data['recent_searches'] is List) {
@@ -89,7 +96,13 @@ class FavoritesStore extends ChangeNotifier {
     'recent_stations': _recentStations.map((s) => s.toJson()).toList(),
     if (_home != null) 'home': _home!.toJson(),
     if (_work != null) 'work': _work!.toJson(),
+    if (_widgetStation != null) 'widget_station': _widgetStation!.toJson(),
   };
+
+  void setWidgetStation(Station station) {
+    _widgetStation = station;
+    _changed();
+  }
 
   void setHome(Station? station) {
     _home = station;

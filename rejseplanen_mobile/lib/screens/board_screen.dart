@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -13,6 +14,7 @@ import '../widgets/data_status_banner.dart';
 import '../widgets/settings_action.dart';
 import '../services/api/hafas_parser.dart';
 import '../services/nearby_board.dart';
+import '../services/home_widget_service.dart';
 import 'station_map_screen.dart';
 import '../i18n/translations.dart';
 import '../widgets/station_picker.dart';
@@ -124,6 +126,15 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
       _nearbyMode = false;
     });
     unawaited(_fetchBoard());
+  }
+
+  /// Sends fresh departures to the home-screen widget when this board is
+  /// the widget's station, so the widget is current after each visit.
+  void _pushWidget() {
+    final res = _lastResult;
+    if (_nearbyMode || _showArrivals || res == null || res.hasFailure || res.isMock) return;
+    if (!context.read<FavoritesStore>().isWidgetStation(_currentStation.id)) return;
+    unawaited(HomeWidgetService.update(_currentStation, _departures, context.read<AppConfig>().effectiveLanguage));
   }
 
   /// Repaints the "in N min" countdowns while the board is on screen.
@@ -239,6 +250,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
       _lastFetch = DateTime.now();
       _isLoading = false;
     });
+    _pushWidget();
   }
 
   bool _matchesMode(Departure item, String mode) {
@@ -373,6 +385,14 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                         _toggleAutoRefresh(!_autoRefresh);
                       case "map":
                         StationMapScreen.show(context, center: _nearbyMode ? null : _currentStation);
+                      case "widget":
+                        config.setWidgetStation(_currentStation);
+                        _pushWidget();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(I18n.t(context, "board_widget_set_snack", {"station": _currentStation.name})),
+                          ),
+                        );
                       case "settings":
                         openSettings(context);
                     }
@@ -394,6 +414,12 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                           leading: const Icon(Icons.map_outlined),
                           title: Text(I18n.t(context, "map_title")),
                         ),
+                      ),
+                    if (!_nearbyMode && Platform.isAndroid)
+                      CheckedPopupMenuItem(
+                        value: "widget",
+                        checked: config.isWidgetStation(_currentStation.id),
+                        child: Text(I18n.t(context, "board_set_widget")),
                       ),
                     PopupMenuItem(
                       value: "settings",

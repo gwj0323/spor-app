@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">你常用车站接下来的车次</string>
+    <string name="widget_empty">打开 Spor 并收藏一个车站</string>
+</resources>

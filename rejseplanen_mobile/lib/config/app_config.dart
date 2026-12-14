@@ -41,6 +41,7 @@ class AppConfig extends ChangeNotifier implements ApiCredentials {
   String _navBarStyle = 'liquid_glass'; // 'liquid_glass' or 'material3'
   int _autoRefreshInterval = 30;
   bool _onboardingDone = false;
+  bool _routeAlerts = false;
 
   @override
   String get apiKey => _apiKey;
@@ -54,6 +55,9 @@ class AppConfig extends ChangeNotifier implements ApiCredentials {
   bool get isSystemAccentColor => _accentColor == 'system';
   int get autoRefreshInterval => _autoRefreshInterval;
   String get navBarStyle => _navBarStyle;
+
+  /// Background checks of saved routes for cancellations and big delays.
+  bool get routeAlerts => _routeAlerts;
   bool get hasApiKey => _apiKey.trim().isNotEmpty;
 
   /// True until the user has either entered a key or chosen to try the demo.
@@ -98,6 +102,7 @@ class AppConfig extends ChangeNotifier implements ApiCredentials {
       _autoRefreshInterval = (data['auto_refresh_interval'] as num?)?.toInt() ?? 30;
       _accentColor = data['accent_color'] as String? ?? 'system';
       _navBarStyle = data['nav_bar_style'] as String? ?? 'liquid_glass';
+      _routeAlerts = data['route_alerts'] as bool? ?? false;
       _themeMode = switch (data['theme']) {
         'Light' => ThemeMode.light,
         'Dark' => ThemeMode.dark,
@@ -152,6 +157,7 @@ class AppConfig extends ChangeNotifier implements ApiCredentials {
         'accent_color': _accentColor,
         'nav_bar_style': _navBarStyle,
         'auto_refresh_interval': _autoRefreshInterval,
+        'route_alerts': _routeAlerts,
       };
       // Keep fields owned by other stores (favorites before migration).
       final existing = prefs.getString(keySettings);
@@ -233,6 +239,12 @@ class AppConfig extends ChangeNotifier implements ApiCredentials {
   void setNavBarStyle(String style) {
     if (_navBarStyle == style) return;
     _navBarStyle = style;
+    saveSettings();
+  }
+
+  void setRouteAlerts(bool enabled) {
+    _routeAlerts = enabled;
+    notifyListeners();
     saveSettings();
   }
 

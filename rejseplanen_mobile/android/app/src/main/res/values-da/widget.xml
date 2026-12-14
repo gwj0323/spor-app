@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Næste afgange fra din station</string>
+    <string name="widget_empty">Åbn Spor og gem en station</string>
+</resources>

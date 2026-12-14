@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Spor</string>
+    <string name="widget_description">Next departures from your station</string>
+    <string name="widget_empty">Open Spor and save a station</string>
+    <color name="widget_bg">#F2FFFFFF</color>
+    <color name="widget_text">#FF1B1B1F</color>
+    <color name="widget_muted">#FF5F5E66</color>
+</resources>
