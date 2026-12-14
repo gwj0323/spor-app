@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:geolocator/geolocator.dart';
 import '../models/trip.dart';
@@ -132,7 +132,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withOpacity(0.12),
+                    color: theme.colorScheme.primary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(Icons.notifications_active, color: theme.colorScheme.primary, size: 24),
@@ -404,7 +404,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
       elevation: 0.5,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: enabled ? iconColor.withOpacity(0.3) : Colors.grey.shade200),
+        side: BorderSide(color: enabled ? iconColor.withValues(alpha: 0.3) : Colors.grey.shade200),
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -427,7 +427,7 @@ class _TripReminderSheetState extends State<TripReminderSheet> with WidgetsBindi
                 Switch(
                   value: enabled,
                   onChanged: onToggle,
-                  activeColor: iconColor,
+                  activeThumbColor: iconColor,
                 ),
               ],
             ),

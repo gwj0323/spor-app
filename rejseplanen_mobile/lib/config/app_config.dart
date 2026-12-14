@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/station.dart';
 import '../models/trip.dart';
@@ -378,7 +378,7 @@ class AppConfig extends ChangeNotifier {
   }
 
   void addFavoriteTrip(Station origin, Station dest) {
-    bool exists = _favoriteTrips.any((t) =>
+    final bool exists = _favoriteTrips.any((t) =>
         t['origin']?.name == origin.name && t['dest']?.name == dest.name);
     if (!exists) {
       _favoriteTrips.add({"origin": origin, "dest": dest});

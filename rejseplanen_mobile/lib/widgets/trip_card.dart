@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../models/trip.dart';
@@ -8,7 +8,6 @@ import '../i18n/translations.dart';
 import 'transit_badge.dart';
 import 'trip_reminder_sheet.dart';
 import '../services/calendar_service.dart';
-import '../services/notification_service.dart';
 import '../services/api_client.dart';
 import '../services/smart_transit_service.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -59,7 +58,7 @@ class _TripCardState extends State<TripCard> {
         borderRadius: BorderRadius.circular(16),
         side: widget.isSmartPick
             ? BorderSide(
-                color: theme.colorScheme.primary.withOpacity(isDark ? 0.55 : 0.45),
+                color: theme.colorScheme.primary.withValues(alpha: isDark ? 0.55 : 0.45),
                 width: 1.4,
               )
             : BorderSide.none,
@@ -88,13 +87,13 @@ class _TripCardState extends State<TripCard> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        theme.colorScheme.primary.withOpacity(isDark ? 0.24 : 0.14),
-                        theme.colorScheme.primaryContainer.withOpacity(isDark ? 0.15 : 0.30),
+                        theme.colorScheme.primary.withValues(alpha: isDark ? 0.24 : 0.14),
+                        theme.colorScheme.primaryContainer.withValues(alpha: isDark ? 0.15 : 0.30),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: theme.colorScheme.primary.withOpacity(0.28),
+                      color: theme.colorScheme.primary.withValues(alpha: 0.28),
                       width: 0.8,
                     ),
                   ),
@@ -128,7 +127,7 @@ class _TripCardState extends State<TripCard> {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
-                              color: theme.colorScheme.onSurface.withOpacity(0.85),
+                              color: theme.colorScheme.onSurface.withValues(alpha: 0.85),
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -160,7 +159,7 @@ class _TripCardState extends State<TripCard> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primaryContainer.withOpacity(0.5),
+                      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -273,8 +272,8 @@ class _TripCardState extends State<TripCard> {
                       style: FilledButton.styleFrom(
                         backgroundColor: (config.isTripReminderActive(trip.idx) ||
                                 config.isOngoingTripActive(trip.idx))
-                            ? Colors.green.withOpacity(0.15)
-                            : theme.colorScheme.primaryContainer.withOpacity(0.5),
+                            ? Colors.green.withValues(alpha: 0.15)
+                            : theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
                         foregroundColor: (config.isTripReminderActive(trip.idx) ||
                                 config.isOngoingTripActive(trip.idx))
                             ? Colors.green.shade800
@@ -467,23 +466,23 @@ class _TripCardState extends State<TripCard> {
 
     switch (risk.overallLevel) {
       case TransferRiskLevel.high:
-        bg = Colors.red.withOpacity(0.12);
-        border = Colors.red.withOpacity(0.4);
+        bg = Colors.red.withValues(alpha: 0.12);
+        border = Colors.red.withValues(alpha: 0.4);
         fg = Colors.red.shade700;
         icon = Icons.warning_amber_rounded;
         text = I18n.t(context, "transfer_risk_high", {"min": "${risk.minEffectiveBufferMin}"});
         break;
       case TransferRiskLevel.medium:
-        bg = Colors.orange.withOpacity(0.12);
-        border = Colors.orange.withOpacity(0.4);
+        bg = Colors.orange.withValues(alpha: 0.12);
+        border = Colors.orange.withValues(alpha: 0.4);
         fg = Colors.orange.shade800;
         icon = Icons.schedule;
         text = I18n.t(context, "transfer_risk_medium", {"min": "${risk.minEffectiveBufferMin}"});
         break;
       case TransferRiskLevel.low:
       case TransferRiskLevel.none:
-        bg = Colors.green.withOpacity(0.10);
-        border = Colors.green.withOpacity(0.35);
+        bg = Colors.green.withValues(alpha: 0.10);
+        border = Colors.green.withValues(alpha: 0.35);
         fg = Colors.green.shade700;
         icon = Icons.check_circle_outline;
         text = I18n.t(context, "transfer_risk_low", {"min": "${risk.minEffectiveBufferMin}"});
@@ -526,7 +525,7 @@ class _TripCardState extends State<TripCard> {
                     flex: (segments[i].ratio * 1000).round().clamp(40, 1000),
                     child: Container(
                       color: segments[i].isWalk
-                          ? Colors.grey.withOpacity(0.45)
+                          ? Colors.grey.withValues(alpha: 0.45)
                           : segments[i].color,
                     ),
                   ),
@@ -581,9 +580,9 @@ class _TripCardState extends State<TripCard> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -612,7 +611,7 @@ class _TripCardState extends State<TripCard> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
               decoration: BoxDecoration(
-                color: Colors.green.withOpacity(0.15),
+                color: Colors.green.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
@@ -636,7 +635,7 @@ class _TripCardState extends State<TripCard> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceVariant.withOpacity(0.3),
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -678,7 +677,7 @@ class _TripCardState extends State<TripCard> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: Colors.blueGrey.withOpacity(0.15),
+                    color: Colors.blueGrey.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -707,7 +706,7 @@ class _TripCardState extends State<TripCard> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: Colors.blueGrey.withOpacity(0.15),
+                    color: Colors.blueGrey.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -825,9 +824,9 @@ class _TripCardState extends State<TripCard> {
               margin: const EdgeInsets.only(top: 6),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceVariant.withOpacity(0.35),
+                color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.grey.withOpacity(0.12)),
+                border: Border.all(color: Colors.grey.withValues(alpha: 0.12)),
               ),
               child: Column(
                 children: [

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../config/app_config.dart';
@@ -73,7 +73,7 @@ class _MainNavigationState extends State<MainNavigation>
 
     return PopScope(
       canPop: _currentIndex == 0,
-      onPopInvoked: (didPop) {
+      onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (_currentIndex != 0) {
           _selectTab(0);
@@ -167,7 +167,7 @@ class _MainNavigationState extends State<MainNavigation>
           borderRadius: BorderRadius.circular(pillRadius),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(isDark ? 0.28 : 0.08),
+              color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.08),
               blurRadius: 20,
               offset: Offset.zero,
               blurStyle: BlurStyle.outer,
@@ -370,12 +370,12 @@ class LiquidGlassShellPainter extends CustomPainter {
           rect.bottomCenter,
           isDark
               ? [
-                  const Color(0xFF1E222D).withOpacity(0.28),
-                  const Color(0xFF141720).withOpacity(0.36),
+                  const Color(0xFF1E222D).withValues(alpha: 0.28),
+                  const Color(0xFF141720).withValues(alpha: 0.36),
                 ]
               : [
-                  Colors.white.withOpacity(0.36),
-                  const Color(0xFFF8FAFC).withOpacity(0.28),
+                  Colors.white.withValues(alpha: 0.36),
+                  const Color(0xFFF8FAFC).withValues(alpha: 0.28),
                 ],
         );
       canvas.drawRRect(rrect, fillPaint);
@@ -391,14 +391,14 @@ class LiquidGlassShellPainter extends CustomPainter {
         rect.bottomCenter,
         isDark
             ? [
-                Colors.white.withOpacity(0.24),
-                Colors.white.withOpacity(0.06),
-                Colors.white.withOpacity(0.12),
+                Colors.white.withValues(alpha: 0.24),
+                Colors.white.withValues(alpha: 0.06),
+                Colors.white.withValues(alpha: 0.12),
               ]
             : [
-                Colors.white.withOpacity(0.85),
-                Colors.black.withOpacity(0.05),
-                Colors.black.withOpacity(0.08),
+                Colors.white.withValues(alpha: 0.85),
+                Colors.black.withValues(alpha: 0.05),
+                Colors.black.withValues(alpha: 0.08),
               ],
         const [0.0, 0.5, 1.0],
       );
@@ -436,12 +436,12 @@ class LiquidDropletLensPainter extends CustomPainter {
         rect.bottomCenter,
         isDark
             ? [
-                Colors.white.withOpacity(0.12),
-                Colors.white.withOpacity(0.06),
+                Colors.white.withValues(alpha: 0.12),
+                Colors.white.withValues(alpha: 0.06),
               ]
             : [
-                Colors.white.withOpacity(0.55),
-                Colors.white.withOpacity(0.38),
+                Colors.white.withValues(alpha: 0.55),
+                Colors.white.withValues(alpha: 0.38),
               ],
       );
     canvas.drawRRect(rrect, bodyPaint);
@@ -449,7 +449,7 @@ class LiquidDropletLensPainter extends CustomPainter {
     // 2. Very subtle primary color ambient tint
     final tintPaint = Paint()
       ..style = PaintingStyle.fill
-      ..color = primaryColor.withOpacity(isDark ? 0.10 : 0.08);
+      ..color = primaryColor.withValues(alpha: isDark ? 0.10 : 0.08);
     canvas.drawRRect(rrect, tintPaint);
 
     // 3. Delicate 0.8px hairline rim on the active pill
@@ -461,12 +461,12 @@ class LiquidDropletLensPainter extends CustomPainter {
         rect.bottomCenter,
         isDark
             ? [
-                Colors.white.withOpacity(0.24),
-                Colors.white.withOpacity(0.05),
+                Colors.white.withValues(alpha: 0.24),
+                Colors.white.withValues(alpha: 0.05),
               ]
             : [
-                Colors.white.withOpacity(0.90),
-                Colors.black.withOpacity(0.04),
+                Colors.white.withValues(alpha: 0.90),
+                Colors.black.withValues(alpha: 0.04),
               ],
       );
     canvas.drawRRect(rrect.deflate(0.4), rimPaint);

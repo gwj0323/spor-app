@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../config/app_config.dart';
-import '../models/station.dart';
 import '../services/location_service.dart';
 import '../i18n/translations.dart';
 import 'board_screen.dart';
@@ -54,7 +53,7 @@ class FavoritesScreen extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.only(bottom: 100),
       itemCount: config.favoriteStations.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (ctx, i) {
         final station = config.favoriteStations[i];
         return ListTile(
@@ -100,7 +99,7 @@ class FavoritesScreen extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.only(bottom: 100),
       itemCount: config.favoriteTrips.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (ctx, i) {
         final trip = config.favoriteTrips[i];
         final orig = trip['origin']!;
@@ -154,7 +153,7 @@ class FavoritesScreen extends StatelessWidget {
           child: ListView.separated(
             padding: const EdgeInsets.only(bottom: 100),
             itemCount: config.recentStations.length,
-            separatorBuilder: (_, __) => const Divider(height: 1),
+            separatorBuilder: (_, _) => const Divider(height: 1),
             itemBuilder: (ctx, i) {
               final station = config.recentStations[i];
               return ListTile(

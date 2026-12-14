@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../config/app_config.dart';
@@ -157,7 +157,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.4),
+                        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -368,8 +368,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: _testSuccess == true
-                            ? Colors.green.withOpacity(0.12)
-                            : Colors.red.withOpacity(0.12),
+                            ? Colors.green.withValues(alpha: 0.12)
+                            : Colors.red.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -590,7 +590,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 boxShadow: isSelected
                                     ? [
                                         BoxShadow(
-                                          color: color.withOpacity(0.4),
+                                          color: color.withValues(alpha: 0.4),
                                           blurRadius: 8,
                                           spreadRadius: 2,
                                         )
@@ -625,7 +625,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         const SizedBox(width: 8),
                         FilledButton.tonal(
                           onPressed: () {
-                            String text = _hexCtrl.text.replaceAll('#', '').trim();
+                            final String text = _hexCtrl.text.replaceAll('#', '').trim();
                             if (RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(text)) {
                               config.setAccentColor('#$text');
                               ScaffoldMessenger.of(context).showSnackBar(
@@ -803,7 +803,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   fontSize: 12,
                                   color: theme.colorScheme.primary,
                                   decoration: TextDecoration.underline,
-                                  decorationColor: theme.colorScheme.primary.withOpacity(0.5),
+                                  decorationColor: theme.colorScheme.primary.withValues(alpha: 0.5),
                                 ),
                               ),
                             ],

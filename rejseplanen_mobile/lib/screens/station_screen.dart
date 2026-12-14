@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../config/app_config.dart';
 import '../models/station.dart';
@@ -319,7 +319,7 @@ class _StationScreenState extends State<StationScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Card(
               elevation: 0,
-              color: theme.colorScheme.primaryContainer.withOpacity(0.35),
+              color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
@@ -404,7 +404,7 @@ class _StationScreenState extends State<StationScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Card(
                 elevation: 0,
-                color: theme.colorScheme.tertiaryContainer.withOpacity(0.4),
+                color: theme.colorScheme.tertiaryContainer.withValues(alpha: 0.4),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 child: Padding(
                   padding: const EdgeInsets.all(12.0),
@@ -430,7 +430,7 @@ class _StationScreenState extends State<StationScreen> {
                               I18n.t(context, "station_outside_desc"),
                               style: TextStyle(
                                 fontSize: 12,
-                                color: theme.colorScheme.onTertiaryContainer.withOpacity(0.85),
+                                color: theme.colorScheme.onTertiaryContainer.withValues(alpha: 0.85),
                               ),
                             ),
                           ],

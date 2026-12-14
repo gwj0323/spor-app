@@ -25,10 +25,7 @@ class CalendarService {
       final reqWrite = await Permission.calendarWriteOnly.request();
       if (reqWrite.isGranted) return true;
 
-      final legacyStatus = await Permission.calendar.status;
-      if (legacyStatus.isGranted) return true;
-      final reqLegacy = await Permission.calendar.request();
-      return reqLegacy.isGranted;
+      return false;
     } catch (e) {
       debugPrint('[CalendarService] Error checking/requesting permission: $e');
       return true;
@@ -43,8 +40,7 @@ class CalendarService {
     try {
       final full = await Permission.calendarFullAccess.status;
       final write = await Permission.calendarWriteOnly.status;
-      final legacy = await Permission.calendar.status;
-      return full.isPermanentlyDenied || write.isPermanentlyDenied || legacy.isPermanentlyDenied;
+      return full.isPermanentlyDenied || write.isPermanentlyDenied;
     } catch (_) {
       return false;
     }
@@ -137,8 +133,7 @@ class CalendarService {
 
       final firstLegName = trip.legs.isNotEmpty ? trip.legs.first.name : '';
 
-      final String eventTitle = 'Spor: ${origin.name} ➔ ${destination.name}' +
-          (firstLegName.isNotEmpty ? ' [$firstLegName]' : '');
+      final String eventTitle = 'Spor: ${origin.name} ➔ ${destination.name}${firstLegName.isNotEmpty ? ' [$firstLegName]' : ''}';
 
       final event = Event(
         title: eventTitle,

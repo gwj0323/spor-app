@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../config/app_config.dart';
 import '../models/station.dart';
@@ -204,7 +204,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
     final isArrival = _tabController.index == 1;
     final currentList = isArrival ? _arrivals : _departures;
 
-    int countAll = currentList.length;
+    final int countAll = currentList.length;
     int countTrain = 0;
     int countMetro = 0;
     int countBus = 0;
@@ -256,7 +256,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
           Container(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceVariant.withOpacity(0.35),
+              color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,7 +282,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
                           decoration: BoxDecoration(
                             color: theme.scaffoldBackgroundColor,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: Colors.grey.withOpacity(0.25)),
+                            border: Border.all(color: Colors.grey.withValues(alpha: 0.25)),
                           ),
                           child: Row(
                             children: [
@@ -446,7 +446,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
                   : ListView.separated(
                       padding: const EdgeInsets.only(bottom: 100),
                       itemCount: filteredList.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (ctx, i) {
                         final item = filteredList[i];
                         return _buildBoardTile(context, item);
@@ -507,7 +507,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: Colors.blueGrey.withOpacity(0.12),
+                color: Colors.blueGrey.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
@@ -544,7 +544,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
             decoration: BoxDecoration(
-              color: statusColor.withOpacity(0.12),
+              color: statusColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
@@ -594,7 +594,7 @@ class _BoardScreenState extends State<BoardScreen> with SingleTickerProviderStat
       ),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
       visualDensity: VisualDensity.compact,
-      backgroundColor: theme.colorScheme.surfaceVariant.withOpacity(0.35),
+      backgroundColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
       selectedColor: theme.colorScheme.primary,
       onSelected: (_) {
         setState(() => _selectedMode = mode);

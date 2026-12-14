@@ -470,9 +470,9 @@ class MockData {
     } catch (_) {}
 
     String addMin(int delta) {
-      int total = startHour * 60 + startMin + delta;
-      int h = (total ~/ 60) % 24;
-      int m = total % 60;
+      final int total = startHour * 60 + startMin + delta;
+      final int h = (total ~/ 60) % 24;
+      final int m = total % 60;
       return "${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}";
     }
 

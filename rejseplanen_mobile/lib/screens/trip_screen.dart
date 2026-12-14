@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../config/app_config.dart';
@@ -11,7 +11,6 @@ import '../i18n/translations.dart';
 import '../widgets/station_picker.dart';
 import '../widgets/trip_card.dart';
 import '../services/notification_service.dart';
-import '../services/smart_transit_service.dart';
 
 class TripScreen extends StatefulWidget {
   final Station? initialOrigin;
@@ -274,13 +273,13 @@ class _TripScreenState extends State<TripScreen> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                   side: BorderSide(
-                    color: theme.colorScheme.primary.withOpacity(isDark ? 0.30 : 0.22),
+                    color: theme.colorScheme.primary.withValues(alpha: isDark ? 0.30 : 0.22),
                   ),
                 ),
                 child: ListTile(
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   leading: CircleAvatar(
-                    backgroundColor: theme.colorScheme.primaryContainer.withOpacity(0.5),
+                    backgroundColor: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
                     child: Icon(Icons.directions_transit, color: theme.colorScheme.primary, size: 20),
                   ),
                   title: Text(
@@ -332,11 +331,11 @@ class _TripScreenState extends State<TripScreen> {
               margin: const EdgeInsets.only(bottom: 8),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: Colors.grey.withOpacity(0.2)),
+                side: BorderSide(color: Colors.grey.withValues(alpha: 0.2)),
               ),
               child: ListTile(
                 leading: CircleAvatar(
-                  backgroundColor: theme.colorScheme.primaryContainer.withOpacity(0.5),
+                  backgroundColor: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
                   child: Icon(item["icon"] as IconData, color: theme.colorScheme.primary, size: 20),
                 ),
                 title: Text(
@@ -390,9 +389,9 @@ class _TripScreenState extends State<TripScreen> {
                 margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer.withOpacity(0.5),
+                  color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: theme.colorScheme.primary.withOpacity(0.3)),
+                  border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
@@ -487,7 +486,7 @@ class _TripScreenState extends State<TripScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                                   decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.grey.withOpacity(0.3)),
+                                    border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Row(
@@ -554,7 +553,7 @@ class _TripScreenState extends State<TripScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                                   decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.grey.withOpacity(0.3)),
+                                    border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Row(

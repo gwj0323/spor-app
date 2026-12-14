@@ -1,5 +1,6 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'config/app_config.dart';
@@ -59,7 +60,7 @@ class SporApp extends StatelessWidget {
             useMaterial3: true,
             colorScheme: lightColorScheme,
             scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-            cardTheme: const CardTheme(
+            cardTheme: const CardThemeData(
               color: Colors.white,
               elevation: 1,
             ),
@@ -80,7 +81,7 @@ class SporApp extends StatelessWidget {
           darkTheme: ThemeData(
             useMaterial3: true,
             colorScheme: darkColorScheme,
-            cardTheme: const CardTheme(
+            cardTheme: const CardThemeData(
               elevation: 1,
             ),
             appBarTheme: AppBarTheme(

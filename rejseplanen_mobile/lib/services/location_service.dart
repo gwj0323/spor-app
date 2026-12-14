@@ -52,7 +52,7 @@ class LocationService {
       }
 
       // 2. Check if Location Services (GPS Toggle) is enabled
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       debugPrint('[LocationService] Location service enabled: $serviceEnabled');
       if (!serviceEnabled) {
         return LocationResult.failure(
@@ -64,8 +64,10 @@ class LocationService {
       // 3. Acquire position (Fast medium accuracy first, with fallback to last known)
       try {
         final position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.medium,
-          timeLimit: const Duration(seconds: 8),
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.medium,
+            timeLimit: Duration(seconds: 8),
+          ),
         );
         debugPrint('[LocationService] Acquired GPS fix successfully');
         return LocationResult.success(position.latitude, position.longitude);

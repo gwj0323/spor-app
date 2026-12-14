@@ -59,7 +59,7 @@ class NotificationService {
 
     try {
       await _notificationsPlugin.initialize(
-        initSettings,
+        settings: initSettings,
         onDidReceiveNotificationResponse: (NotificationResponse response) {
           debugPrint('[NotificationService] User tapped notification: ${response.payload}');
         },
@@ -199,7 +199,7 @@ class NotificationService {
         android: androidDetails,
         iOS: iosDetails,
       );
-      await _notificationsPlugin.show(id, title, body, details, payload: payload);
+      await _notificationsPlugin.show(id: id, title: title, body: body, notificationDetails: details, payload: payload);
       debugPrint('[NotificationService] Shown instant notification: $title');
     } catch (e) {
       debugPrint('[NotificationService] Show notification error: $e');
@@ -211,8 +211,8 @@ class NotificationService {
     try {
       final parts = timeStr.trim().split(':');
       if (parts.length >= 2) {
-        int hour = int.parse(parts[0]);
-        int minute = int.parse(parts[1]);
+        final int hour = int.parse(parts[0]);
+        final int minute = int.parse(parts[1]);
         DateTime dt = DateTime(baseDate.year, baseDate.month, baseDate.day, hour, minute);
         // Only guess about crossing midnight when no explicit trip date is known.
         if (!hasExplicitDate && dt.isBefore(baseDate.subtract(const Duration(hours: 4)))) {
@@ -487,13 +487,12 @@ class NotificationService {
       // 1. Attempt alarmClock schedule first (highest priority on Android, bypasses Doze & OEM freezes)
       try {
         await _notificationsPlugin.zonedSchedule(
-          id,
-          title,
-          body,
-          tzTime,
-          details,
+          id: id,
+          title: title,
+          body: body,
+          scheduledDate: tzTime,
+          notificationDetails: details,
           androidScheduleMode: AndroidScheduleMode.alarmClock,
-          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
           payload: payload,
         );
         debugPrint('[NotificationService] Scheduled notification $id (alarmClock) at $tzTime (in ${durationFromNow.inMinutes}m ${durationFromNow.inSeconds % 60}s)');
@@ -505,13 +504,12 @@ class NotificationService {
       // 2. Fallback to exactAllowWhileIdle
       try {
         await _notificationsPlugin.zonedSchedule(
-          id,
-          title,
-          body,
-          tzTime,
-          details,
+          id: id,
+          title: title,
+          body: body,
+          scheduledDate: tzTime,
+          notificationDetails: details,
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
           payload: payload,
         );
         debugPrint('[NotificationService] Scheduled notification $id (exactAllowWhileIdle) at $tzTime');
@@ -522,13 +520,12 @@ class NotificationService {
 
       // 3. Fallback to inexactAllowWhileIdle
       await _notificationsPlugin.zonedSchedule(
-        id,
-        title,
-        body,
-        tzTime,
-        details,
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: tzTime,
+        notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
         payload: payload,
       );
       debugPrint('[NotificationService] Scheduled notification $id (inexact fallback) at $tzTime');
@@ -600,7 +597,7 @@ class NotificationService {
     try {
       final int idBase = _tripIdBase(trip, origin: origin, destination: destination);
       final int arrId = (idBase + 305) % 100000;
-      await _notificationsPlugin.cancel(arrId);
+      await _notificationsPlugin.cancel(id: arrId);
     } catch (e) {
       debugPrint('[NotificationService] Error cancelling quick arrival alarm: $e');
     }
@@ -617,13 +614,13 @@ class NotificationService {
       final int depId = (idBase + 101) % 100000;
       final int arrId = (idBase + 301) % 100000;
       final int quickArrId = (idBase + 305) % 100000;
-      await _notificationsPlugin.cancel(depId);
-      await _notificationsPlugin.cancel(arrId);
-      await _notificationsPlugin.cancel(quickArrId);
+      await _notificationsPlugin.cancel(id: depId);
+      await _notificationsPlugin.cancel(id: arrId);
+      await _notificationsPlugin.cancel(id: quickArrId);
 
       for (int i = 0; i < trip.legs.length; i++) {
         final int transferId = (idBase + 200 + i) % 100000;
-        await _notificationsPlugin.cancel(transferId);
+        await _notificationsPlugin.cancel(id: transferId);
       }
       debugPrint('[NotificationService] Cancelled reminders for trip ${trip.idx}');
     } catch (e) {
@@ -686,10 +683,10 @@ class NotificationService {
     final nextStop = currentLeg?.destination.name ?? destination.name;
     final arrTime = currentLeg?.destination.time ?? trip.arrTime;
 
-    final String title = '🚆 ' + I18n.tr('notif_ongoing_title', lang, {
+    final String title = '🚆 ${I18n.tr('notif_ongoing_title', lang, {
       'line': lineName + trackStr,
       'station': nextStop,
-    });
+    })}';
     final String body = I18n.tr('notif_ongoing_body', lang, {
       'time': arrTime,
       'nextStop': nextStop,
@@ -721,10 +718,10 @@ class NotificationService {
     );
 
     await _notificationsPlugin.show(
-      ongoingNotificationId,
-      title,
-      body,
-      details,
+      id: ongoingNotificationId,
+      title: title,
+      body: body,
+      notificationDetails: details,
       payload: 'ongoing_trip_${trip.idx}',
     );
     debugPrint('[NotificationService] Shown ongoing trip card: $title');
@@ -732,7 +729,7 @@ class NotificationService {
 
   /// Remove the ongoing trip notification
   Future<void> stopOngoingTripNotification() async {
-    await _notificationsPlugin.cancel(ongoingNotificationId);
+    await _notificationsPlugin.cancel(id: ongoingNotificationId);
     debugPrint('[NotificationService] Stopped ongoing trip card');
   }
 

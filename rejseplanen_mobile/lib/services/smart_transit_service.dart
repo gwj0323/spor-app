@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/station.dart';
 import '../models/trip.dart';
@@ -502,18 +502,16 @@ class SmartTransitService {
     // 4. Apply Spatial GPS Kernel if current coordinates are known
     if (currentLat != null && currentLon != null) {
       for (final acc in map.values) {
-        if (acc.origin.lat != null && acc.origin.lon != null) {
-          final distKm = _haversineKm(
-            currentLat,
-            currentLon,
-            acc.origin.lat!,
-            acc.origin.lon!,
-          );
-          if (distKm <= 3.0) {
-            final spatialBoost = 1.0 + 1.6 * math.exp(-(distKm * distKm) / 1.5);
-            acc.totalScore *= spatialBoost;
-            acc.nearOrigin = true;
-          }
+        final distKm = _haversineKm(
+          currentLat,
+          currentLon,
+          acc.origin.lat,
+          acc.origin.lon,
+        );
+        if (distKm <= 3.0) {
+          final spatialBoost = 1.0 + 1.6 * math.exp(-(distKm * distKm) / 1.5);
+          acc.totalScore *= spatialBoost;
+          acc.nearOrigin = true;
         }
       }
     }
@@ -621,12 +619,10 @@ class SmartTransitService {
 
     if (currentLat != null && currentLon != null) {
       for (final acc in map.values) {
-        if (acc.station.lat != null && acc.station.lon != null) {
-          final d = _haversineKm(currentLat, currentLon, acc.station.lat!, acc.station.lon!);
-          if (d <= 2.5) {
-            acc.score *= (1.0 + 1.5 * math.exp(-(d * d) / 1.2));
-            acc.nearMe = true;
-          }
+        final d = _haversineKm(currentLat, currentLon, acc.station.lat, acc.station.lon);
+        if (d <= 2.5) {
+          acc.score *= (1.0 + 1.5 * math.exp(-(d * d) / 1.2));
+          acc.nearMe = true;
         }
       }
     }

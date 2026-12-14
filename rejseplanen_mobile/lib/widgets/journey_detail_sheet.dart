@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../models/departure.dart';
 import '../models/trip.dart';
@@ -333,7 +333,7 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
                                           Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                             decoration: BoxDecoration(
-                                              color: Colors.blueGrey.withOpacity(0.12),
+                                              color: Colors.blueGrey.withValues(alpha: 0.12),
                                               borderRadius: BorderRadius.circular(4),
                                             ),
                                             child: Text(

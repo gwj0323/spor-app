@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TransitBadgeInfo {
   final String display;
@@ -49,11 +49,11 @@ class TransitBadgeHelper {
     typeCode = typeCode.trim().toUpperCase();
 
     // 1. Detect S-tog lines
-    String cleanS = rawName
+    final String cleanS = rawName
         .replaceAll(RegExp(r'^(S-tog|S-Tog|S-train|S)\s*', caseSensitive: false), '')
         .trim()
         .toUpperCase();
-    bool isStog = typeCode.contains("S-TOG") ||
+    final bool isStog = typeCode.contains("S-TOG") ||
         typeCode == "S" ||
         (_stogColors.containsKey(cleanS) && cleanS.length <= 2);
 
@@ -82,7 +82,7 @@ class TransitBadgeHelper {
     // 2. Detect Metro lines
     final mMatch = RegExp(r'M([1-4])\b', caseSensitive: false).firstMatch(rawName);
     if (mMatch != null || typeCode.contains("MET") || typeCode.contains("METRO")) {
-      String mCode = mMatch != null ? "M${mMatch.group(1)!.toUpperCase()}" : "MET";
+      final String mCode = mMatch != null ? "M${mMatch.group(1)!.toUpperCase()}" : "MET";
       final pair = _metroColors[mCode] ?? ["#007D55", "#FFFFFF"];
       return TransitBadgeInfo(
         display: mCode,
@@ -95,7 +95,7 @@ class TransitBadgeHelper {
     }
 
     // 3. Detect Movia Bus lines
-    String cleanBus = rawName
+    final String cleanBus = rawName
         .replaceAll(RegExp(r'^(Bus|Bybus)\s*', caseSensitive: false), '')
         .trim()
         .toUpperCase();
@@ -129,23 +129,23 @@ class TransitBadgeHelper {
     // 4. Trains & Other
     final uName = rawName.toUpperCase();
     if (uName.startsWith("ICL") || typeCode.contains("ICL")) {
-      String num = rawName.replaceAll(RegExp(r'^(InterCityLyn|ICL)\s*', caseSensitive: false), '').trim();
-      String disp = num.isNotEmpty ? "ICL $num" : "ICL";
+      final String num = rawName.replaceAll(RegExp(r'^(InterCityLyn|ICL)\s*', caseSensitive: false), '').trim();
+      final String disp = num.isNotEmpty ? "ICL $num" : "ICL";
       return TransitBadgeInfo(display: disp, fullName: "InterCityLyn $disp", bg: _hexToColor("#8E001A"), fg: Colors.white, isSingle: false, category: "ICL");
     }
     if (uName.startsWith("IC") || typeCode.contains("IC")) {
-      String num = rawName.replaceAll(RegExp(r'^(InterCity|IC)\s*', caseSensitive: false), '').trim();
-      String disp = num.isNotEmpty ? "IC $num" : "IC";
+      final String num = rawName.replaceAll(RegExp(r'^(InterCity|IC)\s*', caseSensitive: false), '').trim();
+      final String disp = num.isNotEmpty ? "IC $num" : "IC";
       return TransitBadgeInfo(display: disp, fullName: "InterCity $disp", bg: _hexToColor("#C72027"), fg: Colors.white, isSingle: false, category: "IC");
     }
     if (uName.startsWith("REGIONAL") || uName.startsWith("RE") || typeCode.contains("RE")) {
-      String num = rawName.replaceAll(RegExp(r'^(Regionaltog|Regional|RE)\s*', caseSensitive: false), '').trim();
-      String disp = num.isNotEmpty ? "Re $num" : "Re";
+      final String num = rawName.replaceAll(RegExp(r'^(Regionaltog|Regional|RE)\s*', caseSensitive: false), '').trim();
+      final String disp = num.isNotEmpty ? "Re $num" : "Re";
       return TransitBadgeInfo(display: disp, fullName: "Regionaltog $disp", bg: _hexToColor("#005776"), fg: Colors.white, isSingle: false, category: "RE");
     }
     if (uName.contains("ØRESUND") || uName.startsWith("ØT") || uName.startsWith("OT")) {
-      String num = rawName.replaceAll(RegExp(r'^(Øresundstog|Oresundstag|ØT|OT)\s*', caseSensitive: false), '').trim();
-      String disp = num.isNotEmpty ? "ØT $num" : "ØT";
+      final String num = rawName.replaceAll(RegExp(r'^(Øresundstog|Oresundstag|ØT|OT)\s*', caseSensitive: false), '').trim();
+      final String disp = num.isNotEmpty ? "ØT $num" : "ØT";
       return TransitBadgeInfo(display: disp, fullName: "Øresundstog $disp", bg: _hexToColor("#005776"), fg: Colors.white, isSingle: false, category: "RE");
     }
     if (uName.contains("LETBANE") || typeCode.contains("LETBANE")) {
@@ -212,7 +212,7 @@ class TransitBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(info.isSingle ? 5.0 : 6.0),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 2,
             offset: const Offset(0, 1),
           ),

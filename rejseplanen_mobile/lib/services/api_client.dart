@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:intl/intl.dart';
 import '../config/app_config.dart';
 import '../models/station.dart';
 import '../models/departure.dart';
@@ -64,8 +63,8 @@ class RejseplanenApiClient {
     if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(dStr)) return dStr;
     final m = RegExp(r'^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$').firstMatch(dStr);
     if (m != null) {
-      String day = m.group(1)!.padLeft(2, '0');
-      String month = m.group(2)!.padLeft(2, '0');
+      final String day = m.group(1)!.padLeft(2, '0');
+      final String month = m.group(2)!.padLeft(2, '0');
       String year = m.group(3)!;
       if (year.length == 2) year = "20$year";
       return "$year-$month-$day";
@@ -81,8 +80,8 @@ class RejseplanenApiClient {
     try {
       final p1 = t1S.split(':').map(int.parse).toList();
       final p2 = t2S.split(':').map(int.parse).toList();
-      int m1 = p1[0] * 60 + p1[1];
-      int m2 = p2[0] * 60 + p2[1];
+      final int m1 = p1[0] * 60 + p1[1];
+      final int m2 = p2[0] * 60 + p2[1];
       int diff = m2 - m1;
       if (diff < -720) diff += 1440;
       if (diff > 720) diff -= 1440;
@@ -159,7 +158,7 @@ class RejseplanenApiClient {
         for (var item in rawItems) {
           final stop = item["StopLocation"] ?? item["CoordLocation"];
           if (stop != null && stop["id"] != null) {
-            String fullId = stop["id"].toString();
+            final String fullId = stop["id"].toString();
             _cacheStationId(query, fullId);
             if (stop["extId"] != null) {
               _cacheStationId(stop["extId"].toString(), fullId);
@@ -256,14 +255,14 @@ class RejseplanenApiClient {
       final resp = await _client.get(uri).timeout(const Duration(seconds: 7));
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
-        List<Station> results = [];
+        final List<Station> results = [];
         final rawItems = data["stopLocationOrCoordLocation"] as List? ?? [];
         for (var item in rawItems) {
           final stop = item["StopLocation"] ?? item["CoordLocation"];
           if (stop != null) {
-            String fullId = stop["id"]?.toString() ?? "";
-            String extId = stop["extId"]?.toString() ?? "";
-            String name = stop["name"]?.toString() ?? "";
+            final String fullId = stop["id"]?.toString() ?? "";
+            final String extId = stop["extId"]?.toString() ?? "";
+            final String name = stop["name"]?.toString() ?? "";
             if (fullId.isNotEmpty && extId.isNotEmpty) {
               _cacheStationId(extId, fullId);
             }
@@ -362,7 +361,7 @@ class RejseplanenApiClient {
       final resp = await _client.get(uri).timeout(const Duration(seconds: 7));
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
-        List<Station> results = [];
+        final List<Station> results = [];
         final rawItems = data["stopLocationOrCoordLocation"] as List? ?? [];
         for (var item in rawItems) {
           final stop = item["StopLocation"] ?? item["CoordLocation"];
@@ -371,8 +370,8 @@ class RejseplanenApiClient {
             if (distStr != null && RegExp(r'^\d+$').hasMatch(distStr)) {
               distStr = "$distStr m";
             }
-            double sLat = (stop["lat"] ?? stop["y"] ?? 0.0).toDouble();
-            double sLon = (stop["lon"] ?? stop["x"] ?? 0.0).toDouble();
+            final double sLat = (stop["lat"] ?? stop["y"] ?? 0.0).toDouble();
+            final double sLon = (stop["lon"] ?? stop["x"] ?? 0.0).toDouble();
             if (distStr == null && sLat != 0.0) {
               distStr = LocationService.formatDistance(lat, lon, sLat, sLon);
             }
@@ -462,12 +461,12 @@ class RejseplanenApiClient {
           rawDeps = board["Departure"] ?? board["departure"] ?? [];
         }
         final list = _ensureList(rawDeps);
-        List<Departure> departures = [];
+        final List<Departure> departures = [];
 
         for (var d in list) {
-          String schedTime = _formatTimeStr(d["time"]?.toString() ?? "");
-          String rtTime = _formatTimeStr(d["rtTime"]?.toString() ?? schedTime);
-          int delayMin = _parseTimeDiffMin(schedTime, rtTime);
+          final String schedTime = _formatTimeStr(d["time"]?.toString() ?? "");
+          final String rtTime = _formatTimeStr(d["rtTime"]?.toString() ?? schedTime);
+          final int delayMin = _parseTimeDiffMin(schedTime, rtTime);
 
           String status = "normal";
           if (d["cancelled"] == true || d["cancelled"] == "true" || d["cancelled"] == "1") {
@@ -479,7 +478,7 @@ class RejseplanenApiClient {
           }
 
           final prod = d["ProductAtStop"] ?? {};
-          String cat = prod["catOut"]?.toString() ?? d["type"]?.toString() ?? "TOG";
+          final String cat = prod["catOut"]?.toString() ?? d["type"]?.toString() ?? "TOG";
 
           String track = d["rtTrack"]?.toString() ?? d["track"]?.toString() ?? "";
           if (track.isEmpty && d["rtPlatform"] is Map) {
@@ -572,12 +571,12 @@ class RejseplanenApiClient {
           rawArrs = board["Arrival"] ?? board["arrival"] ?? [];
         }
         final list = _ensureList(rawArrs);
-        List<Departure> arrivals = [];
+        final List<Departure> arrivals = [];
 
         for (var a in list) {
-          String schedTime = _formatTimeStr(a["time"]?.toString() ?? "");
-          String rtTime = _formatTimeStr(a["rtTime"]?.toString() ?? schedTime);
-          int delayMin = _parseTimeDiffMin(schedTime, rtTime);
+          final String schedTime = _formatTimeStr(a["time"]?.toString() ?? "");
+          final String rtTime = _formatTimeStr(a["rtTime"]?.toString() ?? schedTime);
+          final int delayMin = _parseTimeDiffMin(schedTime, rtTime);
 
           String status = "normal";
           if (a["cancelled"] == true || a["cancelled"] == "true" || a["cancelled"] == "1") {
@@ -589,7 +588,7 @@ class RejseplanenApiClient {
           }
 
           final prod = a["ProductAtStop"] ?? {};
-          String cat = prod["catOut"]?.toString() ?? a["type"]?.toString() ?? "TOG";
+          final String cat = prod["catOut"]?.toString() ?? a["type"]?.toString() ?? "TOG";
 
           String track = a["rtTrack"]?.toString() ?? a["track"]?.toString() ?? "";
           if (track.isEmpty && a["rtPlatform"] is Map) {
@@ -693,26 +692,26 @@ class RejseplanenApiClient {
           rawTrips = tripList["Trip"] ?? tripList["trip"] ?? [];
         }
         final list = _ensureList(rawTrips);
-        List<TripProposal> trips = [];
+        final List<TripProposal> trips = [];
 
         int idx = 1;
         for (var t in list) {
           final legList = t["LegList"] ?? {};
           final legsRaw = _ensureList(legList["Leg"] ?? t["Leg"] ?? []);
-          List<TripLeg> parsedLegs = [];
+          final List<TripLeg> parsedLegs = [];
 
           Map<String, dynamic>? firstOrigin;
           Map<String, dynamic>? lastDest;
           int changesCount = 0;
 
           for (var leg in legsRaw) {
-            String legType = leg["type"]?.toString() ?? "TOG";
+            final String legType = leg["type"]?.toString() ?? "TOG";
             if (legType.toUpperCase() != "WALK") {
               changesCount++;
             }
 
             final prods = _ensureList(leg["Product"]);
-            String cat = prods.isNotEmpty && prods[0]["catOut"] != null
+            final String cat = prods.isNotEmpty && prods[0]["catOut"] != null
                 ? prods[0]["catOut"].toString()
                 : (leg["category"]?.toString() ?? legType);
 
@@ -769,9 +768,9 @@ class RejseplanenApiClient {
             ));
           }
 
-          String depTime = _formatTimeStr(firstOrigin?["time"]?.toString() ?? "00:00");
-          String arrTime = _formatTimeStr(lastDest?["time"]?.toString() ?? "00:00");
-          String depDate = firstOrigin?["date"]?.toString() ?? dateStr ?? "";
+          final String depTime = _formatTimeStr(firstOrigin?["time"]?.toString() ?? "00:00");
+          final String arrTime = _formatTimeStr(lastDest?["time"]?.toString() ?? "00:00");
+          final String depDate = firstOrigin?["date"]?.toString() ?? dateStr ?? "";
           int durationMin = _parseTimeDiffMin(depTime, arrTime);
 
           if (durationMin == 0 && t["duration"] != null) {
@@ -877,19 +876,19 @@ class RejseplanenApiClient {
             }
 
             final list = _ensureList(rawStops);
-            List<TripStop> stops = [];
+            final List<TripStop> stops = [];
             for (var s in list) {
               if (s is! Map) continue;
-              String stopName = s["name"]?.toString() ?? s["stop"]?.toString() ?? "";
+              final String stopName = s["name"]?.toString() ?? s["stop"]?.toString() ?? "";
               if (stopName.trim().isEmpty) continue;
 
-              String depT = _formatTimeStr(s["depTime"]?.toString() ?? s["time"]?.toString() ?? "");
-              String arrT = _formatTimeStr(s["arrTime"]?.toString() ?? "");
-              String bestTime = depT.isNotEmpty ? depT : arrT;
+              final String depT = _formatTimeStr(s["depTime"]?.toString() ?? s["time"]?.toString() ?? "");
+              final String arrT = _formatTimeStr(s["arrTime"]?.toString() ?? "");
+              final String bestTime = depT.isNotEmpty ? depT : arrT;
 
-              String rtDepT = _formatTimeStr(s["rtDepTime"]?.toString() ?? s["rtTime"]?.toString() ?? "");
-              String rtArrT = _formatTimeStr(s["rtArrTime"]?.toString() ?? "");
-              String bestRtTime = rtDepT.isNotEmpty ? rtDepT : (rtArrT.isNotEmpty ? rtArrT : bestTime);
+              final String rtDepT = _formatTimeStr(s["rtDepTime"]?.toString() ?? s["rtTime"]?.toString() ?? "");
+              final String rtArrT = _formatTimeStr(s["rtArrTime"]?.toString() ?? "");
+              final String bestRtTime = rtDepT.isNotEmpty ? rtDepT : (rtArrT.isNotEmpty ? rtArrT : bestTime);
 
               String track = s["rtTrack"]?.toString() ?? s["track"]?.toString() ?? "";
               if (track.isEmpty) {
