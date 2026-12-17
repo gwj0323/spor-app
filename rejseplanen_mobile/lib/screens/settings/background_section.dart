@@ -8,6 +8,7 @@ import '../../config/app_config.dart';
 import '../../i18n/translations.dart';
 import '../../services/notification_service.dart';
 import '../../state/favorites_store.dart';
+import '../../widgets/ios.dart';
 
 /// Settings group for background work: saved-route alerts and the widget.
 class BackgroundSection extends StatelessWidget {
@@ -21,52 +22,49 @@ class BackgroundSection extends StatelessWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     final isAndroid = !kIsWeb && Platform.isAndroid;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return SettingsGroup(
+      header: I18n.t(context, "settings_background_group"),
+      footer: [
+        I18n.t(context, "settings_route_alerts_desc"),
+        if (isAndroid) I18n.t(context, "settings_widget_desc"),
+      ].join("\n\n"),
       children: [
-        Text(
-          I18n.t(context, "settings_background_group"),
-          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
+        SwitchRow(
+          title: I18n.t(context, "settings_route_alerts"),
+          value: config.routeAlerts,
+          onChanged: config.hasApiKey
+              ? (v) async {
+                  if (v) await NotificationService().requestPermission();
+                  config.setRouteAlerts(v);
+                }
+              : null,
         ),
-        const SizedBox(height: 8),
-        Card(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              SwitchListTile(
-                secondary: Icon(Icons.notification_important_outlined, color: theme.colorScheme.primary),
-                title: Text(I18n.t(context, "settings_route_alerts")),
-                subtitle: Text(
-                  I18n.t(context, "settings_route_alerts_desc"),
-                  style: TextStyle(fontSize: 12, color: muted),
-                ),
-                isThreeLine: true,
-                value: config.routeAlerts,
-                onChanged: config.hasApiKey
-                    ? (v) async {
-                        if (v) await NotificationService().requestPermission();
-                        config.setRouteAlerts(v);
-                      }
-                    : null,
-              ),
-              if (isAndroid) ...[
-                const Divider(height: 1),
-                ListTile(
-                  leading: Icon(Icons.widgets_outlined, color: theme.colorScheme.primary),
-                  title: Text(I18n.t(context, "settings_widget_station")),
-                  subtitle: Text(
-                    "${favorites.widgetStation?.name ?? I18n.t(context, "settings_widget_none")}\n"
-                    "${I18n.t(context, "settings_widget_desc")}",
-                    style: TextStyle(fontSize: 12, color: muted),
-                  ),
-                  isThreeLine: true,
-                ),
-              ],
-            ],
+        GroupedRow(
+          title: Text(I18n.t(context, "reminder_test_btn"), style: TextStyle(color: theme.colorScheme.primary)),
+          onTap: () => _sendTest(context),
+        ),
+        if (isAndroid)
+          GroupedRow(
+            title: Text(I18n.t(context, "settings_widget_station")),
+            trailing: Text(
+              favorites.widgetStation?.name ?? I18n.t(context, "settings_widget_none"),
+              style: theme.textTheme.bodyLarge?.copyWith(color: muted),
+            ),
           ),
-        ),
       ],
     );
+  }
+
+  Future<void> _sendTest(BuildContext context) async {
+    final notifications = NotificationService();
+    final title = I18n.t(context, "reminder_test_title");
+    final body = I18n.t(context, "reminder_test_body");
+    final sent = I18n.t(context, "reminder_test_sent");
+    final denied = I18n.t(context, "reminder_perm_banner_title");
+    final messenger = ScaffoldMessenger.of(context);
+    var granted = await notifications.areNotificationsEnabled();
+    if (!granted) granted = await notifications.requestPermission();
+    if (granted) await notifications.showInstantNotification(id: 999, title: title, body: body);
+    messenger.showSnackBar(SnackBar(content: Text(granted ? sent : denied), duration: const Duration(seconds: 2)));
   }
 }

@@ -8,6 +8,7 @@ import '../i18n/translations.dart';
 import '../models/station.dart';
 import '../models/trip.dart';
 import 'api/hafas_parser.dart';
+import 'trip_reminders.dart';
 
 /// One phase of the live trip card: from [start] the card shows [leg].
 class OngoingStage {
@@ -224,105 +225,23 @@ class NotificationService {
     return h;
   }
 
-  static int _tripIdBase(TripProposal trip, {Station? origin, Station? destination}) {
-    final sig = StringBuffer()
-      ..write(trip.depTime)
-      ..write('|')
-      ..write(trip.arrTime);
-    if (origin != null) sig.write('|${origin.name}');
-    if (destination != null) sig.write('|${destination.name}');
-    return stableHash(sig.toString());
-  }
-
   // ---------------------------------------------------------------------------
   // Trip reminders
   // ---------------------------------------------------------------------------
 
-  Future<List<Map<String, dynamic>>> scheduleTripReminders({
-    required TripProposal trip,
-    required Station origin,
-    required Station destination,
-    bool enableDeparture = true,
-    int depAdvanceMinutes = 10,
-    bool enableTransfer = true,
-    bool enableArrival = true,
-    int arrAdvanceMinutes = 5,
-    String lang = 'en_US',
-  }) async {
+  /// Schedules [reminders] (see [TripReminders.plan]); those already due
+  /// are shown at once.
+  Future<void> scheduleReminders(List<PlannedReminder> reminders, {String lang = 'en_US'}) async {
+    if (reminders.isEmpty) return;
     await init(lang: lang);
-    await requestPermission();
-
-    final scheduled = <Map<String, dynamic>>[];
     final now = DateTime.now();
-    final idBase = _tripIdBase(trip, origin: origin, destination: destination);
-
-    Future<void> remind(String type, int id, DateTime? eventTime, Duration advance, String title, String body) async {
-      if (eventTime == null) return;
-      final at = eventTime.subtract(advance);
-      if (at.isAfter(now)) {
-        await _zoned(id, title, body, at, _reminderDetails(), type);
-        scheduled.add({'type': type, 'id': id, 'time': at, 'title': title, 'body': body});
-      } else if (eventTime.isAfter(now)) {
-        await showInstantNotification(id: id, title: title, body: body, payload: type);
-        scheduled.add({'type': '${type}_now', 'id': id, 'time': now, 'title': title, 'body': body});
+    for (final r in reminders) {
+      if (r.isDue(now)) {
+        await showInstantNotification(id: r.id, title: r.title, body: r.body, payload: r.kind.name);
+      } else {
+        await _zoned(r.id, r.title, r.body, r.at, _reminderDetails(), r.kind.name);
       }
     }
-
-    String track(TripStop s) =>
-        s.track.isNotEmpty && s.track != '-' ? I18n.tr('notif_track_suffix', lang, {'track': s.track}) : '';
-
-    if (enableDeparture && trip.legs.isNotEmpty) {
-      final firstRide = trip.legs.firstWhere((l) => !l.isWalk, orElse: () => trip.legs.first);
-      await remind(
-        'dep',
-        (idBase + 101) % 100000,
-        stopDateTime(trip.legs.first.origin, now),
-        Duration(minutes: depAdvanceMinutes),
-        I18n.tr('notif_dep_title', lang, {'line': firstRide.name}),
-        I18n.tr('notif_dep_body', lang, {
-          'time': trip.depTime,
-          'origin': origin.name,
-          'dest': destination.name,
-          'track': track(firstRide.origin),
-        }),
-      );
-    }
-
-    if (enableTransfer && trip.legs.length > 1) {
-      for (var i = 0; i < trip.legs.length - 1; i++) {
-        final current = trip.legs[i];
-        if (current.isWalk) continue;
-        final next = trip.legs.skip(i + 1).firstWhere((l) => !l.isWalk, orElse: () => trip.legs[i + 1]);
-        if (next.isWalk) continue; // only a final walk follows
-        await remind(
-          'transfer_$i',
-          (idBase + 200 + i) % 100000,
-          stopDateTime(current.destination, now),
-          const Duration(minutes: 5),
-          I18n.tr('notif_transfer_title', lang, {'station': current.destination.name}),
-          I18n.tr('notif_transfer_body', lang, {
-            'arrTime': current.destination.rtTime.isNotEmpty ? current.destination.rtTime : current.destination.time,
-            'station': current.destination.name,
-            'nextLine': next.name,
-            'nextTrack': track(next.origin),
-            'depTime': next.origin.time,
-          }),
-        );
-      }
-    }
-
-    if (enableArrival && trip.legs.isNotEmpty) {
-      await remind(
-        'arr',
-        (idBase + 301) % 100000,
-        stopDateTime(trip.legs.last.destination, now),
-        Duration(minutes: arrAdvanceMinutes),
-        I18n.tr('notif_arr_title', lang, {'station': destination.name}),
-        I18n.tr('notif_arr_body', lang, {'time': trip.arrTime, 'station': destination.name}),
-      );
-    }
-
-    return scheduled;
   }
 
   /// Schedules at an absolute time, preferring exact alarms and falling back
@@ -364,15 +283,12 @@ class NotificationService {
   }
 
   Future<void> cancelTripReminders(TripProposal trip, {Station? origin, Station? destination}) async {
-    try {
-      final idBase = _tripIdBase(trip, origin: origin, destination: destination);
-      await _plugin.cancel(id: (idBase + 101) % 100000);
-      await _plugin.cancel(id: (idBase + 301) % 100000);
-      for (var i = 0; i < trip.legs.length; i++) {
-        await _plugin.cancel(id: (idBase + 200 + i) % 100000);
+    for (final id in TripReminders.allIds(trip, origin: origin, destination: destination)) {
+      try {
+        await _plugin.cancel(id: id);
+      } catch (e) {
+        debugPrint('[NotificationService] Error cancelling reminder $id: $e');
       }
-    } catch (e) {
-      debugPrint('[NotificationService] Error cancelling reminders: $e');
     }
   }
 
@@ -434,7 +350,7 @@ class NotificationService {
         ? ' (${I18n.tr("trip_platform", lang)} ${leg.origin.track})'
         : '';
     final nextStop = leg?.destination.name ?? destination.name;
-    final title = '🚆 ${I18n.tr('notif_ongoing_title', lang, {'line': line + track, 'station': nextStop})}';
+    final title = I18n.tr('notif_ongoing_title', lang, {'line': line + track, 'station': nextStop});
     final arrive = leg == null
         ? trip.arrTime
         : (leg.destination.rtTime.isNotEmpty ? leg.destination.rtTime : leg.destination.time);

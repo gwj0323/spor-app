@@ -107,7 +107,7 @@ class CalendarService {
       }
 
       final buffer = StringBuffer();
-      buffer.writeln('${origin.name} ➔ ${destination.name}');
+      buffer.writeln('${origin.name} → ${destination.name}');
       buffer.writeln(
         '${I18n.tr("trip_duration", lang)}: ${trip.durationMin} min | ${trip.changes} ${I18n.tr("trip_changes", lang)}',
       );
@@ -120,11 +120,11 @@ class CalendarService {
             : '';
         if (leg.isWalk) {
           buffer.writeln(
-            '${i + 1}. [${I18n.tr("trip_walk", lang)}] ${leg.origin.name} ➔ ${leg.destination.name} (${leg.origin.time} - ${leg.destination.time})',
+            '${i + 1}. [${I18n.tr("trip_walk", lang)}] ${leg.origin.name} → ${leg.destination.name} (${leg.origin.time} - ${leg.destination.time})',
           );
         } else {
           buffer.writeln(
-            '${i + 1}. [${leg.name}] ${leg.origin.name}$legPlatform ➔ ${leg.destination.name} (${leg.origin.time} - ${leg.destination.time})',
+            '${i + 1}. [${leg.name}] ${leg.origin.name}$legPlatform → ${leg.destination.name} (${leg.origin.time} - ${leg.destination.time})',
           );
         }
         if (leg.notes.isNotEmpty) {
@@ -142,7 +142,7 @@ class CalendarService {
       final firstLegName = trip.legs.isNotEmpty ? trip.legs.first.name : '';
 
       final String eventTitle =
-          'Spor: ${origin.name} ➔ ${destination.name}${firstLegName.isNotEmpty ? ' [$firstLegName]' : ''}';
+          'Spor: ${origin.name} → ${destination.name}${firstLegName.isNotEmpty ? ' [$firstLegName]' : ''}';
 
       final event = Event(
         title: eventTitle,

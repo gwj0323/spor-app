@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../config/app_config.dart';
 import '../i18n/translations.dart';
 import '../state/navigation_controller.dart';
+import '../theme/app_theme.dart';
 import 'trip_screen.dart';
 import 'board_screen.dart';
 import 'favorites_screen.dart';
@@ -37,7 +38,7 @@ class _MainNavigationState extends State<MainNavigation> with SingleTickerProvid
     super.initState();
     _nav = context.read<NavigationController>();
     _nav.addListener(_onExternalTabChange);
-    _dropletController = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+    _dropletController = AnimationController(vsync: this, duration: const Duration(milliseconds: 320));
   }
 
   @override
@@ -94,197 +95,155 @@ class _MainNavigationState extends State<MainNavigation> with SingleTickerProvid
       },
       child: Scaffold(
         extendBody: isLiquidGlass,
-        body: IndexedStack(index: _currentIndex, children: _screens),
+        body: _TabStack(index: _currentIndex, children: _screens),
         bottomNavigationBar: isLiquidGlass ? _buildLiquidGlassBar(context) : _buildMaterial3Bar(context),
       ),
     );
   }
 
+  static const _tabs = [
+    (icon: Icons.map_outlined, activeIcon: Icons.map_rounded, label: "nav_trip"),
+    (icon: Icons.schedule_outlined, activeIcon: Icons.schedule_rounded, label: "nav_board"),
+    (icon: Icons.star_border_rounded, activeIcon: Icons.star_rounded, label: "nav_favorites"),
+  ];
+
   Widget _buildMaterial3Bar(BuildContext context) {
-    return NavigationBar(
-      selectedIndex: _currentIndex,
-      onDestinationSelected: _selectTab,
-      destinations: [
-        NavigationDestination(
-          icon: const Icon(Icons.directions_transit_outlined),
-          selectedIcon: const Icon(Icons.directions_transit),
-          label: I18n.t(context, "nav_trip"),
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.departure_board_outlined),
-          selectedIcon: const Icon(Icons.departure_board),
-          label: I18n.t(context, "nav_board"),
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.star_outline),
-          selectedIcon: const Icon(Icons.star),
-          label: I18n.t(context, "nav_favorites"),
-        ),
-      ],
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: IosColors.of(context).separator, width: 0.5)),
+      ),
+      child: NavigationBar(
+        height: 64,
+        selectedIndex: _currentIndex,
+        onDestinationSelected: _selectTab,
+        destinations: [
+          for (final t in _tabs)
+            NavigationDestination(
+              icon: Icon(t.icon),
+              selectedIcon: Icon(t.activeIcon),
+              label: I18n.t(context, t.label),
+            ),
+        ],
+      ),
     );
   }
 
+  /// Floating tab bar in the style of iOS 26/27: one capsule of frosted
+  /// material over the content, a soft lens behind the selected tab,
+  /// tinted selected item and plain label-coloured others.
   Widget _buildLiquidGlassBar(BuildContext context) {
     final theme = Theme.of(context);
+    final ios = IosColors.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final primaryColor = theme.colorScheme.primary;
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
+    final tint = theme.colorScheme.primary;
+    final bottomInset = MediaQuery.of(context).padding.bottom;
 
-    final navItems = [
-      (
-        icon: Icons.directions_transit_outlined,
-        activeIcon: Icons.directions_transit,
-        label: I18n.t(context, "nav_trip"),
-      ),
-      (icon: Icons.departure_board_outlined, activeIcon: Icons.departure_board, label: I18n.t(context, "nav_board")),
-      (icon: Icons.star_outline, activeIcon: Icons.star, label: I18n.t(context, "nav_favorites")),
-    ];
-
-    const double barHeight = 64.0;
-    const double pillRadius = 32.0;
-    const double innerHorizontalPad = 5.0;
+    const double barHeight = 62;
+    const double inset = 4;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(18, 0, 18, bottomPadding > 0 ? bottomPadding + 6 : 16),
-      child: Container(
-        height: barHeight,
+      padding: EdgeInsets.fromLTRB(20, 0, 20, bottomInset > 0 ? math.max(bottomInset - 12, 10) : 12),
+      child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(pillRadius),
+          borderRadius: BorderRadius.circular(barHeight / 2),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.08),
-              blurRadius: 20,
-              offset: Offset.zero,
-              blurStyle: BlurStyle.outer,
+              color: Colors.black.withValues(alpha: isDark ? 0.40 : 0.10),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(pillRadius),
+          borderRadius: BorderRadius.circular(barHeight / 2),
           child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0, tileMode: TileMode.clamp),
+            // Blur plus a saturation boost, as the system material does, so
+            // colours under the bar stay alive instead of turning grey.
+            filter: ui.ImageFilter.compose(outer: _saturate(1.8), inner: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12)),
             child: CustomPaint(
-              painter: LiquidGlassShellPainter(radius: pillRadius, isDark: isDark, isForeground: false),
-              foregroundPainter: LiquidGlassShellPainter(radius: pillRadius, isDark: isDark, isForeground: true),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final totalWidth = constraints.maxWidth - innerHorizontalPad * 2;
-                  final tabWidth = totalWidth / navItems.length;
+              painter: _GlassPainter(isDark: isDark),
+              child: SizedBox(
+                height: barHeight,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = constraints.maxWidth - inset * 2;
+                    final tabWidth = width / _tabs.length;
+                    double indexAt(double dx) =>
+                        ((dx - inset).clamp(0.0, width) / tabWidth - 0.5).clamp(0.0, _tabs.length - 1.0);
 
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onHorizontalDragStart: (details) {
-                      _dropletController.stop();
-                      final localX = (details.localPosition.dx - innerHorizontalPad).clamp(0.0, totalWidth);
-                      setState(() {
-                        _dragIndex = (localX / tabWidth - 0.5).clamp(0.0, (navItems.length - 1).toDouble());
-                      });
-                    },
-                    onHorizontalDragUpdate: (details) {
-                      final localX = (details.localPosition.dx - innerHorizontalPad).clamp(0.0, totalWidth);
-                      final newDragIdx = (localX / tabWidth - 0.5).clamp(0.0, (navItems.length - 1).toDouble());
-                      final nearestTab = newDragIdx.round();
-                      if (nearestTab != _currentIndex) {
-                        HapticFeedback.selectionClick();
-                        _currentIndex = nearestTab;
-                      }
-                      setState(() {
-                        _dragIndex = newDragIdx;
-                      });
-                    },
-                    onHorizontalDragEnd: (_) {
-                      final target = (_dragIndex ?? _currentIndex.toDouble()).round();
-                      setState(() {
-                        _fromIndex = _dragIndex ?? _currentIndex.toDouble();
-                        _toIndex = target.toDouble();
-                        _currentIndex = target;
-                        _dragIndex = null;
-                      });
-                      _dropletController.forward(from: 0.0);
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: innerHorizontalPad),
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onHorizontalDragStart: (d) {
+                        _dropletController.stop();
+                        setState(() => _dragIndex = indexAt(d.localPosition.dx));
+                      },
+                      onHorizontalDragUpdate: (d) {
+                        final idx = indexAt(d.localPosition.dx);
+                        if (idx.round() != _currentIndex) {
+                          HapticFeedback.selectionClick();
+                          _currentIndex = idx.round();
+                        }
+                        setState(() => _dragIndex = idx);
+                      },
+                      onHorizontalDragEnd: (_) {
+                        final from = _dragIndex ?? _currentIndex.toDouble();
+                        setState(() {
+                          _fromIndex = from;
+                          _toIndex = from.roundToDouble();
+                          _currentIndex = from.round();
+                          _dragIndex = null;
+                        });
+                        _dropletController.forward(from: 0.0);
+                      },
                       child: AnimatedBuilder(
                         animation: _dropletController,
                         builder: (context, _) {
-                          final animIdx = _currentAnimatedIndex;
-                          final rawProgress = _dropletController.isAnimating ? _dropletController.value : 0.0;
-                          final stretchWave = math.sin(rawProgress * math.pi);
-                          final scaleX = 1.0 + 0.08 * stretchWave;
-                          final scaleY = 1.0 - 0.03 * stretchWave;
-
-                          final dropletLeft = (animIdx * tabWidth).clamp(0.0, totalWidth - tabWidth);
-
+                          final pos = _currentAnimatedIndex;
+                          // The lens grows a little while it is being dragged.
+                          final lift = _dragIndex != null ? 1.06 : 1.0;
                           return Stack(
-                            alignment: Alignment.centerLeft,
                             children: [
-                              // 1. Sliding Frosted Pill Indicator (clean uniform iOS 26 style)
                               Positioned(
-                                left: dropletLeft,
-                                top: 5,
-                                bottom: 5,
+                                left: inset + pos * tabWidth,
+                                top: inset,
+                                bottom: inset,
                                 width: tabWidth,
-                                child: Transform(
-                                  alignment: Alignment.center,
-                                  transform: Matrix4.diagonal3Values(scaleX, scaleY, 1.0),
-                                  child: CustomPaint(
-                                    painter: LiquidDropletLensPainter(isDark: isDark, primaryColor: primaryColor),
+                                child: Transform.scale(
+                                  scale: lift,
+                                  child: DecoratedBox(
+                                    decoration: ShapeDecoration(
+                                      shape: const StadiumBorder(),
+                                      color: isDark
+                                          ? Colors.white.withValues(alpha: 0.12)
+                                          : Colors.black.withValues(alpha: 0.06),
+                                    ),
                                   ),
                                 ),
                               ),
-
-                              // 2. Interactive Tab Icons & Labels
-                              Row(
-                                children: List.generate(navItems.length, (idx) {
-                                  final item = navItems[idx];
-                                  final proximity = (1.0 - (animIdx - idx).abs()).clamp(0.0, 1.0);
-
-                                  final inactiveColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-                                  final itemColor = Color.lerp(inactiveColor, primaryColor, proximity)!;
-
-                                  return Expanded(
-                                    child: GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      onTap: () => _selectTab(idx),
-                                      child: SizedBox(
-                                        height: barHeight,
-                                        child: Column(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Transform.scale(
-                                              scale: 1.0 + 0.06 * proximity,
-                                              child: Icon(
-                                                proximity > 0.5 ? item.activeIcon : item.icon,
-                                                size: 22,
-                                                color: itemColor,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 3),
-                                            Text(
-                                              item.label,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 10.5,
-                                                fontWeight: proximity > 0.5 ? FontWeight.w600 : FontWeight.w500,
-                                                color: itemColor,
-                                                letterSpacing: 0.1,
-                                              ),
-                                            ),
-                                          ],
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: inset),
+                                child: Row(
+                                  children: [
+                                    for (var i = 0; i < _tabs.length; i++)
+                                      Expanded(
+                                        child: _TabItem(
+                                          icon: (1 - (pos - i).abs()) > 0.5 ? _tabs[i].activeIcon : _tabs[i].icon,
+                                          label: I18n.t(context, _tabs[i].label),
+                                          color: Color.lerp(ios.label, tint, (1 - (pos - i).abs()).clamp(0.0, 1.0))!,
+                                          selected: i == _currentIndex,
+                                          onTap: () => _selectTab(i),
                                         ),
                                       ),
-                                    ),
-                                  );
-                                }),
+                                  ],
+                                ),
                               ),
                             ],
                           );
                         },
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -292,110 +251,191 @@ class _MainNavigationState extends State<MainNavigation> with SingleTickerProvid
       ),
     );
   }
+
+  static ui.ColorFilter _saturate(double s) {
+    const r = 0.2126, g = 0.7152, b = 0.0722;
+    return ui.ColorFilter.matrix([
+      r * (1 - s) + s, g * (1 - s), b * (1 - s), 0, 0, //
+      r * (1 - s), g * (1 - s) + s, b * (1 - s), 0, 0, //
+      r * (1 - s), g * (1 - s), b * (1 - s) + s, 0, 0, //
+      0, 0, 0, 1, 0,
+    ]);
+  }
 }
 
-/// Renders the outer capsule's uniform frosted glass fill and 0.8px hairline rim
-class LiquidGlassShellPainter extends CustomPainter {
-  final double radius;
-  final bool isDark;
-  final bool isForeground;
+class _TabItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
 
-  LiquidGlassShellPainter({required this.radius, required this.isDark, required this.isForeground});
+  const _TabItem({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 24, color: color),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: color, letterSpacing: 0.1),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The bar's material: a luminous fill that keeps labels legible over any
+/// content, a slightly darker rim and a bright specular line along the top
+/// edge (the iOS 27 refinement of Liquid Glass).
+class _GlassPainter extends CustomPainter {
+  final bool isDark;
+
+  _GlassPainter({required this.isDark});
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
+    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(size.height / 2));
 
-    if (!isForeground) {
-      // High-transparency uniform vertical frosted glass surface
-      final fillPaint = Paint()
-        ..style = PaintingStyle.fill
-        ..shader = ui.Gradient.linear(
-          rect.topCenter,
-          rect.bottomCenter,
-          isDark
-              ? [const Color(0xFF1E222D).withValues(alpha: 0.28), const Color(0xFF141720).withValues(alpha: 0.36)]
-              : [Colors.white.withValues(alpha: 0.36), const Color(0xFFF8FAFC).withValues(alpha: 0.28)],
-        );
-      canvas.drawRRect(rrect, fillPaint);
-      return;
+    canvas.drawRRect(
+      rrect,
+      Paint()..color = isDark ? const Color(0xFF1C1C1E).withValues(alpha: 0.72) : Colors.white.withValues(alpha: 0.72),
+    );
+
+    // Darkened edge.
+    canvas.drawRRect(
+      rrect.deflate(0.25),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.5
+        ..color = isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.10),
+    );
+
+    // Specular highlight, strongest at the top and fading down the sides.
+    canvas.drawRRect(
+      rrect.deflate(1),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..shader = ui.Gradient.linear(rect.topCenter, rect.center, [
+          Colors.white.withValues(alpha: isDark ? 0.22 : 0.9),
+          Colors.white.withValues(alpha: 0),
+        ]),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _GlassPainter oldDelegate) => oldDelegate.isDark != isDark;
+}
+
+/// Keeps every tab alive like an IndexedStack, and moves between them the
+/// way iOS moves between related views: the new tab fades in while sliding a
+/// short way in from the side of its button, on an ease-out curve, and the
+/// old one fades away a little faster.
+class _TabStack extends StatefulWidget {
+  final int index;
+  final List<Widget> children;
+
+  const _TabStack({required this.index, required this.children});
+
+  @override
+  State<_TabStack> createState() => _TabStackState();
+}
+
+class _TabStackState extends State<_TabStack> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 340),
+    value: 1,
+  );
+  late final Animation<double> _in = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
+  late final Animation<double> _out = CurvedAnimation(
+    parent: _controller,
+    curve: const Interval(0, 0.55, curve: Curves.easeInCubic),
+  );
+  int? _previous;
+  int _direction = 1;
+
+  @override
+  void didUpdateWidget(_TabStack old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index) {
+      _previous = old.index;
+      _direction = widget.index > old.index ? 1 : -1;
+      _controller.forward(from: 0).whenCompleteOrCancel(() {
+        if (mounted) setState(() => _previous = null);
+      });
     }
-
-    // Subtle 0.8px hairline specular border (top-to-bottom vertical light falloff)
-    final rimPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8
-      ..shader = ui.Gradient.linear(
-        rect.topCenter,
-        rect.bottomCenter,
-        isDark
-            ? [
-                Colors.white.withValues(alpha: 0.24),
-                Colors.white.withValues(alpha: 0.06),
-                Colors.white.withValues(alpha: 0.12),
-              ]
-            : [
-                Colors.white.withValues(alpha: 0.85),
-                Colors.black.withValues(alpha: 0.05),
-                Colors.black.withValues(alpha: 0.08),
-              ],
-        const [0.0, 0.5, 1.0],
-      );
-    canvas.drawRRect(rrect.deflate(0.4), rimPaint);
   }
 
   @override
-  bool shouldRepaint(covariant LiquidGlassShellPainter oldDelegate) =>
-      oldDelegate.isDark != isDark || oldDelegate.radius != radius || oldDelegate.isForeground != isForeground;
-}
-
-/// Renders the clean, uniform frosted capsule behind the active tab (no plastic dome blob)
-class LiquidDropletLensPainter extends CustomPainter {
-  final bool isDark;
-  final Color primaryColor;
-
-  LiquidDropletLensPainter({required this.isDark, required this.primaryColor});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final radius = size.height / 2;
-    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
-
-    // 1. Clean, uniform translucent pill fill (subtle vertical glass gradient)
-    final bodyPaint = Paint()
-      ..style = PaintingStyle.fill
-      ..shader = ui.Gradient.linear(
-        rect.topCenter,
-        rect.bottomCenter,
-        isDark
-            ? [Colors.white.withValues(alpha: 0.12), Colors.white.withValues(alpha: 0.06)]
-            : [Colors.white.withValues(alpha: 0.55), Colors.white.withValues(alpha: 0.38)],
-      );
-    canvas.drawRRect(rrect, bodyPaint);
-
-    // 2. Very subtle primary color ambient tint
-    final tintPaint = Paint()
-      ..style = PaintingStyle.fill
-      ..color = primaryColor.withValues(alpha: isDark ? 0.10 : 0.08);
-    canvas.drawRRect(rrect, tintPaint);
-
-    // 3. Delicate 0.8px hairline rim on the active pill
-    final rimPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8
-      ..shader = ui.Gradient.linear(
-        rect.topCenter,
-        rect.bottomCenter,
-        isDark
-            ? [Colors.white.withValues(alpha: 0.24), Colors.white.withValues(alpha: 0.05)]
-            : [Colors.white.withValues(alpha: 0.90), Colors.black.withValues(alpha: 0.04)],
-      );
-    canvas.drawRRect(rrect.deflate(0.4), rimPaint);
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
-  bool shouldRepaint(covariant LiquidDropletLensPainter oldDelegate) =>
-      oldDelegate.isDark != isDark || oldDelegate.primaryColor != primaryColor;
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    return Stack(
+      fit: StackFit.expand,
+      children: [for (var i = 0; i < widget.children.length; i++) _layer(i, reduceMotion)],
+    );
+  }
+
+  Widget _layer(int i, bool reduceMotion) {
+    final current = i == widget.index;
+    final leaving = i == _previous && _controller.isAnimating;
+    final Animation<double> opacity;
+    final Animation<Offset> offset;
+    if (reduceMotion || (!current && !leaving)) {
+      opacity = kAlwaysCompleteAnimation;
+      offset = const AlwaysStoppedAnimation(Offset.zero);
+    } else if (current) {
+      opacity = _in;
+      offset = Tween(begin: Offset(0.05 * _direction, 0), end: Offset.zero).animate(_in);
+    } else {
+      opacity = ReverseAnimation(_out);
+      offset = Tween(begin: Offset.zero, end: Offset(-0.03 * _direction, 0)).animate(_out);
+    }
+    // The same widget structure for every state keeps each tab's state.
+    return KeyedSubtree(
+      key: ValueKey(i),
+      child: Offstage(
+        offstage: !current && !leaving,
+        child: TickerMode(
+          enabled: current || leaving,
+          child: IgnorePointer(
+            ignoring: !current,
+            child: FadeTransition(
+              opacity: opacity,
+              child: SlideTransition(position: offset, child: widget.children[i]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

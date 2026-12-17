@@ -11,6 +11,8 @@ import 'api_client.dart';
 import 'home_widget_service.dart';
 import 'notification_service.dart';
 import 'route_alerts.dart';
+import 'trip_reminders.dart';
+import '../state/trip_alerts_store.dart';
 
 /// Entry point the OS calls for background work. Must be top level.
 @pragma('vm:entry-point')
@@ -27,9 +29,9 @@ void backgroundDispatcher() {
 }
 
 /// Periodic background work, about every 30 minutes (Android) or when iOS
-/// allows: refresh the home-screen widget and check saved routes for
-/// cancellations and big delays. Does nothing, and calls no API, when
-/// neither feature is in use.
+/// allows: refresh the home-screen widget, keep trip reminders in step with
+/// delays, and check saved routes for cancellations and big delays. Calls
+/// no API when none of these is in use.
 class BackgroundRefresh {
   /// Also listed under BGTaskSchedulerPermittedIdentifiers in ios/Runner/Info.plist.
   static const String taskId = 'com.spor.mobile.refresh';
@@ -77,6 +79,14 @@ class BackgroundRefresh {
     if (station != null && await HomeWidgetService.hasWidgets()) {
       final res = await client.getDepartureBoard(station.id);
       if (!res.hasFailure) await HomeWidgetService.update(station, res.data, lang);
+    }
+
+    // Move trip reminders when a ride is late, and warn about cancellations.
+    final alerts = TripAlertsStore();
+    await alerts.load();
+    if (alerts.trackedTrips.isNotEmpty) {
+      await NotificationService().init(lang: lang);
+      await alerts.refresh((t) => TripReminders.searchAgain(client, t.trip, t.origin, t.destination), lang);
     }
 
     final hour = DateTime.now().hour;

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../i18n/translations.dart';
+import '../theme/app_theme.dart';
 import '../models/station.dart';
 import '../state/favorites_store.dart';
 import 'station_picker.dart';
@@ -18,12 +19,12 @@ class HomeWorkBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final favorites = context.watch<FavoritesStore>();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
       child: Row(
         children: [
           Expanded(
             child: _PlaceButton(
-              icon: Icons.home_outlined,
+              icon: Icons.home_rounded,
               label: I18n.t(context, "hw_home"),
               station: favorites.home,
               pickTitle: I18n.t(context, "hw_pick_home"),
@@ -31,10 +32,10 @@ class HomeWorkBar extends StatelessWidget {
               onGo: onGo,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Expanded(
             child: _PlaceButton(
-              icon: Icons.work_outline,
+              icon: Icons.work_rounded,
               label: I18n.t(context, "hw_work"),
               station: favorites.work,
               pickTitle: I18n.t(context, "hw_pick_work"),
@@ -74,37 +75,38 @@ class _PlaceButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final ios = IosColors.of(context);
     final current = station;
     return Semantics(
       button: true,
       hint: I18n.t(context, "hw_long_press_hint"),
       child: Material(
-        color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(14),
+        color: ios.secondaryGroupedBackground,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
           onTap: () async {
             final target = current ?? await _pick(context);
             if (target != null) onGo(target);
           },
           onLongPress: () => _pick(context),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
             child: Row(
               children: [
-                Icon(icon, color: theme.colorScheme.onSecondaryContainer),
+                Icon(icon, size: 22, color: theme.colorScheme.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        label,
-                        style: TextStyle(fontWeight: FontWeight.bold, color: theme.colorScheme.onSecondaryContainer),
-                      ),
+                      Text(label, style: theme.textTheme.titleSmall),
                       Text(
                         current?.name ?? I18n.t(context, "hw_tap_to_set"),
-                        style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: current == null ? theme.colorScheme.primary : ios.secondaryLabel,
+                        ),
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
