@@ -447,4 +447,10 @@ const Map<String, String> daDK = {
   "settings_widget_desc": "Tryk længe på hjemmeskærmen for at tilføje Spor-widgetten.",
   "board_late": "{min} min forsinket",
   "home_saved_routes": "Gemte ruter",
+  "settings_cat_appearance": "Udseende",
+  "settings_cat_notifications": "Notifikationer og widget",
+  "settings_cat_data": "Data og API-nøgle",
+  "settings_route_alerts_on": "Rutevarsler til",
+  "settings_route_alerts_off": "Rutevarsler fra",
+  "trip_leaves_in": "Afgår om {min} min",
 };

@@ -443,4 +443,10 @@ const Map<String, String> zhCN = {
   "reminder_all_sent": "提醒已发完",
   "board_late": "晚 {min} 分钟",
   "home_saved_routes": "收藏的路线",
+  "settings_cat_appearance": "外观",
+  "settings_cat_notifications": "通知与小组件",
+  "settings_cat_data": "数据与 API 密钥",
+  "settings_route_alerts_on": "路线异常通知已开启",
+  "settings_route_alerts_off": "路线异常通知已关闭",
+  "trip_leaves_in": "{min} 分钟后出发",
 };

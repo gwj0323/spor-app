@@ -193,6 +193,12 @@ void main() {
     navKey.currentState!.pop();
     unawaited(navKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())));
     await shot('9_settings');
+    unawaited(navKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => const AppearanceSettingsPage())));
+    await shot('9b_appearance');
+    navKey.currentState!.pop();
+    unawaited(navKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => const ApiSettingsPage())));
+    await shot('9c_api');
+    navKey.currentState!.pop();
     navKey.currentState!.pop();
     nav.select(AppTab.trip);
     await settle();

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../config/app_config.dart';
 import '../services/api_client.dart';
 import '../i18n/translations.dart';
+import '../state/habits_store.dart';
 import 'settings/about_section.dart';
 import 'settings/smart_learning_section.dart';
 import 'settings/background_section.dart';
@@ -11,21 +12,154 @@ import '../theme/app_theme.dart';
 import '../theme/status_palette.dart';
 import '../widgets/ios.dart';
 
-class SettingsScreen extends StatefulWidget {
+/// Settings home: one row per category, each with an icon and a summary of
+/// its current values, like the Android Settings app.
+class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
+  static Future<void> open(BuildContext context, Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  Widget build(BuildContext context) {
+    final config = context.watch<AppConfig>();
+    final habits = context.watch<HabitsStore>().smartService;
+    String themeName() => I18n.t(context, switch (config.themeMode) {
+      ThemeMode.light => "theme_light",
+      ThemeMode.dark => "theme_dark",
+      _ => "theme_auto",
+    });
+    String langName() => switch (config.language) {
+      "zh_CN" => "简体中文",
+      "en_US" => "English",
+      "da_DK" => "Dansk",
+      _ => I18n.t(context, "lang_system"),
+    };
+
+    return Scaffold(
+      appBar: AppBar(title: Text(I18n.t(context, "settings_title"))),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
+        children: [
+          GroupedSection(
+            separatorIndent: 72,
+            children: [
+              _CategoryRow(
+                icon: Icons.palette_outlined,
+                color: const Color(0xFF6750A4),
+                title: I18n.t(context, "settings_cat_appearance"),
+                summary: "${themeName()} · ${langName()}",
+                onTap: () => open(context, const AppearanceSettingsPage()),
+              ),
+              _CategoryRow(
+                icon: Icons.notifications_outlined,
+                color: const Color(0xFFE65100),
+                title: I18n.t(context, "settings_cat_notifications"),
+                summary: I18n.t(context, config.routeAlerts ? "settings_route_alerts_on" : "settings_route_alerts_off"),
+                onTap: () => open(context, const NotificationSettingsPage()),
+              ),
+              _CategoryRow(
+                icon: Icons.key_outlined,
+                color: const Color(0xFF007D55),
+                title: I18n.t(context, "settings_cat_data"),
+                summary: I18n.t(context, config.hasApiKey ? "settings_api_status_saved" : "settings_api_status_none"),
+                onTap: () => open(context, const ApiSettingsPage()),
+              ),
+              _CategoryRow(
+                icon: Icons.sort_rounded,
+                color: const Color(0xFF005776),
+                title: I18n.t(context, "settings_ml_group"),
+                summary: I18n.t(context, "settings_ml_stats", {
+                  "samples": "${habits.learnedSamplesCount}",
+                  "events": "${habits.commuteHistoryCount}",
+                }),
+                onTap: () =>
+                    open(context, const _SimplePage(titleKey: "settings_ml_group", child: SmartLearningSection())),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          GroupedSection(
+            separatorIndent: 72,
+            children: [
+              _CategoryRow(
+                icon: Icons.info_outline_rounded,
+                color: const Color(0xFF5F6368),
+                title: I18n.t(context, "settings_about_group"),
+                summary: I18n.t(context, "settings_about_desc"),
+                onTap: () => open(context, const _SimplePage(titleKey: "settings_about_group", child: AboutSection())),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
-  late TextEditingController _keyCtrl;
-  late TextEditingController _urlCtrl;
-  late TextEditingController _hexCtrl;
-  bool _obscureKey = true;
-  bool _testing = false;
-  String? _testResult;
-  bool? _testSuccess;
+/// A category on the settings home: a white icon on a coloured circle,
+/// the name and a one-line summary.
+class _CategoryRow extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String summary;
+  final VoidCallback onTap;
+
+  const _CategoryRow({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.summary,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GroupedRow(
+      leading: RowIcon(icon, color: Colors.white, background: color),
+      title: Text(title),
+      subtitle: Text(summary, maxLines: 1),
+      onTap: onTap,
+    );
+  }
+}
+
+/// A sub-page holding one existing settings section.
+class _SimplePage extends StatelessWidget {
+  final String titleKey;
+  final Widget child;
+
+  const _SimplePage({required this.titleKey, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(I18n.t(context, titleKey))),
+      body: ListView(padding: const EdgeInsets.fromLTRB(0, 8, 0, 32), children: [child]),
+    );
+  }
+}
+
+/// Notifications: route alerts, the test notification and the widget.
+class NotificationSettingsPage extends StatelessWidget {
+  const NotificationSettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const _SimplePage(titleKey: "settings_cat_notifications", child: BackgroundSection());
+}
+
+/// Appearance: language, dark mode, navigation bar and accent colour.
+class AppearanceSettingsPage extends StatefulWidget {
+  const AppearanceSettingsPage({super.key});
+
+  @override
+  State<AppearanceSettingsPage> createState() => _AppearanceSettingsPageState();
+}
+
+class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
+  late final TextEditingController _hexCtrl;
 
   static const List<Map<String, dynamic>> _presetColors = [
     {"nameKey": "accent_preset_red", "hex": "#C72027", "color": Color(0xFFC72027)},
@@ -40,62 +174,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
-    final config = Provider.of<AppConfig>(context, listen: false);
-    _keyCtrl = TextEditingController(text: config.apiKey);
-    _urlCtrl = TextEditingController(text: config.baseUrl);
+    final config = context.read<AppConfig>();
     _hexCtrl = TextEditingController(text: config.isSystemAccentColor ? "#C72027" : config.accentColor);
   }
 
   @override
   void dispose() {
-    _keyCtrl.dispose();
-    _urlCtrl.dispose();
     _hexCtrl.dispose();
     super.dispose();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final config = Provider.of<AppConfig>(context);
-    if (_keyCtrl.text.isEmpty && config.apiKey.isNotEmpty) {
-      _keyCtrl.text = config.apiKey;
-    }
-    if (_urlCtrl.text.isEmpty && config.baseUrl.isNotEmpty) {
-      _urlCtrl.text = config.baseUrl;
-    }
-  }
-
-  Future<void> _testConnection() async {
-    setState(() {
-      _testing = true;
-      _testResult = null;
-      _testSuccess = null;
-    });
-
-    final config = Provider.of<AppConfig>(context, listen: false);
-    final client = context.read<RejseplanenApiClient>();
-    final res = await client.testConnection(apiKey: _keyCtrl.text, baseUrl: _urlCtrl.text);
-
-    if (mounted) {
-      final success = res.success;
-      final message = success
-          ? (res.sampleName != null
-                ? I18n.t(context, "conn_test_success", {"sample": res.sampleName!})
-                : I18n.t(context, "conn_ok"))
-          : I18n.t(context, "conn_test_failed", {
-              "reason": I18n.t(context, res.failure?.messageKey ?? "api_err_network"),
-            });
-      setState(() {
-        _testing = false;
-        _testSuccess = success;
-        _testResult = message;
-      });
-      if (success) {
-        unawaited(config.setApiKey(_keyCtrl.text));
-        config.setBaseUrl(_urlCtrl.text);
-      }
-    }
   }
 
   void _applyHex(AppConfig config) {
@@ -113,15 +199,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final theme = Theme.of(context);
     final ios = IosColors.of(context);
     final config = Provider.of<AppConfig>(context);
-    final palette = StatusPalette.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(I18n.t(context, "settings_title"))),
+      appBar: AppBar(title: Text(I18n.t(context, "settings_cat_appearance"))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(0, 8, 0, 60),
+        padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
         children: [
           SettingsGroup(
-            header: I18n.t(context, "settings_appearance_group"),
             children: [
               MenuRow<String>(
                 title: I18n.t(context, "settings_lang_label"),
@@ -240,11 +324,87 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ],
           ),
+        ],
+      ),
+    );
+  }
+}
 
-          const BackgroundSection(),
-          const SmartLearningSection(),
-          const AboutSection(),
+/// Data source: the Rejseplanen API key and address, and sample data.
+class ApiSettingsPage extends StatefulWidget {
+  const ApiSettingsPage({super.key});
 
+  @override
+  State<ApiSettingsPage> createState() => _ApiSettingsPageState();
+}
+
+class _ApiSettingsPageState extends State<ApiSettingsPage> {
+  late final TextEditingController _keyCtrl;
+  late final TextEditingController _urlCtrl;
+  bool _obscureKey = true;
+  bool _testing = false;
+  String? _testResult;
+  bool? _testSuccess;
+
+  @override
+  void initState() {
+    super.initState();
+    final config = context.read<AppConfig>();
+    _keyCtrl = TextEditingController(text: config.apiKey);
+    _urlCtrl = TextEditingController(text: config.baseUrl);
+  }
+
+  @override
+  void dispose() {
+    _keyCtrl.dispose();
+    _urlCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _testConnection() async {
+    setState(() {
+      _testing = true;
+      _testResult = null;
+      _testSuccess = null;
+    });
+
+    final config = Provider.of<AppConfig>(context, listen: false);
+    final client = context.read<RejseplanenApiClient>();
+    final res = await client.testConnection(apiKey: _keyCtrl.text, baseUrl: _urlCtrl.text);
+
+    if (mounted) {
+      final success = res.success;
+      final message = success
+          ? (res.sampleName != null
+                ? I18n.t(context, "conn_test_success", {"sample": res.sampleName!})
+                : I18n.t(context, "conn_ok"))
+          : I18n.t(context, "conn_test_failed", {
+              "reason": I18n.t(context, res.failure?.messageKey ?? "api_err_network"),
+            });
+      setState(() {
+        _testing = false;
+        _testSuccess = success;
+        _testResult = message;
+      });
+      if (success) {
+        unawaited(config.setApiKey(_keyCtrl.text));
+        config.setBaseUrl(_urlCtrl.text);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ios = IosColors.of(context);
+    final config = Provider.of<AppConfig>(context);
+    final palette = StatusPalette.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(I18n.t(context, "settings_cat_data"))),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
+        children: [
           // Advanced: API connection. Most people set the key once during
           // onboarding, so it sits last.
           SettingsGroup(

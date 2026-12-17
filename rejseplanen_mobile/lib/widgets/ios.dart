@@ -108,6 +108,10 @@ class GroupedSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: ios.secondaryGroupedBackground,
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        // A faint outline in light mode keeps white sections distinct.
+        border: Theme.of(context).brightness == Brightness.light
+            ? Border.all(color: ios.separator.withValues(alpha: 0.6))
+            : null,
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -115,7 +119,7 @@ class GroupedSection extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) Divider(indent: separatorIndent, endIndent: separatorIndent, height: 1),
+              if (i > 0) Divider(indent: separatorIndent, height: 1),
               children[i],
             ],
           ],
@@ -192,7 +196,7 @@ class GroupedRow extends StatelessWidget {
   }
 }
 
-/// Round icon at the start of a row: a glyph on a light grey disc.
+/// Round icon at the start of a row: a glyph on a tonal disc.
 class RowIcon extends StatelessWidget {
   final IconData icon;
   final Color? color;
@@ -203,12 +207,12 @@ class RowIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ios = IosColors.of(context);
+    final cs = Theme.of(context).colorScheme;
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: background ?? ios.fill, shape: BoxShape.circle),
-      child: Icon(icon, size: 24, color: color ?? ios.secondaryLabel),
+      decoration: BoxDecoration(color: background ?? cs.secondaryContainer, shape: BoxShape.circle),
+      child: Icon(icon, size: 22, color: color ?? cs.onSecondaryContainer),
     );
   }
 }

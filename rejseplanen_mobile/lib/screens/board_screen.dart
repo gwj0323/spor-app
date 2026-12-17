@@ -309,7 +309,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
     final ios = IosColors.of(context);
     final isDark = theme.brightness == Brightness.dark;
     // White in light mode and black in dark mode, as iOS plain lists.
-    final listBackground = ios.groupedBackground;
+    final listBackground = isDark ? ios.groupedBackground : ios.secondaryGroupedBackground;
     final modes = [
       ("ALL", I18n.t(context, "board_filter_all"), countAll),
       ("TRAIN", I18n.t(context, "board_filter_train"), countTrain),

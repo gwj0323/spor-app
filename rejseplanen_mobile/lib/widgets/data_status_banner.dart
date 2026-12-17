@@ -97,7 +97,7 @@ class DataStatusBanner extends StatelessWidget {
               ),
             if (showSettings)
               TextButton(
-                onPressed: () => openSettings(context),
+                onPressed: () => openApiSettings(context),
                 child: Text(I18n.t(context, 'api_open_settings'), style: linkStyle),
               ),
           ],

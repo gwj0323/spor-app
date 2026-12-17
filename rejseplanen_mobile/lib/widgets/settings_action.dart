@@ -8,6 +8,11 @@ void openSettings(BuildContext context) {
   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
 }
 
+/// Opens the API key settings directly, for "Add key" prompts.
+void openApiSettings(BuildContext context) {
+  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ApiSettingsPage()));
+}
+
 /// Gear button for the app bar of each main tab.
 class SettingsAction extends StatelessWidget {
   const SettingsAction({super.key});

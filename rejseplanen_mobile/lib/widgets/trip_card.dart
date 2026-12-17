@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../services/notification_service.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../models/trip.dart';
@@ -59,6 +60,12 @@ class _TripCardState extends State<TripCard> {
 
     final ios = IosColors.of(context);
     final palette = StatusPalette.of(context);
+    final firstRide = trip.legs.where((l) => !l.isWalk).firstOrNull;
+    final now = DateTime.now();
+    final boardAt = firstRide == null ? null : NotificationService.stopDateTime(firstRide.origin, now);
+    final leavesInRaw = boardAt == null ? null : (boardAt.difference(now).inSeconds / 60).ceil();
+    // Only worth saying for the next hour.
+    final leavesIn = leavesInRaw != null && leavesInRaw >= 0 && leavesInRaw <= 60 ? leavesInRaw : null;
     // Only a change that is really tight is worth colour.
     final riskVisible = risk.overallLevel == TransferRiskLevel.high;
 
@@ -137,6 +144,36 @@ class _TripCardState extends State<TripCard> {
                   ],
                 ],
               ),
+              // Where and when to board: the first ride's stop, platform and
+              // how long until it leaves.
+              if (firstRide != null) ...[
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Icon(Icons.place_outlined, size: 16, color: ios.secondaryLabel),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        [
+                          firstRide.origin.name,
+                          if (firstRide.origin.track.isNotEmpty && firstRide.origin.track != "-")
+                            "${I18n.t(context, "trip_platform")} ${firstRide.origin.track}",
+                        ].join(" · "),
+                        style: theme.textTheme.bodyMedium?.copyWith(color: ios.secondaryLabel),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (leavesIn != null)
+                      Text(
+                        leavesIn <= 0
+                            ? I18n.t(context, "board_now")
+                            : I18n.t(context, "trip_leaves_in", {"min": "$leavesIn"}),
+                        style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
+                      ),
+                  ],
+                ),
+              ],
 
               // Expandable detail timeline, unfolding with an ease-out curve.
               AnimatedSize(

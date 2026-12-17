@@ -115,11 +115,31 @@ class AppTheme {
     );
     // Keep the chosen colour itself for buttons and the selected tab, as
     // the seed alone would wash a bright red out into a muted one.
-    final cs = dark ? scheme : scheme.copyWith(primary: accent, onPrimary: Colors.white);
+    // Light mode uses neutral greys for surfaces: a red seed would otherwise
+    // tint every background pink. The accent stays on controls only.
+    final cs = dark
+        ? scheme
+        : scheme.copyWith(
+            primary: accent,
+            onPrimary: Colors.white,
+            surface: const Color(0xFFFFFFFF),
+            surfaceContainerLowest: const Color(0xFFFFFFFF),
+            surfaceContainerLow: const Color(0xFFF7F7F8),
+            surfaceContainer: const Color(0xFFEFF0F2),
+            surfaceContainerHigh: const Color(0xFFE8E9EC),
+            surfaceContainerHighest: const Color(0xFFE2E3E6),
+            onSurface: const Color(0xFF1B1C1E),
+            onSurfaceVariant: const Color(0xFF5F6368),
+            outline: const Color(0xFF8E9196),
+            outlineVariant: const Color(0xFFD5D7DB),
+          );
 
+    // Light mode: white cards on a clearly darker page, so sections stand
+    // apart. Dark mode: lighter cards on the dark page.
+    final page = dark ? cs.surface : cs.surfaceContainer;
     final roles = IosColors(
-      groupedBackground: cs.surface,
-      secondaryGroupedBackground: dark ? cs.surfaceContainer : cs.surfaceContainerLow,
+      groupedBackground: page,
+      secondaryGroupedBackground: dark ? cs.surfaceContainerHigh : cs.surfaceContainerLowest,
       tertiaryGroupedBackground: cs.surfaceContainerHighest,
       label: cs.onSurface,
       secondaryLabel: cs.onSurfaceVariant,
@@ -148,14 +168,14 @@ class AppTheme {
       colorScheme: cs,
       textTheme: tt,
       extensions: [roles],
-      scaffoldBackgroundColor: cs.surface,
-      canvasColor: cs.surface,
+      scaffoldBackgroundColor: page,
+      canvasColor: page,
       dividerColor: cs.outlineVariant,
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 3,
-        backgroundColor: cs.surface,
+        backgroundColor: page,
         foregroundColor: cs.onSurface,
         toolbarHeight: 64,
         titleTextStyle: tt.titleLarge,
@@ -164,7 +184,10 @@ class AppTheme {
         color: roles.secondaryGroupedBackground,
         elevation: 0,
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(cardRadius),
+          side: dark ? BorderSide.none : BorderSide(color: cs.outlineVariant.withValues(alpha: 0.6)),
+        ),
         clipBehavior: Clip.antiAlias,
       ),
       listTileTheme: ListTileThemeData(

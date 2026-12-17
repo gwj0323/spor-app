@@ -446,4 +446,10 @@ const Map<String, String> enUS = {
   "settings_ml_desc": "Routes you take often come first. Kept only on this phone.",
   "board_late": "{min} min late",
   "home_saved_routes": "Saved Routes",
+  "settings_cat_appearance": "Appearance",
+  "settings_cat_notifications": "Notifications & widget",
+  "settings_cat_data": "Data & API key",
+  "settings_route_alerts_on": "Route alerts on",
+  "settings_route_alerts_off": "Route alerts off",
+  "trip_leaves_in": "Leaves in {min} min",
 };
