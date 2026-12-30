@@ -33,6 +33,10 @@ class NotificationService {
   static const String channelId = 'spor_trip_reminders';
   static const String ongoingChannelId = 'spor_ongoing_trip';
 
+  /// White silhouette in res/drawable. Android draws small icons from the alpha
+  /// channel only, so the opaque launcher icon would show as a blank square.
+  static const String androidIcon = 'ic_notification';
+
   /// Live trip card ids are [ongoingNotificationId] + stage index.
   static const int ongoingNotificationId = 8888;
   static const int maxOngoingStages = 24;
@@ -52,7 +56,7 @@ class NotificationService {
     }
 
     const initSettings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      android: AndroidInitializationSettings(androidIcon),
       iOS: DarwinInitializationSettings(
         requestAlertPermission: false,
         requestBadgePermission: false,
@@ -159,7 +163,7 @@ class NotificationService {
       priority: Priority.max,
       playSound: true,
       enableVibration: true,
-      icon: '@mipmap/ic_launcher',
+      icon: androidIcon,
       category: AndroidNotificationCategory.reminder,
       visibility: NotificationVisibility.public,
     ),
@@ -329,7 +333,7 @@ class NotificationService {
       autoCancel: false,
       onlyAlertOnce: true,
       showWhen: true,
-      icon: '@mipmap/ic_launcher',
+      icon: androidIcon,
       category: AndroidNotificationCategory.status,
       visibility: NotificationVisibility.public,
       // Each stage removes itself when the next one appears, and the last
