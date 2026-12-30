@@ -13,7 +13,7 @@ import '../services/api_client.dart';
 /// (see lib/state/) so that changing one does not rebuild every screen.
 class AppConfig extends ChangeNotifier implements ApiCredentials {
   static const String appVersion = '1.5.1';
-  static const int appBuildNumber = 27;
+  static const int appBuildNumber = 30;
   static const String androidPackageName = 'com.spor.mobile';
   static const String googlePlayUrl = 'https://play.google.com/store/apps/details?id=$androidPackageName';
   static const String googlePlayMarketUri = 'market://details?id=$androidPackageName';

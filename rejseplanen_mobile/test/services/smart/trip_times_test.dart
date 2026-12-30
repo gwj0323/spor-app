@@ -33,5 +33,11 @@ void main() {
     expect(times.minutesLeft(at(15, 17)), 2);
     expect(TripTimes.clock(times.leave!), '15:19');
     expect(TripTimes.clock(times.arrive!), '15:38');
+    // 15:19 to 15:38, and the walks in the details say the same.
+    expect(times.minutes, 19);
+    final legs = TripTimes.legs(trip, at(15, 17));
+    expect((legs.first.origin.rtTime, legs.first.destination.rtTime), ('15:19', '15:21'));
+    expect((legs.last.origin.rtTime, legs.last.destination.rtTime), ('15:36', '15:38'));
+    expect(legs[1], same(trip.legs[1]));
   });
 }

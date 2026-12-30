@@ -87,6 +87,7 @@ class _TripCardState extends State<TripCard> {
     // The minutes count down to the first time on the right: when to set out,
     // which is before the ride leaves if there is a walk first.
     final times = TripTimes.of(trip, now);
+    final legs = TripTimes.legs(trip, now);
     final leavesInRaw = times.minutesLeft(now);
     final missed = times.missed(now);
     final depTime = times.leave == null ? trip.depTime : TripTimes.clock(times.leave!);
@@ -168,7 +169,10 @@ class _TripCardState extends State<TripCard> {
                                   color: missed ? ios.secondaryLabel : null,
                                 ),
                               ),
-                              TextSpan(text: "   ${I18n.t(context, "duration_min", {"n": "${trip.durationMin}"})}"),
+                              TextSpan(
+                                text:
+                                    "   ${I18n.t(context, "duration_min", {"n": "${times.minutes ?? trip.durationMin}"})}",
+                              ),
                             ],
                           ),
                           textAlign: TextAlign.end,
@@ -234,7 +238,7 @@ class _TripCardState extends State<TripCard> {
                             children: [
                               const Padding(padding: EdgeInsets.symmetric(vertical: 14.0), child: Divider()),
                               for (int i = 0; i < trip.legs.length; i++) ...[
-                                TripLegDetail(key: ValueKey(i), leg: trip.legs[i]),
+                                TripLegDetail(key: ValueKey(i), leg: legs[i]),
                                 // Show transfer buffer pill between motorized legs
                                 for (final tr in risk.transfers)
                                   if (tr.fromLegIndex == i) _buildInlineTransferBanner(context, tr),
