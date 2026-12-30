@@ -1,35 +1,37 @@
-## v1.4.0 更新内容 / What's New
+## v1.5.0 更新内容 / What's New
 
 ### 🇨🇳 中文
-- **全新布局**：
-  - 底部导航精简为「行程规划 / 实时大屏 / 收藏」，设置移到右上角齿轮。
-  - 行程规划：搜索卡片只保留起点、终点和「出发时间」「交通方式」两个按钮；修改任何条件都会自动重新查询；出结果后卡片折叠成一行摘要，结果占满屏幕。
-  - 车站大屏：车站名放进标题栏，出发/到达和交通方式筛选合并成一行，下滑时自动收起；每行时间在左、显示「几分钟后」，站台在右。
-  - 从收藏页打开车站或路线，会直接切换到对应页面，不再叠出第二个页面。
-  - 查询前优先显示你的收藏路线和常走路线；API 设置移到设置页底部的「高级」。
-- **一键回家 / 去公司**：设置一次家和公司，以后点一下就从你附近的车站规划路线。
-- **附近发车**：车站大屏点定位按钮，把附近几个站点的车次合并在一个列表里，并标出该去哪个站。
-- **车站地图**：在地图上查看周围车站，点击即可查看发车、步行导航或收藏。
-- **收藏路线异常提醒**（需在设置中开启，需要 API Key）：后台约每 30 分钟检查收藏路线和回家/去公司路线，90 分钟内有车次取消或晚点 5 分钟以上时通知你，夜间不打扰。
-- **桌面小组件（Android）**：在桌面显示常用车站接下来的车次，可在车站大屏菜单里更换车站。
+- **地图首页**：首页和路线结果以地图为底，内容在上拉面板里；路线用线路颜色画在地图上。发车、收藏和底栏统一了样式。
+- **一键设提醒**：点行程右上角的铃铛就设好，出发时间按你到车站的步行距离自动计算。晚点、换站台、取消或赶不上换乘时会告诉你，并给出下一班。
+- **常走路线提醒**：同一路线在 3 个不同的日子、差不多的时间查过，App 就会在你平常出发前检查。只有取消或晚 10 分钟以上才通知，并给出更快到的班次。需要 API Key；手机省电时检查可能推迟。
+- **打开就看到下一班**：首页显示你这个时间常走的路线、接下来两班车，以及走过去赶不赶得上。
+- **末班回家**：晚上不在家附近时，首页显示最后一班回家的车。需要先设置“家”。
+- **日历行程（Android，可选）**：允许读取日历后，首页显示什么时候出发去下一个日程的地点。
+- **常晚点提示**：App 在本机记录查到的晚点，同一条线记满 5 天后，会提示这个时间是否常晚点。
+- **拥挤提示**：Rejseplanen 提供数据时显示拥挤程度；公告说车厢减少时也会提醒。
+- **公告更清楚**：影响你这段路的公告放在前面，其他的收起。
+- **修复**：通知图标不再是空白方块。
+- 隐私政策已更新，说明了日历读取和本机晚点记录。
 
 ### 🇬🇧 English
-- **New layout**:
-  - The bottom bar is now Trip / Board / Favourites; settings open from the gear at the top right.
-  - Trip planner: the search card keeps only origin, destination and two buttons (time, modes). Any change searches again automatically, and once results show the card folds into a one-line summary.
-  - Board: the station name is the title, departures/arrivals and the mode filter share one row and hide while scrolling, and each row shows the time and "in N min" on the left and the platform on the right.
-  - Opening a station or route from Favourites switches to that tab instead of stacking a second screen.
-  - Your saved and frequent routes come first before a search; API settings moved to "Advanced" at the end of Settings.
-- **One-tap Home / Work**: set them once, then plan from the stop nearest to you with one tap.
-- **Nearby departures**: the location button on the board merges the departures of the stops around you into one list, showing which stop to go to.
-- **Stop map**: see the stops around you on a map; tap one to show its departures, walk there or save it.
-- **Saved-route alerts** (turn on in Settings, needs an API key): about every 30 minutes the app checks your saved routes and home/work in the background and notifies you when a trip in the next 90 minutes is cancelled or 5+ minutes late. Quiet at night.
-- **Home-screen widget (Android)**: the next departures from your station on the home screen; change the station from the board's menu.
+- **Map home**: the home screen and results sit on a map with a pull-up sheet, and trips are drawn in their line colours. Departures, favourites and the bottom bar share the new style.
+- **One-tap reminders**: tap the bell on a trip. The time to leave follows your walk to the stop, and you hear about delays, platform changes, cancellations and missed changes, with the next option.
+- **Regular trips**: once you have searched a route on 3 different days at about the same time, the app checks it before you usually leave. It only notifies you of cancellations and delays of 10+ minutes. Needs an API key; battery saving can hold checks back.
+- **Next departures at a glance**: home shows your usual route at this time, its next two departures and whether you can walk there in time.
+- **Last trip home**: shown in the evening when you are away from home. Set Home first.
+- **Calendar (Android, optional)**: allow calendar access to see when to leave for your next event.
+- **Often late**: the app remembers delays on this device and, after 5 days of data for a line, says if it is often late at this time.
+- **Crowding**: shown when Rejseplanen provides it, and when a notice says a train has fewer carriages.
+- **Clearer notices**: those that affect your ride come first; the rest are folded.
+- **Fixed**: the blank icon in notifications.
+- The privacy policy now covers calendar access and the delay history on your device.
 
 ### 🇩🇰 Dansk
-- **Nyt layout**: Bundmenuen er nu Rejse / Tavle / Favoritter, og indstillinger åbnes fra tandhjulet. Søgekortet er enklere, søger automatisk og foldes sammen, når resultaterne vises. Tavlen viser tiden og "om N min" til venstre og sporet til højre.
-- **Hjem / Arbejde med ét tryk** fra stoppestedet nærmest dig.
-- **Afgange i nærheden**: afgange fra flere nære stoppesteder i én liste.
-- **Stoppestedskort** med afgange, gåvej og favoritter.
-- **Advarsler for gemte ruter** (slås til i Indstillinger, kræver API-nøgle): besked ved aflysning eller 5+ minutters forsinkelse inden for 90 minutter.
-- **Widget på startskærmen (Android)** med de næste afgange fra din station.
+- **Kort på forsiden**: forside og resultater ligger oven på et kort, og rejser tegnes i linjernes farver.
+- **Påmindelser med ét tryk** på klokken. Tidspunktet følger din gåtur til stoppestedet, og du får besked om forsinkelser, sporskift, aflysninger og mistede skift.
+- **Faste rejser**: ruter, du har søgt på 3 forskellige dage omkring samme tid, tjekkes før du plejer at tage afsted. Kun aflysninger og 10+ minutters forsinkelse giver besked. Kræver API-nøgle.
+- **Næste afgange** på din sædvanlige rute, **sidste tur hjem** om aftenen og, hvis du giver adgang til kalenderen (Android), hvornår du skal afsted til næste aftale.
+- **Ofte forsinket** og **fyldte tog**: vises, når der er data nok.
+- **Tydeligere meddelelser**: dem, der påvirker din rejse, vises først.
+- **Rettet**: det tomme ikon i notifikationer.
+- Privatlivspolitikken er opdateret.
