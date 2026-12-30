@@ -18,6 +18,25 @@ import 'package:shared_preferences/shared_preferences.dart';
 final _a = Station(id: '1', name: 'Nørreport St.', lat: 55.683, lon: 12.571);
 final _home = Station(id: '3', name: 'Valby St.', lat: 55.664, lon: 12.514);
 
+TripProposal _withWalkAndChange() {
+  TripStop stop(String name, String time) =>
+      TripStop(name: name, time: time, date: '2026-12-31', track: '1', rtTime: time);
+  TripLeg leg(String type, String name, TripStop from, TripStop to) =>
+      TripLeg(type: type, name: name, direction: '', notes: '', origin: from, destination: to);
+  return TripProposal(
+    idx: 'w',
+    durationMin: 30,
+    depTime: '00:34',
+    arrTime: '01:04',
+    changes: 1,
+    legs: [
+      leg('WALK', '', stop('Her', '00:34'), stop('Nørreport St.', '00:36')),
+      leg('S-Tog', 'B', stop('Nørreport St.', '00:36'), stop('Hovedbanen', '00:41')),
+      leg('S-Tog', 'C', stop('Hovedbanen', '00:51'), stop('Valby St.', '01:04')),
+    ],
+  );
+}
+
 TripProposal _trip(String dep, String arr, {String date = '2026-12-30', bool fewerCars = false}) => TripProposal(
   idx: dep,
   durationMin: 20,
@@ -40,6 +59,7 @@ TripProposal _trip(String dep, String arr, {String date = '2026-12-30', bool few
 
 class _Client extends Fake implements RejseplanenApiClient {
   int calls = 0;
+  TripProposal last = _trip('00:37', '00:57', date: '2026-12-31');
   @override
   Future<ApiResult<List<TripProposal>>> getTrips(
     String originId,
@@ -56,9 +76,7 @@ class _Client extends Fake implements RejseplanenApiClient {
   }) async {
     calls++;
     return ApiResult(
-      searchForArrival
-          ? [_trip('00:37', '00:57', date: '2026-12-31')]
-          : [_trip('22:03', '22:23'), _trip('22:13', '22:33'), _trip('22:23', '22:43')],
+      searchForArrival ? [last] : [_trip('22:03', '22:23'), _trip('22:13', '22:33'), _trip('22:23', '22:43')],
     );
   }
 }
@@ -111,6 +129,35 @@ void main() {
     expect(client.calls, 3, reason: 'the route, trips home now, and the last ones');
     await tester.tap(find.text('末班回家 00:37'));
     expect(opened!.id, '3');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the last trip shows when to set out, the ride and the changes', (tester) async {
+    final config = AppConfig()..setLanguage('zh_CN');
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => HabitsStore()),
+          ChangeNotifierProvider(create: (_) => FavoritesStore()..setHome(_home)),
+          ChangeNotifierProvider(create: (_) => NavigationController()),
+          Provider<RejseplanenApiClient>.value(value: _Client()..last = _withWalkAndChange()),
+        ],
+        child: _app(
+          config,
+          SmartHomeSection(
+            lat: 55.680,
+            lon: 12.571,
+            now: () => DateTime(2026, 12, 30, 22),
+            calendar: _NoCalendar(),
+            onOpen: (_, _, {arriveBy}) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump();
+    expect(find.text('末班回家 00:34'), findsOneWidget);
+    expect(find.text('步行到 Nørreport St.，坐 00:36 的 B · 换乘 1 次'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

@@ -255,6 +255,8 @@ class RejseplanenApiClient {
     }
   }
 
+  static const int _fewResults = 5;
+
   Future<ApiResult<List<Station>>> searchLocations(String query) async {
     if (_demoMode) return ApiResult(MockData.searchStations(query), source: DataSource.demo);
     if (_apiKey.isEmpty) return const ApiResult.failed([], ApiFailure(ApiFailureKind.noApiKey));
@@ -262,11 +264,30 @@ class RejseplanenApiClient {
 
     try {
       // Ask for more than are shown: one station can come back many times.
-      final (json, _) = await _getJson('location.name', {
-        'input': query.trim(),
-        'maxNo': '30',
-      }, timeout: const Duration(seconds: 7));
-      final results = HafasParser.parseLocations(json, mergeSameName: true).take(15).toList();
+      Future<List<dynamic>> find(String input) async {
+        final (json, _) = await _getJson('location.name', {
+          'input': input,
+          'maxNo': '30',
+        }, timeout: const Duration(seconds: 7));
+        return HafasParser.asList(HafasParser.asMap(json)['stopLocationOrCoordLocation']);
+      }
+
+      List<Station> merge(List<dynamic> found) =>
+          HafasParser.parseLocations({'stopLocationOrCoordLocation': found}, mergeSameName: true);
+
+      final name = query.trim();
+      final found = await find(name);
+      var results = merge(found);
+      // A name that fits a station exactly ("Roskilde") can bring back only
+      // that station; the question mark makes HAFAS look for longer names too.
+      if (results.length < _fewResults && !name.endsWith('?')) {
+        try {
+          results = merge([...found, ...await find('$name?')]);
+        } on ApiException catch (e) {
+          debugPrint('[ApiClient] wider search failed: ${e.failure}');
+        }
+      }
+      results = results.take(15).toList();
       for (final s in results) {
         if (s.types.contains('ST') && _resolvedIds.length < _maxResolvedIds) _resolvedIds[s.name] = s.id;
       }

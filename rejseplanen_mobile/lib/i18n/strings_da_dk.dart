@@ -445,6 +445,7 @@ const Map<String, String> daDK = {
   "smart_event_leave": "Tag afsted kl. {time} til {place}",
   "smart_last_title": "Sidste tur hjem kl. {time}",
   "smart_last_body": "{line} fra {station}",
+  "smart_last_body_walk": "Gå til {station} og tag {line} kl. {time}",
   "smart_last_later": "Senere ture indtil {time} er langsomme eller har usikre skift",
   "smart_calendar_title": "Ruter til aftaler i din kalender",
   "smart_calendar_body": "Tryk for at give adgang til kalenderen",

@@ -434,10 +434,20 @@ class _SmartHomeSectionState extends State<SmartHomeSection> with WidgetsBinding
         ),
       if (home != null && lastRide != null && lastDep != null && lastDep.isAfter(now))
         GroupedRow(
-          title: Text(I18n.t(context, 'smart_last_title', {'time': _clock(lastDep)})),
+          // The time to set out, as in the results; the ride's own time
+          // follows when there is a walk first.
+          title: Text(I18n.t(context, 'smart_last_title', {'time': last!.trip.depTime})),
           subtitle: Text(
             [
-              I18n.t(context, 'smart_last_body', {'line': lastRide.name, 'station': lastRide.origin.name}),
+              [
+                I18n.t(context, last.trip.legs.first.isWalk ? 'smart_last_body_walk' : 'smart_last_body', {
+                  'line': lastRide.name,
+                  'station': lastRide.origin.name,
+                  'time': _clock(lastDep),
+                }),
+                if (last.trip.changes == 1) I18n.t(context, 'trip_changes_1'),
+                if (last.trip.changes > 1) I18n.t(context, 'trip_changes_n', {'n': '${last.trip.changes}'}),
+              ].join(' · '),
               if (laterDep != null) I18n.t(context, 'smart_last_later', {'time': _clock(laterDep)}),
             ].join('\n'),
           ),
@@ -445,7 +455,7 @@ class _SmartHomeSectionState extends State<SmartHomeSection> with WidgetsBinding
           onTap: () => widget.onOpen(
             null,
             home,
-            arriveBy: NotificationService.stopDateTime(last!.trip.legs.last.destination, now) ?? serviceEnd(now),
+            arriveBy: NotificationService.stopDateTime(last.trip.legs.last.destination, now) ?? serviceEnd(now),
           ),
         ),
       if (_offerCalendar)

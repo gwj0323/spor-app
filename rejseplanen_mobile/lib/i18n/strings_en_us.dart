@@ -444,6 +444,7 @@ const Map<String, String> enUS = {
   "smart_event_leave": "Leave at {time} for {place}",
   "smart_last_title": "Last trip home {time}",
   "smart_last_body": "{line} from {station}",
+  "smart_last_body_walk": "Walk to {station} for the {time} {line}",
   "smart_last_later": "Later options until {time} are slow or have risky changes",
   "smart_calendar_title": "Routes to your calendar events",
   "smart_calendar_body": "Tap to allow calendar access",

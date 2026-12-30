@@ -21,6 +21,34 @@ class FakeCredentials implements ApiCredentials {
 List<int> _utf8(String s) => utf8.encode(s);
 
 void main() {
+  test('a search that only finds one station looks for longer names too', () async {
+    Map<String, dynamic> stop(String id, String name) => {
+      'StopLocation': {'id': id, 'name': name, 'lat': 55.6, 'lon': 12.0},
+    };
+    final asked = <String>[];
+    final client = RejseplanenApiClient(
+      FakeCredentials(),
+      httpClient: MockClient((r) async {
+        final input = r.url.queryParameters['input']!;
+        asked.add(input);
+        return http.Response.bytes(
+          _utf8(
+            jsonEncode({
+              'stopLocationOrCoordLocation': [
+                for (var i = 0; i < 10; i++) stop('$i', 'Roskilde St.'),
+                if (input.endsWith('?')) stop('u', 'Roskilde Universitet St.'),
+              ],
+            }),
+          ),
+          200,
+        );
+      }),
+    );
+    final res = await client.searchLocations('Roskilde');
+    expect(asked, ['Roskilde', 'Roskilde?']);
+    expect(res.data.map((s) => s.name), ['Roskilde St.', 'Roskilde Universitet St.']);
+  });
+
   group('demo data policy', () {
     test('no key + demo on -> demo data, clearly marked', () async {
       final client = RejseplanenApiClient(

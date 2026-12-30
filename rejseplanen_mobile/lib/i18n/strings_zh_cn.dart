@@ -441,6 +441,7 @@ const Map<String, String> zhCN = {
   "smart_event_leave": "{time} 出发去 {place}",
   "smart_last_title": "末班回家 {time}",
   "smart_last_body": "{line}，从 {station} 上车",
+  "smart_last_body_walk": "步行到 {station}，坐 {time} 的 {line}",
   "smart_last_later": "之后到 {time} 还有车，但不好换乘或明显更慢",
   "smart_calendar_title": "日程里的地点，提前查好路线",
   "smart_calendar_body": "点一下，允许读取日历",
