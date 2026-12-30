@@ -24,6 +24,26 @@ class LocationResult {
 }
 
 class LocationService {
+  static ({double lat, double lon, DateTime at})? _last;
+
+  /// Where the user was a moment ago, without waiting for a new fix or asking
+  /// for permission. Null when nothing newer than [maxAge] is known.
+  static Future<({double lat, double lon})?> recentPosition({Duration maxAge = const Duration(minutes: 5)}) async {
+    final now = DateTime.now();
+    final last = _last;
+    if (last != null && now.difference(last.at) < maxAge) return (lat: last.lat, lon: last.lon);
+    try {
+      final known = await Geolocator.getLastKnownPosition().timeout(const Duration(milliseconds: 500));
+      if (known == null || now.difference(known.timestamp) > maxAge) return null;
+      return (lat: known.latitude, lon: known.longitude);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @visibleForTesting
+  static void setLastPosition(double lat, double lon, DateTime at) => _last = (lat: lat, lon: lon, at: at);
+
   /// Request permission and acquire current device GPS position
   static Future<LocationResult> getCurrentPosition({bool requestIfNotGranted = true}) async {
     try {
@@ -58,6 +78,7 @@ class LocationService {
           locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium, timeLimit: Duration(seconds: 8)),
         );
         debugPrint('[LocationService] Acquired GPS fix successfully');
+        _last = (lat: position.latitude, lon: position.longitude, at: DateTime.now());
         return LocationResult.success(position.latitude, position.longitude);
       } catch (e) {
         debugPrint('[LocationService] getCurrentPosition timed out or failed: $e, trying lastKnown...');
@@ -73,6 +94,9 @@ class LocationService {
       return LocationResult.failure("location_error");
     }
   }
+
+  static double metresBetween(double lat1, double lon1, double lat2, double lon2) =>
+      Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
 
   /// Format distance between two coordinates into human-readable string (e.g. 150 m, 2.4 km)
   static String formatDistance(double lat1, double lon1, double lat2, double lon2) {

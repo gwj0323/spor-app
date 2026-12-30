@@ -143,16 +143,46 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
   /// Repaints the "in N min" countdowns while the board is on screen.
   Timer? _clockTimer;
 
+  /// True until the board has been on screen since it was last hidden.
+  bool _wasHidden = true;
+
+  /// Loads an old board again when it comes back on screen, or when most of
+  /// what it listed has left while it stayed there.
+  void _refreshIfOld() {
+    final last = _lastFetch;
+    if (!_isVisible || _isLoading || last == null) return;
+    final list = _showArrivals ? _arrivals : _departures;
+    final left = _ahead(list).length;
+    final runningOut = left < 3 && left < list.length;
+    final old = DateTime.now().difference(last) >= const Duration(minutes: 1);
+    if (old && (_wasHidden || runningOut)) _fetchBoard(showIndicator: false);
+    _wasHidden = false;
+  }
+
+  /// [list] without what has left already. The current minute still counts.
+  List<Departure> _ahead(List<Departure> list) {
+    final now = DateTime.now();
+    final minute = DateTime(now.year, now.month, now.day, now.hour, now.minute);
+    return list.where((d) => !(_timeOf(d)?.isBefore(minute) ?? false)).toList();
+  }
+
+  static DateTime? _timeOf(Departure d) =>
+      HafasParser.dateTimeOf(d.rtDate.isNotEmpty ? d.rtDate : d.date, d.rtTime.isNotEmpty ? d.rtTime : d.time);
+
   void _updateRefreshTimer() {
     if (!mounted) return;
     if (_isVisible) {
       _clockTimer ??= Timer.periodic(const Duration(seconds: 30), (_) {
-        if (mounted) setState(() {});
+        if (!mounted) return;
+        setState(() {});
+        _refreshIfOld();
       });
     } else {
       _clockTimer?.cancel();
       _clockTimer = null;
+      _wasHidden = true;
     }
+    _refreshIfOld();
     final shouldRun = _autoRefresh && _isVisible;
     if (!shouldRun) {
       _refreshTimer?.cancel();
@@ -284,7 +314,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
     final theme = Theme.of(context);
     final config = context.watch<FavoritesStore>();
     final isArrival = _showArrivals;
-    final currentList = isArrival ? _arrivals : _departures;
+    final currentList = _ahead(isArrival ? _arrivals : _departures);
 
     final int countAll = currentList.length;
     int countTrain = 0;
@@ -566,10 +596,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
   /// Minutes until [item] leaves (or arrives), using real-time data when
   /// present. Null when it is more than an hour away or the time is unknown.
   int? _minutesUntil(Departure item) {
-    final when = HafasParser.dateTimeOf(
-      item.rtDate.isNotEmpty ? item.rtDate : item.date,
-      item.rtTime.isNotEmpty ? item.rtTime : item.time,
-    );
+    final when = _timeOf(item);
     if (when == null) return null;
     final mins = when.difference(DateTime.now()).inSeconds / 60;
     if (mins < -1 || mins > 59) return null;

@@ -58,7 +58,13 @@ class _SmartHomeSectionState extends State<SmartHomeSection> with WidgetsBinding
 
   RoutePrediction? _route;
   List<TripProposal> _routeTrips = const [];
-  TripProposal? _lastTrip;
+  LastTrip? _lastTrip;
+
+  /// The last trip hardly changes during an evening and takes a few searches
+  /// to find, so it is looked up less often than the rest.
+  static const Duration _lastTripMaxAge = Duration(minutes: 15);
+  DateTime? _lastTripAt;
+  String? _lastTripFor;
   CalendarEvent? _event;
   TripProposal? _eventTrip;
   Station? _eventPlace;
@@ -155,25 +161,45 @@ class _SmartHomeSectionState extends State<SmartHomeSection> with WidgetsBinding
   }
 
   Future<void> _loadLastTrip(RejseplanenApiClient client, Station? home, DateTime now) async {
-    TripProposal? found;
     final away =
         home != null &&
         _lat != null &&
         ((home.lat == 0 && home.lon == 0) || Geolocator.distanceBetween(_lat!, _lon!, home.lat, home.lon) > 1000);
-    if (away && isLastTripTime(now)) {
-      final end = serviceEnd(now);
+    if (!away || !isLastTripTime(now)) {
+      _lastTripAt = null;
+      if (mounted) setState(() => _lastTrip = null);
+      return;
+    }
+    final lat = _lat!;
+    final lon = _lon!;
+    // About 100 m: moving on means other stops and another last trip.
+    final place = '${home.id}|${lat.toStringAsFixed(3)}|${lon.toStringAsFixed(3)}';
+    final at = _lastTripAt;
+    final known = _lastTrip;
+    final gone = known != null && !(_rideStart(known.trip, now)?.isAfter(now) ?? false);
+    if (at != null && _lastTripFor == place && !gone && now.difference(at) < _lastTripMaxAge) return;
+
+    var failed = false;
+    final found = await searchLastTrip(now, (by) async {
       final res = await client.getTrips(
         '',
         home.id,
-        originLat: _lat,
-        originLon: _lon,
-        dateStr: _date(end),
-        timeStr: _clock(end),
-        searchForArrival: true,
+        originLat: lat,
+        originLon: lon,
+        dateStr: _date(by ?? now),
+        timeStr: _clock(by ?? now),
+        searchForArrival: by != null,
       );
-      if (!res.hasFailure && !res.isMock) found = findLastTrip(res.data, now);
-    }
-    if (mounted) setState(() => _lastTrip = found);
+      if (!res.hasFailure && !res.isMock) return res.data;
+      failed = true;
+      return null;
+    });
+    if (!mounted) return;
+    // A failed search keeps what is known for this place, and tries again.
+    if (failed && _lastTripFor == place && !gone) return;
+    _lastTripAt = failed ? null : now;
+    _lastTripFor = place;
+    setState(() => _lastTrip = found);
   }
 
   Future<void> _loadEvent(RejseplanenApiClient client, DateTime now) async {
@@ -263,6 +289,11 @@ class _SmartHomeSectionState extends State<SmartHomeSection> with WidgetsBinding
 
   static DateTime? _start(TripProposal t, DateTime now) =>
       t.legs.isEmpty ? null : NotificationService.stopDateTime(t.legs.first.origin, now);
+
+  static DateTime? _rideStart(TripProposal t, DateTime now) {
+    final ride = _ride(t);
+    return ride == null ? null : NotificationService.stopDateTime(ride.origin, now);
+  }
 
   static TripLeg? _ride(TripProposal t) => t.legs.where((l) => !l.isWalk).firstOrNull;
 
@@ -383,8 +414,10 @@ class _SmartHomeSectionState extends State<SmartHomeSection> with WidgetsBinding
     final event = _event;
     final eventTrip = _eventTrip;
     final last = _lastTrip;
-    final lastRide = last == null ? null : _ride(last);
-    final lastDep = lastRide == null ? null : NotificationService.stopDateTime(lastRide.origin, now);
+    final lastRide = last == null ? null : _ride(last.trip);
+    final lastDep = last == null ? null : _rideStart(last.trip, now);
+    final later = last?.later;
+    final laterDep = later == null ? null : _rideStart(later, now);
 
     final top = <Widget>[
       ?_usualRoute(now),
@@ -401,9 +434,29 @@ class _SmartHomeSectionState extends State<SmartHomeSection> with WidgetsBinding
         ),
       if (home != null && lastRide != null && lastDep != null && lastDep.isAfter(now))
         GroupedRow(
-          title: Text(I18n.t(context, 'smart_last_title', {'time': _clock(lastDep)})),
-          subtitle: Text(I18n.t(context, 'smart_last_body', {'line': lastRide.name, 'station': lastRide.origin.name})),
-          onTap: () => widget.onOpen(null, home, arriveBy: serviceEnd(now)),
+          // The time to set out, as in the results; the ride's own time
+          // follows when there is a walk first.
+          title: Text(I18n.t(context, 'smart_last_title', {'time': last!.trip.depTime})),
+          subtitle: Text(
+            [
+              [
+                I18n.t(context, last.trip.legs.first.isWalk ? 'smart_last_body_walk' : 'smart_last_body', {
+                  'line': lastRide.name,
+                  'station': lastRide.origin.name,
+                  'time': _clock(lastDep),
+                }),
+                if (last.trip.changes == 1) I18n.t(context, 'trip_changes_1'),
+                if (last.trip.changes > 1) I18n.t(context, 'trip_changes_n', {'n': '${last.trip.changes}'}),
+              ].join(' · '),
+              if (laterDep != null) I18n.t(context, 'smart_last_later', {'time': _clock(laterDep)}),
+            ].join('\n'),
+          ),
+          // Searching up to its arrival puts this trip among the results.
+          onTap: () => widget.onOpen(
+            null,
+            home,
+            arriveBy: NotificationService.stopDateTime(last.trip.legs.last.destination, now) ?? serviceEnd(now),
+          ),
         ),
       if (_offerCalendar)
         GroupedRow(

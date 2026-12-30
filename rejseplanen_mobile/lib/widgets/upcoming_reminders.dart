@@ -30,6 +30,7 @@ class _UpcomingRemindersState extends State<UpcomingReminders> with WidgetsBindi
   DateTime? _lastRefresh;
   bool _refreshing = false;
   bool _exact = true;
+  bool _blocked = false;
 
   @override
   void initState() {
@@ -42,7 +43,7 @@ class _UpcomingRemindersState extends State<UpcomingReminders> with WidgetsBindi
       _refresh();
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _checkExact();
+      _checkAccess();
       _refresh();
     });
   }
@@ -57,16 +58,22 @@ class _UpcomingRemindersState extends State<UpcomingReminders> with WidgetsBindi
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
-    _checkExact();
+    _checkAccess();
     _refresh(force: true);
   }
 
-  /// Once exact alarms are allowed, what is scheduled is set again as exact.
-  Future<void> _checkExact() async {
+  /// Whether reminders will be shown, and on time. Once exact alarms are
+  /// allowed, what is scheduled is set again as exact.
+  Future<void> _checkAccess() async {
     final exact = await NotificationService().canBeExact();
-    if (!mounted || exact == _exact) return;
-    setState(() => _exact = exact);
-    if (exact) await context.read<TripAlertsStore>().load(lang: context.read<AppConfig>().effectiveLanguage);
+    final blocked = await NotificationService().areNotificationsBlocked();
+    if (!mounted || (exact == _exact && blocked == _blocked)) return;
+    final restore = exact && !_exact;
+    setState(() {
+      _exact = exact;
+      _blocked = blocked;
+    });
+    if (restore) await context.read<TripAlertsStore>().load(lang: context.read<AppConfig>().effectiveLanguage);
   }
 
   Future<void> _refresh({bool force = false}) async {
@@ -111,7 +118,16 @@ class _UpcomingRemindersState extends State<UpcomingReminders> with WidgetsBindi
                     margin: const EdgeInsets.fromLTRB(16, 0, 16, 4),
                     children: [
                       for (final t in tracked) _row(context, t, lang),
-                      if (!_exact)
+                      if (_blocked)
+                        GroupedRow(
+                          leading: Icon(Icons.warning_amber_rounded, color: StatusPalette.of(context).warn),
+                          title: Text(I18n.t(context, "reminder_off_title")),
+                          trailing: TextButton(
+                            onPressed: NotificationService().openSettings,
+                            child: Text(I18n.t(context, "reminder_perm_open_settings")),
+                          ),
+                        )
+                      else if (!_exact)
                         GroupedRow(
                           leading: Icon(Icons.warning_amber_rounded, color: StatusPalette.of(context).warn),
                           title: Text(I18n.t(context, "reminder_exact_title")),
@@ -138,7 +154,7 @@ class _UpcomingRemindersState extends State<UpcomingReminders> with WidgetsBindi
 
     return GroupedRow(
       leading: RowIcon(
-        Icons.notifications_active_rounded,
+        _blocked ? Icons.notifications_off_outlined : Icons.notifications_active_rounded,
         color: theme.colorScheme.primary,
         background: theme.colorScheme.primaryContainer,
       ),
@@ -158,7 +174,7 @@ class _UpcomingRemindersState extends State<UpcomingReminders> with WidgetsBindi
                   text: " · +${I18n.t(context, "duration_min", {"n": "$delay"})}",
                   style: TextStyle(color: palette.warn, fontWeight: FontWeight.w600),
                 ),
-              if (next != null)
+              if (next != null && !_blocked)
                 TextSpan(
                   text:
                       " · ${I18n.t(context, "reminder_next", {"time": TripReminders.clock(next.at), "what": I18n.t(context, switch (next.kind) {
