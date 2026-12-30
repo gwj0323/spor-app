@@ -161,12 +161,16 @@ class AppTheme {
     );
 
     final base = Typography.material2021(platform: TargetPlatform.android, colorScheme: cs);
-    final textTheme = (dark ? base.white : base.black).apply(
-      fontFamily: fontFamily,
-      fontFamilyFallback: fontFamilyFallback,
-      bodyColor: cs.onSurface,
-      displayColor: cs.onSurface,
-    );
+    // With the sizes filled in, as component themes below use these styles
+    // directly and would otherwise fall back to 14 sp.
+    final textTheme = Typography.englishLike2021
+        .merge(dark ? base.white : base.black)
+        .apply(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
+          bodyColor: cs.onSurface,
+          displayColor: cs.onSurface,
+        );
     // No extra letter spacing: station names read better set tight.
     final tt = textTheme.copyWith(
       bodyLarge: textTheme.bodyLarge?.copyWith(letterSpacing: 0),
@@ -223,7 +227,10 @@ class AppTheme {
         showDragHandle: false,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       ),
-      snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: cs.surfaceContainerHighest,
@@ -239,7 +246,7 @@ class AppTheme {
           selectedBackgroundColor: cs.surfaceContainerHighest,
           selectedForegroundColor: cs.onSurface,
           foregroundColor: cs.onSurfaceVariant,
-          side: BorderSide(color: cs.outline),
+          side: BorderSide(color: cs.outlineVariant),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(

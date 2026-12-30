@@ -41,8 +41,12 @@ class _TripLegDetailState extends State<TripLegDetail> {
           SizedBox(
             width: 50,
             child: Text(
-              stop.time,
-              style: theme.textTheme.titleSmall?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              stop.rtTime.isNotEmpty ? stop.rtTime : stop.time,
+              style: theme.textTheme.titleSmall?.copyWith(
+                // Late, as on the departures list.
+                color: stop.rtTime.isNotEmpty && stop.rtTime != stop.time ? StatusPalette.of(context).warn : null,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
           Expanded(
@@ -105,7 +109,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
                     ),
                   LegNotices(leg: leg),
                   if (!leg.isWalk)
-                    Padding(padding: const EdgeInsets.only(left: 46, top: 2), child: _buildStopsExpander(context, leg)),
+                    Padding(padding: const EdgeInsets.only(left: 50), child: _buildStopsExpander(context, leg)),
                   const SizedBox(height: 6),
                   stopRow(leg.destination),
                 ],
@@ -159,23 +163,22 @@ class _TripLegDetailState extends State<TripLegDetail> {
             }
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+            padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  isExpanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-                  size: 12,
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(width: 4),
                 Text(
                   isExpanded
                       ? I18n.t(context, "trip_hide_stops")
                       : (stops != null && stops.isNotEmpty
                             ? "${I18n.t(context, 'trip_view_stops')} (${stops.length})"
                             : I18n.t(context, "trip_view_stops")),
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: theme.colorScheme.primary),
+                  style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+                Icon(
+                  isExpanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                  size: 18,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ],
             ),
@@ -191,19 +194,14 @@ class _TripLegDetailState extends State<TripLegDetail> {
                   const SizedBox(width: 8),
                   Text(
                     I18n.t(context, "trip_loading_stops"),
-                    style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),
             )
           else if (stops != null && stops.isNotEmpty)
-            Container(
-              margin: const EdgeInsets.only(top: 6),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(
-                color: IosColors.of(context).tertiaryGroupedBackground,
-                borderRadius: BorderRadius.circular(12),
-              ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
               child: Column(
                 children: [
                   for (int sIdx = 0; sIdx < stops.length; sIdx++)
@@ -216,7 +214,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
               child: Text(
                 I18n.t(context, "trip_no_stops"),
-                style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ),
         ],
@@ -238,7 +236,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
             child: Text(
               stop.time,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 13,
                 fontWeight: isTerminal ? FontWeight.bold : FontWeight.w500,
                 color: isTerminal ? theme.colorScheme.onSurface : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -258,8 +256,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
                   height: isTerminal ? 9 : 6,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isTerminal ? theme.colorScheme.primary : Theme.of(context).colorScheme.outline,
-                    border: isTerminal ? Border.all(color: Colors.white, width: 1.5) : null,
+                    color: isTerminal ? theme.colorScheme.onSurfaceVariant : theme.colorScheme.outline,
                   ),
                 ),
                 Expanded(
@@ -279,7 +276,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
                   Expanded(
                     child: Text(
                       stop.name,
-                      style: TextStyle(fontSize: 11, fontWeight: isTerminal ? FontWeight.w600 : FontWeight.normal),
+                      style: TextStyle(fontSize: 13, fontWeight: isTerminal ? FontWeight.w600 : FontWeight.normal),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -294,7 +291,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
                       child: Text(
                         stop.rtTime,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: StatusPalette.of(context).bad,
                         ),
@@ -303,7 +300,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
                   if (stop.track.isNotEmpty && stop.track != '-')
                     Text(
                       "${I18n.t(context, "trip_platform")} ${stop.track}",
-                      style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                 ],
               ),

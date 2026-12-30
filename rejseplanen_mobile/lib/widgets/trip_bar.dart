@@ -142,12 +142,10 @@ class BigMinutes extends StatelessWidget {
   final String textKey;
   final int minutes;
 
-  /// Added after the text, in the small size.
-  final String? more;
   final double size;
   final Color? color;
 
-  const BigMinutes(this.textKey, this.minutes, {super.key, this.more, this.size = 26, this.color});
+  const BigMinutes(this.textKey, this.minutes, {super.key, this.size = 26, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -169,7 +167,7 @@ class BigMinutes extends StatelessWidget {
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          TextSpan(text: more == null ? parts.last : " $more"),
+          TextSpan(text: parts.last),
         ],
       ),
       maxLines: 1,

@@ -153,93 +153,101 @@ class _StationPickerModalState extends State<StationPickerModal> {
       height: MediaQuery.of(context).size.height * 0.9,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: ios.groupedBackground,
+        color: theme.colorScheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
-          children: [
-            Container(
-              margin: const EdgeInsets.only(top: 6),
-              width: 36,
-              height: 5,
-              decoration: BoxDecoration(color: ios.tertiaryLabel, borderRadius: BorderRadius.circular(3)),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 16, 6),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(widget.title, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-                  ),
-                  CircleIconButton(
-                    icon: Icons.close_rounded,
-                    size: 30,
-                    tooltip: I18n.t(context, "a11y_close"),
-                    onPressed: () {
-                      FocusManager.instance.primaryFocus?.unfocus();
-                      Navigator.of(context).pop();
-                    },
-                  ),
-                ],
+      child: FlatLists(
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            children: [
+              Container(
+                margin: const EdgeInsets.only(top: 6),
+                width: 36,
+                height: 5,
+                decoration: BoxDecoration(color: ios.tertiaryLabel, borderRadius: BorderRadius.circular(3)),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: TextField(
-                controller: _searchCtrl,
-                autofocus: false,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (_) => _onSearchChanged(),
-                style: theme.textTheme.bodyLarge,
-                decoration: InputDecoration(
-                  hintText: I18n.t(context, "station_search_placeholder"),
-                  prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                  suffixIcon: _searchCtrl.text.isNotEmpty
-                      ? IconButton(
-                          tooltip: I18n.t(context, "a11y_clear_search"),
-                          icon: const Icon(Icons.cancel_rounded, size: 18),
-                          onPressed: () => _searchCtrl.clear(),
-                        )
-                      : null,
-                ),
-              ),
-            ),
-            // Current location and favourite stations, one tap each.
-            SizedBox(
-              height: 48,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                children: [
-                  _QuickChip(
-                    icon: Icons.near_me_rounded,
-                    iconColor: theme.colorScheme.primary,
-                    label: _locatingGps
-                        ? I18n.t(context, "station_locating")
-                        : I18n.t(context, "station_get_current_location"),
-                    onTap: _locatingGps ? null : _fetchNearbyByGps,
-                  ),
-                  for (var s in config.favoriteStations) ...[
-                    const SizedBox(width: 8),
-                    _QuickChip(
-                      icon: Icons.star_rounded,
-                      iconColor: ios.secondaryLabel,
-                      label: s.name,
-                      onTap: () => _selectStation(config, s),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 16, 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        widget.title,
+                        style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    CircleIconButton(
+                      icon: Icons.close_rounded,
+                      size: 30,
+                      tooltip: I18n.t(context, "a11y_close"),
+                      onPressed: () {
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        Navigator.of(context).pop();
+                      },
                     ),
                   ],
-                ],
+                ),
               ),
-            ),
-            SizedBox(height: 2, child: (_loading || _locatingGps) ? const LinearProgressIndicator(minHeight: 2) : null),
-            Expanded(
-              child: isSearching
-                  ? _buildSearchResults(context, config, matchingHistory, filteredSearchResults)
-                  : _buildIdleStationList(context, config),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                child: TextField(
+                  controller: _searchCtrl,
+                  autofocus: false,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => _onSearchChanged(),
+                  style: theme.textTheme.bodyLarge,
+                  decoration: InputDecoration(
+                    hintText: I18n.t(context, "station_search_placeholder"),
+                    prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                    suffixIcon: _searchCtrl.text.isNotEmpty
+                        ? IconButton(
+                            tooltip: I18n.t(context, "a11y_clear_search"),
+                            icon: const Icon(Icons.cancel_rounded, size: 18),
+                            onPressed: () => _searchCtrl.clear(),
+                          )
+                        : null,
+                  ),
+                ),
+              ),
+              // Current location and favourite stations, one tap each.
+              SizedBox(
+                height: 48,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  children: [
+                    _QuickChip(
+                      icon: Icons.near_me_rounded,
+                      iconColor: theme.colorScheme.primary,
+                      label: _locatingGps
+                          ? I18n.t(context, "station_locating")
+                          : I18n.t(context, "station_get_current_location"),
+                      onTap: _locatingGps ? null : _fetchNearbyByGps,
+                    ),
+                    for (var s in config.favoriteStations) ...[
+                      const SizedBox(width: 8),
+                      _QuickChip(
+                        icon: Icons.star_rounded,
+                        iconColor: ios.secondaryLabel,
+                        label: s.name,
+                        onTap: () => _selectStation(config, s),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              SizedBox(
+                height: 2,
+                child: (_loading || _locatingGps) ? const LinearProgressIndicator(minHeight: 2) : null,
+              ),
+              Expanded(
+                child: isSearching
+                    ? _buildSearchResults(context, config, matchingHistory, filteredSearchResults)
+                    : _buildIdleStationList(context, config),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -284,7 +292,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
                   s,
                   Icons.schedule_outlined,
                   trailing: IconButton(
-                    icon: Icon(Icons.close_rounded, size: 14, color: ios.tertiaryLabel),
+                    icon: Icon(Icons.close_rounded, size: 20, color: ios.secondaryLabel),
                     tooltip: I18n.t(context, "a11y_remove_recent"),
                     onPressed: () => config.removeRecentStation(s.id),
                   ),
@@ -367,9 +375,8 @@ class _QuickChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ios = IosColors.of(context);
     return Material(
-      color: ios.secondaryGroupedBackground,
+      color: Theme.of(context).colorScheme.surfaceContainer,
       shape: const StadiumBorder(),
       child: InkWell(
         customBorder: const StadiumBorder(),
@@ -379,7 +386,7 @@ class _QuickChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 14, color: iconColor),
+              Icon(icon, size: 16, color: iconColor),
               const SizedBox(width: 6),
               Text(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
             ],

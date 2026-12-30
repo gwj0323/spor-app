@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../config/app_config.dart';
 import '../i18n/translations.dart';
 import '../models/trip.dart';
+import '../services/smart/trip_times.dart';
 import '../services/trip_reminders.dart';
 import '../state/trip_alerts_store.dart';
 import '../theme/app_theme.dart';
@@ -38,6 +39,7 @@ class TripReminderSheet extends StatelessWidget {
     final now = DateTime.now();
     final trip = tracked.trip;
     final problem = tracked.problem(now);
+    final times = TripTimes.of(trip, now);
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
@@ -50,10 +52,13 @@ class TripReminderSheet extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("${tracked.origin.name} → ${tracked.destination.name}", style: theme.textTheme.titleLarge),
+                Text(
+                  "${tracked.origin.name} → ${tracked.destination.name}",
+                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                ),
                 const SizedBox(height: 2),
                 Text(
-                  "${trip.depTime}\u2009–\u2009${trip.arrTime}",
+                  "${times.leave == null ? trip.depTime : TripTimes.clock(times.leave!)}\u2009–\u2009${times.arrive == null ? trip.arrTime : TripTimes.clock(times.arrive!)}",
                   style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ],
@@ -65,7 +70,9 @@ class TripReminderSheet extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [for (final (i, leg) in trip.legs.indexed) TripLegDetail(key: ValueKey(i), leg: leg)],
+              children: [
+                for (final (i, leg) in TripTimes.legs(trip, now).indexed) TripLegDetail(key: ValueKey(i), leg: leg),
+              ],
             ),
           ),
           Center(
@@ -107,6 +114,7 @@ class _LeaveRow extends StatelessWidget {
         alerts.setPrefs(tracked.key, prefs.copyWith(lead: prefs.lead + minutes, auto: false), lang);
 
     return GroupedSection(
+      color: theme.colorScheme.surfaceContainer,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
@@ -118,7 +126,10 @@ class _LeaveRow extends StatelessWidget {
                   children: [
                     Text(
                       "${I18n.t(context, "reminder_leave_at")} ${TripReminders.clock(leave)}",
-                      style: theme.textTheme.titleLarge?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                     Text(
                       I18n.t(context, prefs.walk == null ? "reminder_leave_fixed" : "reminder_leave_walk", {

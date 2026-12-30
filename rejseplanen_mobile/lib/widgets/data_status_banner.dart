@@ -15,8 +15,8 @@ class DataStatusBanner extends StatelessWidget {
   final DateTime? fetchedAt;
   final VoidCallback? onRetry;
 
-  /// Card colour; defaults to the grouped-list card colour.
-  final Color? background;
+  /// A plain line without a card, for edge-to-edge lists.
+  final bool flat;
 
   const DataStatusBanner({
     super.key,
@@ -24,17 +24,17 @@ class DataStatusBanner extends StatelessWidget {
     this.failure,
     this.fetchedAt,
     this.onRetry,
-    this.background,
+    this.flat = false,
   });
 
-  factory DataStatusBanner.of(ApiResult<dynamic> result, {Key? key, VoidCallback? onRetry, Color? background}) =>
+  factory DataStatusBanner.of(ApiResult<dynamic> result, {Key? key, VoidCallback? onRetry, bool flat = false}) =>
       DataStatusBanner(
         key: key,
         source: result.source,
         failure: result.failure,
         fetchedAt: result.fetchedAt,
         onRetry: onRetry,
-        background: background,
+        flat: flat,
       );
 
   static bool needsBanner(DataSource source, ApiFailure? failure) => source != DataSource.live || failure != null;
@@ -74,35 +74,43 @@ class DataStatusBanner extends StatelessWidget {
       fontWeight: FontWeight.w600,
     );
 
+    // In a flat line the link ends where the rows below end.
+    final linkButton = TextButton.styleFrom(
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      padding: flat ? const EdgeInsets.only(left: 12) : null,
+    );
+
     return Semantics(
       liveRegion: true,
       container: true,
       child: Container(
-        decoration: BoxDecoration(
-          color: background ?? ios.secondaryGroupedBackground,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.fromLTRB(14, 0, 6, 0),
+        decoration: flat
+            ? null
+            : BoxDecoration(color: ios.secondaryGroupedBackground, borderRadius: BorderRadius.circular(12)),
+        constraints: BoxConstraints(minHeight: flat ? 40 : 44),
+        padding: flat ? EdgeInsets.zero : const EdgeInsets.fromLTRB(14, 0, 6, 0),
         child: Row(
           children: [
             Icon(icon, size: 18, color: iconColor),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(text, style: theme.textTheme.bodySmall?.copyWith(color: ios.label)),
+                child: Text(
+                  text,
+                  style: theme.textTheme.bodySmall?.copyWith(color: flat ? ios.secondaryLabel : ios.label),
+                ),
               ),
             ),
             if (canRetry)
               TextButton(
-                style: TextButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                style: linkButton,
                 onPressed: onRetry,
                 child: Text(I18n.t(context, 'api_retry'), style: linkStyle),
               ),
             if (showSettings)
               TextButton(
-                style: TextButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                style: linkButton,
                 onPressed: () => openApiSettings(context),
                 child: Text(I18n.t(context, 'api_open_settings'), style: linkStyle),
               ),

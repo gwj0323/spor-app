@@ -242,16 +242,32 @@ class TransitBadge extends StatelessWidget {
   final double? fontSize;
   final double? height;
 
-  const TransitBadge({super.key, required this.text, this.typeCode = "TOG", this.fontSize, this.height = 24.0});
+  /// Fixed width, so badges in a list line up; long names shrink to fit.
+  final double? width;
+
+  /// Width of the badge column in departure lists.
+  static const double column = 52;
+
+  const TransitBadge({
+    super.key,
+    required this.text,
+    this.typeCode = "TOG",
+    this.fontSize,
+    this.height = 24.0,
+    this.width,
+  });
 
   @override
   Widget build(BuildContext context) {
     final info = TransitBadgeHelper.parse(text, typeCode);
     final h = height ?? 24.0;
-    final w = info.isSingle ? h * 1.05 : null;
+    final w = width ?? (info.isSingle ? h * 1.05 : null);
 
     final double calcFontSize =
-        fontSize ?? (info.isSingle ? 13.0 : (info.display.length > 7 ? 10.0 : (info.display.length > 4 ? 11.0 : 12.0)));
+        fontSize ??
+        (info.isSingle
+            ? (width == null ? 13.0 : 14.0)
+            : (info.display.length > 7 ? 10.0 : (info.display.length > 4 ? 11.0 : 12.0)));
 
     // Screen readers get the full line name ("Bus 5C") instead of the badge text.
     return Semantics(
@@ -260,21 +276,24 @@ class TransitBadge extends StatelessWidget {
       child: Container(
         height: h,
         width: w,
-        padding: info.isSingle ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 6.0),
+        padding: info.isSingle ? EdgeInsets.zero : EdgeInsets.symmetric(horizontal: width == null ? 6 : 4),
         decoration: BoxDecoration(color: info.bg, borderRadius: BorderRadius.circular(info.isSingle ? 5.0 : 6.0)),
         child: Center(
           widthFactor: 1,
-          child: Text(
-            info.display,
-            maxLines: 1,
-            softWrap: false,
-            overflow: TextOverflow.visible,
-            style: TextStyle(
-              color: info.fg,
-              fontWeight: FontWeight.w700,
-              fontSize: calcFontSize,
-              letterSpacing: 0,
-              height: 1.0,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              info.display,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.visible,
+              style: TextStyle(
+                color: info.fg,
+                fontWeight: FontWeight.w700,
+                fontSize: calcFontSize,
+                letterSpacing: 0,
+                height: 1.0,
+              ),
             ),
           ),
         ),

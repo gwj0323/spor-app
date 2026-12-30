@@ -12,6 +12,7 @@ import '../services/trip_updates.dart';
 import '../state/trip_alerts_store.dart';
 import '../theme/status_palette.dart';
 import 'ios.dart';
+import 'route_title.dart';
 import 'trip_reminder_sheet.dart';
 
 /// The trips the user set reminders for, at the top of the journey screen:
@@ -153,12 +154,11 @@ class _UpcomingRemindersState extends State<UpcomingReminders> with WidgetsBindi
     final next = t.plan(now, lang).where((r) => r.at.isAfter(now)).firstOrNull;
 
     return GroupedRow(
-      leading: RowIcon(
+      leading: Icon(
         _blocked ? Icons.notifications_off_outlined : Icons.notifications_active_rounded,
-        color: theme.colorScheme.primary,
-        background: theme.colorScheme.primaryContainer,
+        color: theme.colorScheme.onSurface,
       ),
-      title: Text("${t.origin.name} → ${t.destination.name}", style: const TextStyle(fontWeight: FontWeight.w600)),
+      title: RouteTitle(t.origin.name, t.destination.name, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text.rich(
         TextSpan(
           children: [

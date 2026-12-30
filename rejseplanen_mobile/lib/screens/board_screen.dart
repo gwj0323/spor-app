@@ -23,18 +23,24 @@ import '../widgets/journey_detail_sheet.dart';
 import '../theme/app_theme.dart';
 import '../theme/status_palette.dart';
 import '../widgets/ios.dart';
+import '../widgets/route_title.dart';
 import '../widgets/trip_bar.dart';
 
 class BoardScreen extends StatefulWidget {
   final Station? initialStation;
 
-  const BoardScreen({super.key, this.initialStation});
+  /// Replaced in tests.
+  final DateTime Function()? now;
+
+  const BoardScreen({super.key, this.initialStation, this.now});
 
   @override
   State<BoardScreen> createState() => _BoardScreenState();
 }
 
 class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
+  DateTime _now() => (widget.now ?? DateTime.now)();
+
   /// False shows departures, true shows arrivals.
   bool _showArrivals = false;
 
@@ -154,14 +160,14 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
     final list = _showArrivals ? _arrivals : _departures;
     final left = _ahead(list).length;
     final runningOut = left < 3 && left < list.length;
-    final old = DateTime.now().difference(last) >= const Duration(minutes: 1);
+    final old = _now().difference(last) >= const Duration(minutes: 1);
     if (old && (_wasHidden || runningOut)) _fetchBoard(showIndicator: false);
     _wasHidden = false;
   }
 
   /// [list] without what has left already. The current minute still counts.
   List<Departure> _ahead(List<Departure> list) {
-    final now = DateTime.now();
+    final now = _now();
     final minute = DateTime(now.year, now.month, now.day, now.hour, now.minute);
     return list.where((d) => !(_timeOf(d)?.isBefore(minute) ?? false)).toList();
   }
@@ -169,14 +175,27 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
   static DateTime? _timeOf(Departure d) =>
       HafasParser.dateTimeOf(d.rtDate.isNotEmpty ? d.rtDate : d.date, d.rtTime.isNotEmpty ? d.rtTime : d.time);
 
+  /// Repaints when the minute changes: that is when a row leaves the list
+  /// and the countdowns move on.
+  void _startClock() {
+    final now = _now();
+    final next = DateTime(now.year, now.month, now.day, now.hour, now.minute + 1);
+    _clockTimer = Timer(next.difference(now) + const Duration(milliseconds: 50), () {
+      if (!mounted) return;
+      setState(() {});
+      _startClock();
+      _refreshIfOld();
+    });
+  }
+
   void _updateRefreshTimer() {
     if (!mounted) return;
     if (_isVisible) {
-      _clockTimer ??= Timer.periodic(const Duration(seconds: 30), (_) {
-        if (!mounted) return;
+      if (_clockTimer == null) {
+        // Coming back: drop what left while the board was hidden.
         setState(() {});
-        _refreshIfOld();
-      });
+        _startClock();
+      }
     } else {
       _clockTimer?.cancel();
       _clockTimer = null;
@@ -194,7 +213,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
     _refreshTimer = Timer.periodic(interval, (_) => _fetchBoard(showIndicator: false));
     // Catch up straight away when coming back to a stale board.
     final last = _lastFetch;
-    if (last == null || DateTime.now().difference(last) >= interval) {
+    if (last == null || _now().difference(last) >= interval) {
       _fetchBoard(showIndicator: false);
     }
   }
@@ -280,7 +299,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
         }
       }
       _lastResult = res;
-      _lastFetch = DateTime.now();
+      _lastFetch = _now();
       _isLoading = false;
     });
     _pushWidget();
@@ -383,13 +402,13 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Flexible(
-                          child: Text(
-                            _nearbyMode
-                                ? I18n.t(context, "board_nearby_title", {"count": "${_nearbyStops.length}"})
-                                : _currentStation.name,
-                            style: theme.textTheme.titleLarge,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                          child: _nearbyMode
+                              ? Text(
+                                  I18n.t(context, "board_nearby_title", {"count": "${_nearbyStops.length}"}),
+                                  style: theme.textTheme.titleLarge,
+                                  overflow: TextOverflow.ellipsis,
+                                )
+                              : _StationName(_currentStation.name),
                         ),
                         const SizedBox(width: 4),
                         Icon(Icons.arrow_drop_down, color: ios.secondaryLabel),
@@ -543,12 +562,8 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
               SliverToBoxAdapter(
                 child: DataStatusBanner.needsBanner(_lastResult!.source, _lastResult!.failure)
                     ? Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-                        child: DataStatusBanner.of(
-                          _lastResult!,
-                          onRetry: () => _fetchBoard(),
-                          background: theme.colorScheme.surfaceContainer,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: DataStatusBanner.of(_lastResult!, onRetry: () => _fetchBoard(), flat: true),
                       )
                     : const SizedBox.shrink(),
               ),
@@ -575,7 +590,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                 padding: const EdgeInsets.only(bottom: 24),
                 sliver: SliverList.separated(
                   itemCount: filteredList.length,
-                  separatorBuilder: (_, _) => const Divider(indent: 20, endIndent: 20),
+                  separatorBuilder: (_, _) => const Divider(indent: 20 + TransitBadge.column + 12, endIndent: 20),
                   // The first rows arrive one after another when the list changes
                   // (station, departures/arrivals or mode), not on every refresh.
                   itemBuilder: (ctx, i) => i < 12
@@ -598,7 +613,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
   int? _minutesUntil(Departure item) {
     final when = _timeOf(item);
     if (when == null) return null;
-    final mins = when.difference(DateTime.now()).inSeconds / 60;
+    final mins = when.difference(_now()).inSeconds / 60;
     if (mins < -1 || mins > 59) return null;
     return mins.ceil().clamp(0, 59);
   }
@@ -652,18 +667,13 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
       onTap: () {
         JourneyDetailSheet.show(context, departure: item, currentStation: _currentStation.name);
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 64),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         child: Row(
           children: [
-            SizedBox(
-              width: 58,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: TransitBadge(text: item.name, typeCode: item.type, height: 28),
-              ),
-            ),
-            const SizedBox(width: 10),
+            TransitBadge(text: item.name, typeCode: item.type, height: 28, width: TransitBadge.column),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -696,7 +706,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 if (mins != null && mins > 0)
-                  BigMinutes("board_in_min", mins, size: 22, color: isLate ? statusColor : null)
+                  BigMinutes("board_in_min", mins, size: 22)
                 else
                   Text(
                     mins == 0 ? I18n.t(context, "board_now") : clock,
@@ -704,7 +714,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       fontFeatures: const [FontFeature.tabularFigures()],
-                      color: item.isCancelled ? muted : (isLate ? statusColor : null),
+                      color: item.isCancelled ? muted : (isLate && mins == null ? statusColor : null),
                       decoration: item.isCancelled ? TextDecoration.lineThrough : null,
                     ),
                   ),
@@ -722,6 +732,29 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The station at the top, with what stands in brackets on a second line, as
+/// stops of one station differ only there.
+class _StationName extends StatelessWidget {
+  final String name;
+
+  const _StationName(this.name);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final (main, detail) = splitStationName(name);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(main, style: theme.textTheme.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
+        if (detail != null)
+          Text(detail, style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ],
     );
   }
 }

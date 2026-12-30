@@ -42,32 +42,28 @@ class SettingsScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
         children: [
           GroupedSection(
-            separatorIndent: 72,
+            separatorIndent: 56,
             children: [
               _CategoryRow(
                 icon: Icons.palette_outlined,
-                color: const Color(0xFF6750A4),
                 title: I18n.t(context, "settings_cat_appearance"),
                 summary: "${themeName()} · ${langName()}",
                 onTap: () => open(context, const AppearanceSettingsPage()),
               ),
               _CategoryRow(
                 icon: Icons.notifications_outlined,
-                color: const Color(0xFFE65100),
                 title: I18n.t(context, "settings_cat_notifications"),
                 summary: I18n.t(context, config.routeAlerts ? "settings_route_alerts_on" : "settings_route_alerts_off"),
                 onTap: () => open(context, const NotificationSettingsPage()),
               ),
               _CategoryRow(
                 icon: Icons.key_outlined,
-                color: const Color(0xFF007D55),
                 title: I18n.t(context, "settings_cat_data"),
                 summary: I18n.t(context, config.hasApiKey ? "settings_api_status_saved" : "settings_api_status_none"),
                 onTap: () => open(context, const ApiSettingsPage()),
               ),
               _CategoryRow(
                 icon: Icons.sort_rounded,
-                color: const Color(0xFF005776),
                 title: I18n.t(context, "settings_ml_group"),
                 summary: I18n.t(context, "settings_ml_stats", {
                   "samples": "${habits.learnedSamplesCount}",
@@ -80,11 +76,10 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           GroupedSection(
-            separatorIndent: 72,
+            separatorIndent: 56,
             children: [
               _CategoryRow(
                 icon: Icons.info_outline_rounded,
-                color: const Color(0xFF5F6368),
                 title: I18n.t(context, "settings_about_group"),
                 summary: I18n.t(context, "settings_about_desc"),
                 onTap: () => open(context, const _SimplePage(titleKey: "settings_about_group", child: AboutSection())),
@@ -97,27 +92,19 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-/// A category on the settings home: a white icon on a coloured circle,
-/// the name and a one-line summary.
+/// A category on the settings home: an icon, the name and a one-line summary.
 class _CategoryRow extends StatelessWidget {
   final IconData icon;
-  final Color color;
   final String title;
   final String summary;
   final VoidCallback onTap;
 
-  const _CategoryRow({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.summary,
-    required this.onTap,
-  });
+  const _CategoryRow({required this.icon, required this.title, required this.summary, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return GroupedRow(
-      leading: RowIcon(icon, color: Colors.white, background: color),
+      leading: Icon(icon, color: Theme.of(context).colorScheme.onSurface),
       title: Text(title),
       subtitle: Text(summary, maxLines: 1),
       onTap: onTap,

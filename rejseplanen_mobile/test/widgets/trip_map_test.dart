@@ -16,6 +16,7 @@ import 'package:mobile/state/navigation_controller.dart';
 import 'package:mobile/state/trip_alerts_store.dart';
 import 'package:mobile/theme/app_theme.dart';
 import 'package:mobile/widgets/app_map.dart';
+import 'package:mobile/widgets/route_title.dart';
 import 'package:mobile/widgets/stop_departures.dart';
 import 'package:mobile/widgets/trip_bar.dart';
 import 'package:mobile/widgets/trip_card.dart';
@@ -148,16 +149,27 @@ void main() {
     expect(find.byType(StopDepartures), findsOneWidget);
     expect(find.text('All departures'), findsOneWidget);
 
+    // However far the panel was pulled, results show half map, half list.
+    final sheet = tester.widget<DraggableScrollableSheet>(find.byType(DraggableScrollableSheet)).controller!;
+    final rest = sheet.size;
+    sheet.jumpTo(0.95);
+    await tester.pump();
     nav.openTrip(_kbh, _cph);
     await settle();
+    expect(sheet.size, closeTo(rest, .01));
+    sheet.jumpTo(0.2);
+    await tester.pump();
     expect(find.byType(TripCard), findsNWidgets(MockData.getTrips('a', 'b').length));
-    expect(find.text('København H → CPH Lufthavn'), findsOneWidget);
+    // The test font is too wide for the whole title on this phone.
+    final title = tester.widget<RouteTitle>(find.byType(RouteTitle).first);
+    expect((title.origin, title.destination), ('København H', 'CPH Lufthavn'));
     // Only the selected trip is drawn: the first one changes at Nørreport.
     expect(find.widgetWithText(MapLabel, 'Nørreport St.'), findsOneWidget);
 
     // The system back button returns to the home map instead of leaving.
     await tester.binding.handlePopRoute();
     await settle();
+    expect(sheet.size, closeTo(rest, .01));
     expect(find.byType(TripCard), findsNothing);
     expect(find.text('Where to?'), findsOneWidget);
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:intl/intl.dart' hide TextDirection;
@@ -14,6 +15,7 @@ import '../widgets/stop_departures.dart';
 import '../widgets/transit_badge.dart';
 import '../i18n/translations.dart';
 import '../widgets/station_picker.dart';
+import '../services/smart/trip_times.dart';
 import '../widgets/trip_card.dart';
 import '../widgets/data_status_banner.dart';
 import '../widgets/suggested_routes.dart';
@@ -21,6 +23,7 @@ import '../state/navigation_controller.dart';
 import '../widgets/settings_action.dart';
 import '../widgets/home_work_bar.dart';
 import '../widgets/ios.dart';
+import '../widgets/route_title.dart';
 import '../widgets/smart_home_section.dart';
 import '../widgets/upcoming_reminders.dart';
 import '../theme/app_theme.dart';
@@ -97,11 +100,17 @@ class _TripScreenState extends State<TripScreen> with SingleTickerProviderStateM
   /// replace the results of a newer search.
   int _searchSeq = 0;
 
+  Timer? _tick;
+
   @override
   void initState() {
     super.initState();
     _nav = context.read<NavigationController>();
     _nav!.addListener(_onNavigationChanged);
+    // Keeps the minutes on the trip cards right.
+    _tick = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (mounted && _hasSearched && _nav?.current == AppTab.trip) setState(() {});
+    });
     final pending = _nav!.takeTripRequest();
     if (pending != null) {
       _origin = pending.origin;
@@ -129,6 +138,7 @@ class _TripScreenState extends State<TripScreen> with SingleTickerProviderStateM
 
   @override
   void dispose() {
+    _tick?.cancel();
     _nav?.removeListener(_onNavigationChanged);
     _camera.dispose();
     _sheet.dispose();
@@ -316,8 +326,13 @@ class _TripScreenState extends State<TripScreen> with SingleTickerProviderStateM
       camera.screenOffsetToLatLng(Offset(_area.width / 2, (_topCover + _area.height * (1 - _sheetRest)) / 2));
 
   void _restSheet() {
-    if (!_sheet.isAttached) return;
-    _sheet.animateTo(_sheetRest, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+    // After the frame: switching between home and results replaces the
+    // panel's scroll view, which ends any animation already running.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_sheet.isAttached) return;
+      _sheet.animateTo(_sheetRest, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   // ---------------------------------------------------------------------------
@@ -418,7 +433,10 @@ class _TripScreenState extends State<TripScreen> with SingleTickerProviderStateM
       _trips = res.data;
       _lastResult = res;
       _isLoading = false;
-      _selectedTrip = res.data.where(_tripMatchesFilters).firstOrNull?.idx;
+      final shown = res.data.where(_tripMatchesFilters);
+      final now = DateTime.now();
+      // On the map: the first one that can still be caught.
+      _selectedTrip = (shown.where((t) => !TripTimes.of(t, now).missed(now)).firstOrNull ?? shown.firstOrNull)?.idx;
     });
     _showTripOnMap();
   }
@@ -533,7 +551,7 @@ class _TripScreenState extends State<TripScreen> with SingleTickerProviderStateM
                   width: 240,
                   height: 30,
                   alignment: const Alignment(0, -1.9),
-                  child: Center(child: MapLabel(stop.name, lines: _homeStopLines)),
+                  child: Center(child: MapLabel(splitStationName(stop.name).$1, lines: _homeStopLines)),
                 ),
               ],
             ],
@@ -742,12 +760,8 @@ class _TripScreenState extends State<TripScreen> with SingleTickerProviderStateM
       SizedBox(height: 2, child: _isLoading ? const LinearProgressIndicator(minHeight: 2) : null),
       if (_lastResult != null && !_isLoading && DataStatusBanner.needsBanner(_lastResult!.source, _lastResult!.failure))
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-          child: DataStatusBanner.of(
-            _lastResult!,
-            onRetry: _searchTrips,
-            background: theme.colorScheme.surfaceContainer,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: DataStatusBanner.of(_lastResult!, onRetry: _searchTrips, flat: true),
         ),
       for (final (i, item) in scoredTrips.indexed) ...[
         if (i > 0) const Divider(),
@@ -1232,10 +1246,9 @@ class _TripScreenState extends State<TripScreen> with SingleTickerProviderStateM
                 onTap: () => setState(() => _collapsed = false),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    "${_origin.name} → ${_destination.name}",
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: RouteTitle(
+                    _origin.name,
+                    _destination.name,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),

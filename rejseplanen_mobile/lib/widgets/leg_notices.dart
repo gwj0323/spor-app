@@ -50,9 +50,13 @@ class _LegNoticesState extends State<LegNotices> {
                   children: [
                     Text(
                       I18n.t(context, 'notices_other', {'n': '${rest.length}'}),
-                      style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary),
+                      style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
-                    Icon(_open ? Icons.expand_less : Icons.expand_more, size: 18, color: theme.colorScheme.primary),
+                    Icon(
+                      _open ? Icons.expand_less : Icons.expand_more,
+                      size: 18,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ],
                 ),
               ),

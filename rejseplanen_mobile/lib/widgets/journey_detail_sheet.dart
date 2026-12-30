@@ -108,21 +108,10 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
       );
     } else {
       body = ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        padding: const EdgeInsets.only(top: 4, bottom: 24),
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            decoration: BoxDecoration(
-              color: ios.secondaryGroupedBackground,
-              borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-            ),
-            child: Column(
-              children: [
-                for (var idx = 0; idx < _stops!.length; idx++)
-                  _stopRow(context, _stops![idx], idx == 0, idx == _stops!.length - 1, lineColor, palette),
-              ],
-            ),
-          ),
+          for (var idx = 0; idx < _stops!.length; idx++)
+            _stopRow(context, _stops![idx], idx == 0, idx == _stops!.length - 1, lineColor, palette),
         ],
       );
     }
@@ -131,7 +120,7 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.75),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: ios.groupedBackground,
+        color: theme.colorScheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Material(
@@ -230,9 +219,9 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
-              width: 64,
+              width: 68,
               child: Padding(
-                padding: const EdgeInsets.only(left: 16),
+                padding: const EdgeInsets.only(left: 20),
                 child: Center(
                   child: SizedBox(
                     width: double.infinity,
@@ -269,7 +258,7 @@ class _JourneyDetailSheetState extends State<JourneyDetailSheet> {
             const SizedBox(width: 10),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(0, 9, 16, 9),
+                padding: const EdgeInsets.fromLTRB(0, 9, 20, 9),
                 child: Row(
                   children: [
                     Expanded(
