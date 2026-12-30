@@ -29,13 +29,18 @@ import '../widgets/trip_bar.dart';
 class BoardScreen extends StatefulWidget {
   final Station? initialStation;
 
-  const BoardScreen({super.key, this.initialStation});
+  /// Replaced in tests.
+  final DateTime Function()? now;
+
+  const BoardScreen({super.key, this.initialStation, this.now});
 
   @override
   State<BoardScreen> createState() => _BoardScreenState();
 }
 
 class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
+  DateTime _now() => (widget.now ?? DateTime.now)();
+
   /// False shows departures, true shows arrivals.
   bool _showArrivals = false;
 
@@ -155,14 +160,14 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
     final list = _showArrivals ? _arrivals : _departures;
     final left = _ahead(list).length;
     final runningOut = left < 3 && left < list.length;
-    final old = DateTime.now().difference(last) >= const Duration(minutes: 1);
+    final old = _now().difference(last) >= const Duration(minutes: 1);
     if (old && (_wasHidden || runningOut)) _fetchBoard(showIndicator: false);
     _wasHidden = false;
   }
 
   /// [list] without what has left already. The current minute still counts.
   List<Departure> _ahead(List<Departure> list) {
-    final now = DateTime.now();
+    final now = _now();
     final minute = DateTime(now.year, now.month, now.day, now.hour, now.minute);
     return list.where((d) => !(_timeOf(d)?.isBefore(minute) ?? false)).toList();
   }
@@ -170,14 +175,27 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
   static DateTime? _timeOf(Departure d) =>
       HafasParser.dateTimeOf(d.rtDate.isNotEmpty ? d.rtDate : d.date, d.rtTime.isNotEmpty ? d.rtTime : d.time);
 
+  /// Repaints when the minute changes: that is when a row leaves the list
+  /// and the countdowns move on.
+  void _startClock() {
+    final now = _now();
+    final next = DateTime(now.year, now.month, now.day, now.hour, now.minute + 1);
+    _clockTimer = Timer(next.difference(now) + const Duration(milliseconds: 50), () {
+      if (!mounted) return;
+      setState(() {});
+      _startClock();
+      _refreshIfOld();
+    });
+  }
+
   void _updateRefreshTimer() {
     if (!mounted) return;
     if (_isVisible) {
-      _clockTimer ??= Timer.periodic(const Duration(seconds: 30), (_) {
-        if (!mounted) return;
+      if (_clockTimer == null) {
+        // Coming back: drop what left while the board was hidden.
         setState(() {});
-        _refreshIfOld();
-      });
+        _startClock();
+      }
     } else {
       _clockTimer?.cancel();
       _clockTimer = null;
@@ -195,7 +213,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
     _refreshTimer = Timer.periodic(interval, (_) => _fetchBoard(showIndicator: false));
     // Catch up straight away when coming back to a stale board.
     final last = _lastFetch;
-    if (last == null || DateTime.now().difference(last) >= interval) {
+    if (last == null || _now().difference(last) >= interval) {
       _fetchBoard(showIndicator: false);
     }
   }
@@ -281,7 +299,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
         }
       }
       _lastResult = res;
-      _lastFetch = DateTime.now();
+      _lastFetch = _now();
       _isLoading = false;
     });
     _pushWidget();
@@ -595,7 +613,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
   int? _minutesUntil(Departure item) {
     final when = _timeOf(item);
     if (when == null) return null;
-    final mins = when.difference(DateTime.now()).inSeconds / 60;
+    final mins = when.difference(_now()).inSeconds / 60;
     if (mins < -1 || mins > 59) return null;
     return mins.ceil().clamp(0, 59);
   }
