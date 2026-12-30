@@ -15,6 +15,8 @@ import 'notification_service.dart';
 import 'route_alerts.dart';
 import 'trip_updates.dart';
 import '../state/trip_alerts_store.dart';
+import 'commute_watch.dart';
+import 'smart/delay_history.dart';
 
 /// Entry point the OS calls for background work. Must be top level.
 @pragma('vm:entry-point')
@@ -97,7 +99,8 @@ class BackgroundRefresh {
     // Demo data must never reach a widget or a notification.
     if (!config.hasApiKey) return;
 
-    final client = RejseplanenApiClient(config);
+    await DelayHistory.shared.load();
+    final client = RejseplanenApiClient(config, delays: DelayHistory.shared);
     final lang = config.effectiveLanguage;
 
     final station = favorites.widgetStation;
@@ -113,6 +116,9 @@ class BackgroundRefresh {
     if (config.routeAlerts && !quiet) {
       await checkRoutes(client, alertRoutes(favorites), lang);
     }
+
+    // Regular trips are only looked at around their usual time.
+    await CommuteWatch(client: client, notifications: NotificationService()).run(DateTime.now(), lang);
   }
 
   /// Looks up fresh times for the trips with reminders.

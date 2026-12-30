@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../i18n/translations.dart';
 import '../models/trip.dart';
 import '../services/api_client.dart';
+import 'leg_notices.dart';
 import 'transit_badge.dart';
 import '../theme/app_theme.dart';
 import '../theme/status_palette.dart';
@@ -29,7 +30,6 @@ class _TripLegDetailState extends State<TripLegDetail> {
     final theme = Theme.of(context);
 
     final ios = IosColors.of(context);
-    final palette = StatusPalette.of(context);
     final lineColor = leg.isWalk ? ios.fillStrong : TransitBadgeHelper.parse(leg.name, leg.type).bg;
 
     Widget stopRow(TripStop stop) {
@@ -103,11 +103,7 @@ class _TripLegDetailState extends State<TripLegDetail> {
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
                       ),
                     ),
-                  for (final note in leg.notes.split('\n').where((n) => n.trim().isNotEmpty))
-                    Padding(
-                      padding: const EdgeInsets.only(left: 50, top: 4),
-                      child: Text(note, style: theme.textTheme.bodySmall?.copyWith(color: palette.warn)),
-                    ),
+                  LegNotices(leg: leg),
                   if (!leg.isWalk)
                     Padding(padding: const EdgeInsets.only(left: 46, top: 2), child: _buildStopsExpander(context, leg)),
                   const SizedBox(height: 6),

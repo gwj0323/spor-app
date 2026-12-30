@@ -1,6 +1,8 @@
 import '../../models/departure.dart';
 import '../../models/station.dart';
 import '../../models/trip.dart';
+import '../smart/crowding.dart';
+import '../smart/notice_filter.dart';
 
 /// Pure parsing of Rejseplanen REST API 2.0 (HAFAS) JSON responses.
 ///
@@ -125,8 +127,9 @@ class HafasParser {
     return out;
   }
 
-  /// Head + text of every active message in a `Messages` object.
-  static List<String> messageTexts(dynamic messages) {
+  /// Head + text of every active message in a `Messages` object, or only of
+  /// those that pass [where].
+  static List<String> messageTexts(dynamic messages, {bool Function(Map<String, dynamic> message)? where}) {
     final raw = messages is Map ? messages['Message'] : messages;
     final out = <String>[];
     for (final m in asList(raw)) {
@@ -136,6 +139,7 @@ class HafasParser {
       }
       if (m is! Map) continue;
       if (m['act'] == false) continue;
+      if (where != null && !where(asMap(m))) continue;
       final head = _str(m['head']).trim();
       final text = _str(m['text']).trim();
       if (head.isNotEmpty && text.isNotEmpty && !text.startsWith(head)) {
@@ -260,7 +264,8 @@ class HafasParser {
 
       // Only service messages (disruptions) go on the board row. Notes are
       // amenities such as "Mulighed for internet" and would drown them out.
-      final texts = _dedupe(messageTexts(d['Messages']));
+      // A lift out of order at some other station is left out.
+      final texts = _dedupe(messageTexts(d['Messages'], where: (m) => NoticeFilter.matters(m, from: _str(d['stop']))));
 
       out.add(
         Departure(
@@ -301,6 +306,7 @@ class HafasParser {
       rtTime: hasRt ? formatTime(s['rtTime']) : time,
       rtDate: normalizeDate(_str(s['rtDate'])) ?? '',
       cancelled: s['cancelled'] == true,
+      hasRealtime: hasRt,
     );
   }
 
@@ -363,7 +369,24 @@ class HafasParser {
     final stops = _stops(leg['Stops']);
 
     // Disruption messages first, then passenger notes (reservations, bikes, ...).
-    final texts = _dedupe([...messageTexts(leg['Messages']), ...noteTexts(leg['Notes'])]);
+    // Of the messages, those about this part of the route come before the rest.
+    final from = asMap(leg['Origin']);
+    final to = asMap(leg['Destination']);
+    int? index(Map<String, dynamic> s) => s['routeIdx'] is num ? (s['routeIdx'] as num).toInt() : null;
+    final notices = _dedupe(
+      messageTexts(
+        leg['Messages'],
+        where: (m) => NoticeFilter.matters(
+          m,
+          from: _str(from['name']),
+          to: _str(to['name']),
+          fromIdx: index(from),
+          toIdx: index(to),
+        ),
+      ),
+    );
+    final messages = messageTexts(leg['Messages']);
+    final texts = _dedupe([...notices, ...messages, ...noteTexts(leg['Notes'])]);
 
     return TripLeg(
       type: isWalk ? 'WALK' : (cat.isNotEmpty ? cat : (legType.isNotEmpty ? legType : 'TOG')),
@@ -372,6 +395,9 @@ class HafasParser {
       origin: _legEnd(asMap(leg['Origin'])),
       destination: _legEnd(asMap(leg['Destination'])),
       notes: texts.join('\n'),
+      notices: notices,
+      crowding: parseCrowding(leg['Occupancy'] ?? from['Occupancy']),
+      fewerCars: messages.any(saysFewerCars),
       journeyDetailRef: _journeyRef(leg),
       stops: stops.isEmpty ? null : stops,
       cancelled: leg['cancelled'] == true || leg['partCancelled'] == true,

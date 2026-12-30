@@ -11,6 +11,7 @@ import 'screens/onboarding_screen.dart';
 import 'services/api/response_cache.dart';
 import 'services/api_client.dart';
 import 'services/notification_service.dart';
+import 'services/smart/delay_history.dart';
 import 'state/favorites_store.dart';
 import 'state/habits_store.dart';
 import 'state/navigation_controller.dart';
@@ -26,7 +27,7 @@ void main() async {
   final habits = HabitsStore();
   final tripAlerts = TripAlertsStore(onNextCheck: BackgroundRefresh.scheduleTripCheck);
   await config.loadSettings();
-  await Future.wait([favorites.load(), habits.load()]);
+  await Future.wait([favorites.load(), habits.load(), DelayHistory.shared.load()]);
   await NotificationService().init(lang: config.effectiveLanguage);
   await tripAlerts.load(lang: config.effectiveLanguage);
   final launchTap = await NotificationService().launchTap();
@@ -47,7 +48,9 @@ void main() async {
         ChangeNotifierProvider.value(value: habits),
         ChangeNotifierProvider.value(value: tripAlerts),
         ChangeNotifierProvider(create: (_) => NavigationController()),
-        Provider<RejseplanenApiClient>(create: (_) => RejseplanenApiClient(config, cache: FileResponseCache())),
+        Provider<RejseplanenApiClient>(
+          create: (_) => RejseplanenApiClient(config, cache: FileResponseCache(), delays: DelayHistory.shared),
+        ),
       ],
       child: const SporApp(),
     ),

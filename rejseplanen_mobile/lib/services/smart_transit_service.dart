@@ -31,6 +31,7 @@ class SmartTransitService {
   TransitMlEngine get mlEngine => _mlEngine;
   int get learnedSamplesCount => _mlEngine.totalTrainingSteps;
   int get commuteHistoryCount => _commuteEvents.length;
+  List<CommuteEvent> get commuteEvents => List.unmodifiable(_commuteEvents);
 
   /// Effective 12-dimensional posterior weight vector from LinUCB
   List<double> get weights => List.unmodifiable(_mlEngine.posteriorWeights);
