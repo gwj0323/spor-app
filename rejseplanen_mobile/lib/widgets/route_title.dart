@@ -43,8 +43,10 @@ class RouteTitle extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, box) {
-        final from = splitStationName(origin).$1;
-        final to = splitStationName(destination).$1;
+        var from = splitStationName(origin).$1;
+        var to = splitStationName(destination).$1;
+        // Between two stops of one station, the brackets are what matters.
+        if (from == to) (from, to) = (origin, destination);
         final full = '$origin → $destination';
         for (final text in [full, '$from → $destination', '$from → $to']) {
           if (widthOf(text) <= box.maxWidth) return line(text, label: full);

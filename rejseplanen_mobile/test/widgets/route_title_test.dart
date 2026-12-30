@@ -34,6 +34,11 @@ void main() {
     expect(tester.getSize(find.text(' → CPH Lufthavn')).width, greaterThanOrEqualTo(150));
   });
 
+  testWidgets('brackets stay between two stops of one station', (tester) async {
+    await show(tester, 300, 'Nørreport St. (Metro)', 'Nørreport St. (Nørre Voldgade)');
+    expect(find.text('Nørreport St. (Metro)'), findsOneWidget);
+  });
+
   test('a name goes beside a stop that the route passes above and below', () {
     // As at Helsingør: the line comes from the south and leaves to the
     // north-west, then turns south again.
