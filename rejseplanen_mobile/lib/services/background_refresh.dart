@@ -1,4 +1,6 @@
+import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart' show NotificationResponse;
 import 'package:material_ui/material_ui.dart' show WidgetsFlutterBinding;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
@@ -11,6 +13,10 @@ import 'api_client.dart';
 import 'home_widget_service.dart';
 import 'notification_service.dart';
 import 'route_alerts.dart';
+import 'trip_updates.dart';
+import '../state/trip_alerts_store.dart';
+import 'commute_watch.dart';
+import 'smart/delay_history.dart';
 
 /// Entry point the OS calls for background work. Must be top level.
 @pragma('vm:entry-point')
@@ -26,10 +32,33 @@ void backgroundDispatcher() {
   });
 }
 
+/// Runs shortly before the user has to leave, board or get off.
+@pragma('vm:entry-point')
+Future<void> tripCheckAlarm() async {
+  try {
+    await BackgroundRefresh.checkTrips();
+  } catch (e) {
+    debugPrint('[BackgroundRefresh] trip check failed: $e');
+  }
+}
+
+/// A button on a notification that does not open the app: closing the card.
+@pragma('vm:entry-point')
+Future<void> onBackgroundNotificationAction(NotificationResponse response) async {
+  final tap = NotificationTap.from(response);
+  if (tap == null || tap.action != NotificationService.hideCardAction) return;
+  WidgetsFlutterBinding.ensureInitialized();
+  final config = AppConfig();
+  await config.loadSettings();
+  final alerts = TripAlertsStore(onNextCheck: BackgroundRefresh.scheduleTripCheck);
+  await alerts.load();
+  await alerts.hideCard(tap.tripKey, config.effectiveLanguage);
+}
+
 /// Periodic background work, about every 30 minutes (Android) or when iOS
-/// allows: refresh the home-screen widget and check saved routes for
-/// cancellations and big delays. Does nothing, and calls no API, when
-/// neither feature is in use.
+/// allows: refresh the home-screen widget, keep trip reminders in step with
+/// delays, and check saved routes for cancellations and big delays. Calls
+/// no API when none of these is in use.
 class BackgroundRefresh {
   /// Also listed under BGTaskSchedulerPermittedIdentifiers in ios/Runner/Info.plist.
   static const String taskId = 'com.spor.mobile.refresh';
@@ -70,7 +99,8 @@ class BackgroundRefresh {
     // Demo data must never reach a widget or a notification.
     if (!config.hasApiKey) return;
 
-    final client = RejseplanenApiClient(config);
+    await DelayHistory.shared.load();
+    final client = RejseplanenApiClient(config, delays: DelayHistory.shared);
     final lang = config.effectiveLanguage;
 
     final station = favorites.widgetStation;
@@ -79,10 +109,59 @@ class BackgroundRefresh {
       if (!res.hasFailure) await HomeWidgetService.update(station, res.data, lang);
     }
 
+    await _refreshTrips(client, lang);
+
     final hour = DateTime.now().hour;
     final quiet = hour >= quietFrom || hour < quietUntil;
     if (config.routeAlerts && !quiet) {
       await checkRoutes(client, alertRoutes(favorites), lang);
+    }
+
+    // Regular trips are only looked at around their usual time.
+    await CommuteWatch(client: client, notifications: NotificationService()).run(DateTime.now(), lang);
+  }
+
+  /// Looks up fresh times for the trips with reminders.
+  static Future<void> checkTrips() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    final config = AppConfig();
+    await config.loadSettings();
+    if (!config.hasApiKey) return;
+    await _refreshTrips(RejseplanenApiClient(config), config.effectiveLanguage);
+  }
+
+  static Future<void> _refreshTrips(RejseplanenApiClient client, String lang) async {
+    final alerts = TripAlertsStore(onNextCheck: scheduleTripCheck);
+    await alerts.load();
+    if (alerts.trackedTrips.isEmpty) return;
+    await NotificationService().init(lang: lang);
+    await alerts.refresh(LiveTripUpdates(client), lang, minGap: const Duration(minutes: 1));
+  }
+
+  static const int _tripCheckId = 4242;
+
+  /// Sets the alarm for the next trip check; each check sets the one after.
+  /// Android only: elsewhere the periodic task has to do.
+  static Future<void> scheduleTripCheck(DateTime? at) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await AndroidAlarmManager.initialize();
+      if (at == null) {
+        await AndroidAlarmManager.cancel(_tripCheckId);
+        return;
+      }
+      final exact = await NotificationService().canBeExact();
+      await AndroidAlarmManager.oneShotAt(
+        at,
+        _tripCheckId,
+        tripCheckAlarm,
+        exact: exact,
+        allowWhileIdle: true,
+        wakeup: true,
+        rescheduleOnReboot: true,
+      );
+    } catch (e) {
+      debugPrint('[BackgroundRefresh] trip check not scheduled: $e');
     }
   }
 

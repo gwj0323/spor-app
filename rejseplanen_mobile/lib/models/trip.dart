@@ -1,3 +1,5 @@
+import '../services/smart/crowding.dart';
+
 class TripStop {
   final String name;
   final String time;
@@ -9,6 +11,13 @@ class TripStop {
   final String rtDate;
   final bool cancelled;
 
+  /// Whether the API sent a prognosis. Without one [rtTime] repeats [time].
+  final bool hasRealtime;
+
+  /// Position, when the source gives one; used to draw the trip on the map.
+  final double? lat;
+  final double? lon;
+
   TripStop({
     required this.name,
     required this.time,
@@ -17,6 +26,9 @@ class TripStop {
     required this.rtTime,
     this.rtDate = '',
     this.cancelled = false,
+    this.hasRealtime = false,
+    this.lat,
+    this.lon,
   });
 
   factory TripStop.fromJson(Map<String, dynamic> json) {
@@ -28,6 +40,9 @@ class TripStop {
       rtTime: json['rtTime']?.toString() ?? json['time']?.toString() ?? '',
       rtDate: json['rtDate']?.toString() ?? '',
       cancelled: json['cancelled'] == true,
+      hasRealtime: json['hasRealtime'] == true,
+      lat: (json['lat'] as num?)?.toDouble(),
+      lon: (json['lon'] as num?)?.toDouble(),
     );
   }
 
@@ -39,6 +54,9 @@ class TripStop {
     'rtTime': rtTime,
     if (rtDate.isNotEmpty) 'rtDate': rtDate,
     if (cancelled) 'cancelled': true,
+    if (hasRealtime) 'hasRealtime': true,
+    if (lat != null) 'lat': lat,
+    if (lon != null) 'lon': lon,
   };
 }
 
@@ -52,6 +70,16 @@ class TripLeg {
 
   /// User-facing notes and service messages for this leg, one per line.
   final String notes;
+
+  /// The lines of [notes] that affect this ride between its two stops, as
+  /// opposed to amenities and problems elsewhere on the line.
+  final List<String> notices;
+
+  /// How full it is expected to be, when Rejseplanen says so.
+  final Crowding? crowding;
+
+  /// A service message says it runs with fewer carriages than usual.
+  final bool fewerCars;
   final String? journeyDetailRef;
   final List<TripStop>? stops;
   final bool cancelled;
@@ -63,6 +91,9 @@ class TripLeg {
     required this.origin,
     required this.destination,
     required this.notes,
+    this.notices = const [],
+    this.crowding,
+    this.fewerCars = false,
     this.journeyDetailRef,
     this.stops,
     this.cancelled = false,
@@ -86,6 +117,9 @@ class TripLeg {
       origin: TripStop.fromJson(asMap(json['origin'])),
       destination: TripStop.fromJson(asMap(json['destination'])),
       notes: json['notes']?.toString() ?? '',
+      notices: [for (final n in json['notices'] is List ? json['notices'] as List : const []) '$n'],
+      crowding: Crowding.values.asNameMap()[json['crowding']],
+      fewerCars: json['fewerCars'] == true,
       journeyDetailRef: json['journeyDetailRef']?.toString(),
       stops: parsedStops,
       cancelled: json['cancelled'] == true,
@@ -99,6 +133,9 @@ class TripLeg {
     'origin': origin.toJson(),
     'destination': destination.toJson(),
     'notes': notes,
+    if (notices.isNotEmpty) 'notices': notices,
+    if (crowding != null) 'crowding': crowding!.name,
+    if (fewerCars) 'fewerCars': true,
     if (journeyDetailRef != null) 'journeyDetailRef': journeyDetailRef,
     if (stops != null) 'stops': stops!.map((s) => s.toJson()).toList(),
     if (cancelled) 'cancelled': true,

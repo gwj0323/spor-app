@@ -29,7 +29,7 @@ It integrates directly with the official [Rejseplanen REST API](https://labs.rej
 - **Unified Trip Reminders**: One sheet to manage departure alerts, transfer alerts, arrival alerts, and the live status bar notification card.
 - **Calendar Export & Itinerary Sharing**: Export trips to Apple/Google Calendar or copy a formatted trip summary with 1 tap.
 - **Nearby Stops**: Find bus, train, and metro stops near your current location.
-- **Themes, Nav Styles & Languages**: English, Danish, and Chinese. Supports dark mode, Material You dynamic colors, custom hex accent colors, and switchable bottom navigation bar styles (floating frosted glass bar with sliding capsule or classic Material 3).
+- **Themes & Languages**: English, Danish, and Chinese. Supports dark mode, Material You dynamic colors, and custom hex accent colors.
 - **In-App Update Check**: Check for new GitHub releases directly from the Settings screen.
 - **Offline Demo**: Built-in mock data for testing without an API key.
 
@@ -111,7 +111,7 @@ Den integrerer direkte med den officielle [Rejseplanen REST API](https://labs.re
 - **Samlede rejsepåmindelser**: Én samlet menu til administration af afgangsnotifikationer, skiftepåmindelser, ankomstbeskeder samt løbende statuskort i notifikationslinjen.
 - **Kalendereksport & Rejsedeling**: Føj rejser til din kalender (Apple/Google) med et enkelt tryk, eller kopier en formateret rejseoversigt med linje og spor.
 - **Stationer i nærheden**: Find nemt bus-, tog- og metrostop nær din aktuelle position via GPS.
-- **Temaer, Navigation & Sprog**: Dansk, engelsk og kinesisk. Understøtter mørk tilstand, dynamiske Material You-farver, brugerdefinerede kontrastfarver og valgbar navigationslinje (svævende frosted-glass med glidende indikator eller klassisk Material 3).
+- **Temaer & Sprog**: Dansk, engelsk og kinesisk. Understøtter mørk tilstand, dynamiske Material You-farver og brugerdefinerede kontrastfarver.
 - **Opdatering i appen**: Tjek direkte efter nye versioner og GitHub Releases fra Indstillinger.
 - **Offline demo**: Indbyggede testdata, så appen kan afprøves uden en API-nøgle.
 

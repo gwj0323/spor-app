@@ -12,7 +12,7 @@ import '../services/api_client.dart';
 /// Favorites, learned habits and trip alerts live in their own stores
 /// (see lib/state/) so that changing one does not rebuild every screen.
 class AppConfig extends ChangeNotifier implements ApiCredentials {
-  static const String appVersion = '1.4.0';
+  static const String appVersion = '1.5.0';
   static const int appBuildNumber = 27;
   static const String androidPackageName = 'com.spor.mobile';
   static const String googlePlayUrl = 'https://play.google.com/store/apps/details?id=$androidPackageName';
@@ -38,7 +38,6 @@ class AppConfig extends ChangeNotifier implements ApiCredentials {
   String _language = 'system'; // 'system', 'zh_CN', 'en_US', 'da_DK'
   ThemeMode _themeMode = ThemeMode.system;
   String _accentColor = 'system'; // 'system' (Material You) or hex like '#C72027'
-  String _navBarStyle = 'liquid_glass'; // 'liquid_glass' or 'material3'
   int _autoRefreshInterval = 30;
   bool _onboardingDone = false;
   bool _routeAlerts = false;
@@ -54,7 +53,6 @@ class AppConfig extends ChangeNotifier implements ApiCredentials {
   String get accentColor => _accentColor;
   bool get isSystemAccentColor => _accentColor == 'system';
   int get autoRefreshInterval => _autoRefreshInterval;
-  String get navBarStyle => _navBarStyle;
 
   /// Background checks of saved routes for cancellations and big delays.
   bool get routeAlerts => _routeAlerts;
@@ -101,7 +99,6 @@ class AppConfig extends ChangeNotifier implements ApiCredentials {
       _language = data['language'] as String? ?? 'system';
       _autoRefreshInterval = (data['auto_refresh_interval'] as num?)?.toInt() ?? 30;
       _accentColor = data['accent_color'] as String? ?? 'system';
-      _navBarStyle = data['nav_bar_style'] as String? ?? 'liquid_glass';
       _routeAlerts = data['route_alerts'] as bool? ?? false;
       _themeMode = switch (data['theme']) {
         'Light' => ThemeMode.light,
@@ -155,7 +152,6 @@ class AppConfig extends ChangeNotifier implements ApiCredentials {
           _ => 'Auto',
         },
         'accent_color': _accentColor,
-        'nav_bar_style': _navBarStyle,
         'auto_refresh_interval': _autoRefreshInterval,
         'route_alerts': _routeAlerts,
       };
@@ -233,12 +229,6 @@ class AppConfig extends ChangeNotifier implements ApiCredentials {
 
   void setAccentColor(String color) {
     _accentColor = color;
-    saveSettings();
-  }
-
-  void setNavBarStyle(String style) {
-    if (_navBarStyle == style) return;
-    _navBarStyle = style;
     saveSettings();
   }
 

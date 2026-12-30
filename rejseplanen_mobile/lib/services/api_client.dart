@@ -13,6 +13,7 @@ import 'api/hafas_parser.dart';
 import 'api/response_cache.dart';
 import 'location_service.dart';
 import 'mock_data.dart';
+import 'smart/delay_history.dart';
 
 export 'api/api_result.dart';
 
@@ -73,8 +74,12 @@ class RejseplanenApiClient {
   final Map<String, String> _resolvedIds = {};
   static const int _maxResolvedIds = 200;
 
-  RejseplanenApiClient(this.credentials, {http.Client? httpClient, ResponseCache? cache})
-    : _http = httpClient ?? http.Client(),
+  /// Learns from live responses how late departures usually are.
+  final DelayHistory? _delays;
+
+  RejseplanenApiClient(this.credentials, {http.Client? httpClient, ResponseCache? cache, DelayHistory? delays})
+    : _delays = delays,
+      _http = httpClient ?? http.Client(),
       _cache = cache ?? const NoResponseCache();
 
   String get _apiKey => credentials.apiKey.trim();
@@ -357,12 +362,14 @@ class RejseplanenApiClient {
     if (date != null) params['date'] = date;
     if (timeStr != null && timeStr.isNotEmpty) params['time'] = HafasParser.formatTime(timeStr);
 
-    return _cachedRequest(
+    final res = await _cachedRequest(
       endpoint,
       params,
       (json) => HafasParser.parseBoard(json, arrival: arrival),
       const <Departure>[],
     );
+    if (!arrival && !res.hasFailure) unawaited(_delays?.recordBoard(res.data));
+    return res;
   }
 
   Future<ApiResult<List<Departure>>> getDepartureBoard(
@@ -401,9 +408,13 @@ class RejseplanenApiClient {
     useMetro: useMetro,
   );
 
+  /// Trips from [originId], or from the point [originLat], [originLon] when
+  /// both are given.
   Future<ApiResult<List<TripProposal>>> getTrips(
     String originId,
     String destId, {
+    double? originLat,
+    double? originLon,
     String? dateStr,
     String? timeStr,
     bool searchForArrival = false,
@@ -414,9 +425,17 @@ class RejseplanenApiClient {
     if (_demoMode) return ApiResult(MockData.getTrips(originId, destId), source: DataSource.demo);
     if (_apiKey.isEmpty) return const ApiResult.failed([], ApiFailure(ApiFailureKind.noApiKey));
 
-    final ids = await Future.wait([_resolveStationId(originId), _resolveStationId(destId)]);
+    final fromPoint = originLat != null && originLon != null;
+    final ids = await Future.wait([
+      fromPoint ? Future.value('') : _resolveStationId(originId),
+      _resolveStationId(destId),
+    ]);
     final params = <String, String>{
-      'originId': ids[0],
+      if (fromPoint) ...{
+        'originCoordLat': originLat.toStringAsFixed(6),
+        'originCoordLong': originLon.toStringAsFixed(6),
+      } else
+        'originId': ids[0],
       'destId': ids[1],
       'searchForArrival': searchForArrival ? '1' : '0',
     };
@@ -426,13 +445,15 @@ class RejseplanenApiClient {
     if (date != null) params['date'] = date;
     if (timeStr != null && timeStr.isNotEmpty) params['time'] = HafasParser.formatTime(timeStr);
 
-    return _cachedRequest(
+    final res = await _cachedRequest(
       'trip',
       params,
       (json) => HafasParser.parseTrips(json, originId: originId, destId: destId),
       const <TripProposal>[],
       timeout: const Duration(seconds: 15),
     );
+    if (!res.hasFailure) unawaited(_delays?.recordTrips(res.data));
+    return res;
   }
 
   /// Extracts the raw journey reference from a full URL, a 'ref=' / 'id='

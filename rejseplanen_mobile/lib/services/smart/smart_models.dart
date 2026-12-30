@@ -1,5 +1,3 @@
-import 'package:material_ui/material_ui.dart';
-
 import '../../models/station.dart';
 import '../../models/trip.dart';
 
@@ -151,25 +149,5 @@ class ScoredTripProposal {
     required this.isSmartPick,
     this.reasonKey,
     required this.transferRisk,
-  });
-}
-
-class LegSegmentShare {
-  final TripLeg leg;
-  final int durationMin;
-  final double ratio;
-  final Color color;
-  final Color textColor;
-  final String label;
-  final bool isWalk;
-
-  LegSegmentShare({
-    required this.leg,
-    required this.durationMin,
-    required this.ratio,
-    required this.color,
-    required this.textColor,
-    required this.label,
-    required this.isWalk,
   });
 }

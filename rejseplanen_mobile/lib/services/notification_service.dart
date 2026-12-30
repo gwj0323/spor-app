@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -5,19 +7,30 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../i18n/translations.dart';
-import '../models/station.dart';
 import '../models/trip.dart';
 import 'api/hafas_parser.dart';
+import 'background_refresh.dart';
+import 'trip_reminders.dart';
 
-/// One phase of the live trip card: from [start] the card shows [leg].
-class OngoingStage {
-  final DateTime start;
+/// What the user tapped: a trip's notification or one of its buttons.
+class NotificationTap {
+  final String tripKey;
 
-  /// When the card for this stage should disappear (start of the next
-  /// stage, or a while after arrival for the last one).
-  final DateTime end;
-  final TripLeg? leg;
-  const OngoingStage(this.start, this.end, this.leg);
+  /// One of the action ids in [NotificationService], or null for a tap on
+  /// the notification itself.
+  final String? action;
+  const NotificationTap(this.tripKey, this.action);
+
+  static NotificationTap? from(NotificationResponse? response) {
+    final payload = response?.payload;
+    if (payload == null || !payload.startsWith('{')) return null;
+    try {
+      final key = (jsonDecode(payload) as Map)['trip'];
+      return key is String ? NotificationTap(key, response!.actionId) : null;
+    } catch (_) {
+      return null;
+    }
+  }
 }
 
 class NotificationService {
@@ -32,12 +45,21 @@ class NotificationService {
   static const String channelId = 'spor_trip_reminders';
   static const String ongoingChannelId = 'spor_ongoing_trip';
 
-  /// Live trip card ids are [ongoingNotificationId] + stage index.
-  static const int ongoingNotificationId = 8888;
-  static const int maxOngoingStages = 24;
+  /// White silhouette in res/drawable. Android draws small icons from the alpha
+  /// channel only, so the opaque launcher icon would show as a blank square.
+  static const String androidIcon = 'ic_notification';
 
-  /// How long the last live card stays after the expected arrival.
-  static const Duration ongoingGrace = Duration(minutes: 15);
+  /// First id of the live card in version 1.4.0 and earlier.
+  static const int legacyCardId = 8888;
+  static const int testId = 999;
+
+  /// Buttons on trip notifications.
+  static const String useAlternativeAction = 'use_alternative';
+  static const String showNextAction = 'show_next';
+  static const String hideCardAction = 'hide_card';
+
+  /// The latest tap that has not been handled; the app clears it.
+  final ValueNotifier<NotificationTap?> tapped = ValueNotifier(null);
 
   Future<void> init({String lang = 'en_US'}) async {
     if (_initialized) return;
@@ -51,7 +73,7 @@ class NotificationService {
     }
 
     const initSettings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      android: AndroidInitializationSettings(androidIcon),
       iOS: DarwinInitializationSettings(
         requestAlertPermission: false,
         requestBadgePermission: false,
@@ -62,9 +84,8 @@ class NotificationService {
     try {
       await _plugin.initialize(
         settings: initSettings,
-        onDidReceiveNotificationResponse: (response) {
-          debugPrint('[NotificationService] Tapped notification: ${response.payload}');
-        },
+        onDidReceiveNotificationResponse: (response) => tapped.value = NotificationTap.from(response),
+        onDidReceiveBackgroundNotificationResponse: onBackgroundNotificationAction,
       );
       _initialized = true;
       await updateLanguage(lang, force: true);
@@ -137,9 +158,6 @@ class NotificationService {
       final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
       if (android != null) {
         await android.requestNotificationsPermission();
-        try {
-          await android.requestExactAlarmsPermission();
-        } catch (_) {}
         if (await android.areNotificationsEnabled() == true) granted = true;
       }
       return granted || await areNotificationsEnabled();
@@ -149,26 +167,65 @@ class NotificationService {
     }
   }
 
-  NotificationDetails _reminderDetails() => NotificationDetails(
-    android: AndroidNotificationDetails(
-      channelId,
-      I18n.tr('notif_channel_reminders', _channelLang),
-      channelDescription: I18n.tr('notif_channel_reminders_desc', _channelLang),
-      importance: Importance.max,
-      priority: Priority.max,
-      playSound: true,
-      enableVibration: true,
-      icon: '@mipmap/ic_launcher',
-      category: AndroidNotificationCategory.reminder,
-      visibility: NotificationVisibility.public,
-    ),
-    iOS: const DarwinNotificationDetails(
-      presentAlert: true,
-      presentBadge: true,
-      presentSound: true,
-      interruptionLevel: InterruptionLevel.timeSensitive,
-    ),
-  );
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+  /// Whether reminders come on the minute. New installs on Android 14+ must
+  /// be allowed to by the user; until then the system may hold them back.
+  Future<bool> canBeExact() async {
+    await init();
+    try {
+      return await _android?.canScheduleExactNotifications() ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// Opens the system page where exact alarms are allowed.
+  Future<void> requestExact() async {
+    try {
+      await _android?.requestExactAlarmsPermission();
+    } catch (e) {
+      debugPrint('[NotificationService] Exact alarm request failed: $e');
+    }
+  }
+
+  /// The tap that started the app, if a trip notification did.
+  Future<NotificationTap?> launchTap() async {
+    await init();
+    try {
+      final details = await _plugin.getNotificationAppLaunchDetails();
+      return details?.didNotificationLaunchApp == true ? NotificationTap.from(details!.notificationResponse) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  NotificationDetails _reminderDetails({String? body, bool silent = false, List<AndroidNotificationAction>? actions}) =>
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          channelId,
+          I18n.tr('notif_channel_reminders', _channelLang),
+          channelDescription: I18n.tr('notif_channel_reminders_desc', _channelLang),
+          importance: Importance.max,
+          priority: Priority.max,
+          playSound: true,
+          enableVibration: true,
+          icon: androidIcon,
+          // Shows all of a longer text when expanded.
+          styleInformation: body == null ? null : BigTextStyleInformation(body),
+          silent: silent,
+          actions: actions,
+          category: AndroidNotificationCategory.reminder,
+          visibility: NotificationVisibility.public,
+        ),
+        iOS: DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: !silent,
+          interruptionLevel: silent ? InterruptionLevel.passive : InterruptionLevel.timeSensitive,
+        ),
+      );
 
   Future<void> showInstantNotification({
     int id = 999,
@@ -178,7 +235,13 @@ class NotificationService {
   }) async {
     await init();
     try {
-      await _plugin.show(id: id, title: title, body: body, notificationDetails: _reminderDetails(), payload: payload);
+      await _plugin.show(
+        id: id,
+        title: title,
+        body: body,
+        notificationDetails: _reminderDetails(body: body),
+        payload: payload,
+      );
     } catch (e) {
       debugPrint('[NotificationService] Show notification error: $e');
     }
@@ -224,105 +287,98 @@ class NotificationService {
     return h;
   }
 
-  static int _tripIdBase(TripProposal trip, {Station? origin, Station? destination}) {
-    final sig = StringBuffer()
-      ..write(trip.depTime)
-      ..write('|')
-      ..write(trip.arrTime);
-    if (origin != null) sig.write('|${origin.name}');
-    if (destination != null) sig.write('|${destination.name}');
-    return stableHash(sig.toString());
-  }
-
   // ---------------------------------------------------------------------------
   // Trip reminders
   // ---------------------------------------------------------------------------
 
-  Future<List<Map<String, dynamic>>> scheduleTripReminders({
-    required TripProposal trip,
-    required Station origin,
-    required Station destination,
-    bool enableDeparture = true,
-    int depAdvanceMinutes = 10,
-    bool enableTransfer = true,
-    bool enableArrival = true,
-    int arrAdvanceMinutes = 5,
-    String lang = 'en_US',
+  static String _payload(String tripKey) => jsonEncode({'trip': tripKey});
+
+  Future<void> scheduleReminder(PlannedReminder r, {required String tripKey, required String lang}) async {
+    await init(lang: lang);
+    await _zoned(r.id, r.title, r.body, r.at, _reminderDetails(body: r.body), _payload(tripKey));
+  }
+
+  /// Shows [r] now; [silent] when it only replaces the text of one the user
+  /// has seen.
+  Future<void> showReminder(
+    PlannedReminder r, {
+    required String tripKey,
+    required String lang,
+    bool silent = false,
   }) async {
     await init(lang: lang);
-    await requestPermission();
+    try {
+      await _plugin.show(
+        id: r.id,
+        title: r.title,
+        body: r.body,
+        notificationDetails: _reminderDetails(body: r.body, silent: silent),
+        payload: _payload(tripKey),
+      );
+    } catch (e) {
+      debugPrint('[NotificationService] Reminder ${r.id} failed: $e');
+    }
+  }
 
-    final scheduled = <Map<String, dynamic>>[];
-    final now = DateTime.now();
-    final idBase = _tripIdBase(trip, origin: origin, destination: destination);
+  /// Tells the user that a followed trip changed, with a button for [action].
+  Future<void> showTripUpdate({
+    required int id,
+    required String title,
+    required String body,
+    required String tripKey,
+    required String lang,
+    String? action,
+  }) async {
+    await init(lang: lang);
+    try {
+      await _plugin.show(
+        id: id,
+        title: title,
+        body: body,
+        notificationDetails: _reminderDetails(
+          body: body,
+          actions: [
+            if (action != null)
+              AndroidNotificationAction(
+                action,
+                I18n.tr(action == useAlternativeAction ? 'notif_action_use' : 'notif_action_next', lang),
+                showsUserInterface: true,
+              ),
+          ],
+        ),
+        payload: _payload(tripKey),
+      );
+    } catch (e) {
+      debugPrint('[NotificationService] Trip update $id failed: $e');
+    }
+  }
 
-    Future<void> remind(String type, int id, DateTime? eventTime, Duration advance, String title, String body) async {
-      if (eventTime == null) return;
-      final at = eventTime.subtract(advance);
-      if (at.isAfter(now)) {
-        await _zoned(id, title, body, at, _reminderDetails(), type);
-        scheduled.add({'type': type, 'id': id, 'time': at, 'title': title, 'body': body});
-      } else if (eventTime.isAfter(now)) {
-        await showInstantNotification(id: id, title: title, body: body, payload: type);
-        scheduled.add({'type': '${type}_now', 'id': id, 'time': now, 'title': title, 'body': body});
+  /// Sends a test through the same alarm as real reminders, so it also shows
+  /// whether the phone lets them through with the screen off.
+  Future<void> scheduleTest(String title, String body, Duration after) async {
+    await init();
+    await _zoned(testId, title, body, DateTime.now().add(after), _reminderDetails(body: body), '');
+  }
+
+  /// Ids of the notifications now in the shade.
+  Future<Set<int>> activeIds() async {
+    try {
+      return {for (final n in await _plugin.getActiveNotifications()) ?n.id};
+    } catch (e) {
+      debugPrint('[NotificationService] Active notifications unknown: $e');
+      return const {};
+    }
+  }
+
+  /// Removes notifications, shown or still scheduled.
+  Future<void> cancelIds(Iterable<int> ids) async {
+    for (final id in ids) {
+      try {
+        await _plugin.cancel(id: id);
+      } catch (e) {
+        debugPrint('[NotificationService] Error cancelling $id: $e');
       }
     }
-
-    String track(TripStop s) =>
-        s.track.isNotEmpty && s.track != '-' ? I18n.tr('notif_track_suffix', lang, {'track': s.track}) : '';
-
-    if (enableDeparture && trip.legs.isNotEmpty) {
-      final firstRide = trip.legs.firstWhere((l) => !l.isWalk, orElse: () => trip.legs.first);
-      await remind(
-        'dep',
-        (idBase + 101) % 100000,
-        stopDateTime(trip.legs.first.origin, now),
-        Duration(minutes: depAdvanceMinutes),
-        I18n.tr('notif_dep_title', lang, {'line': firstRide.name}),
-        I18n.tr('notif_dep_body', lang, {
-          'time': trip.depTime,
-          'origin': origin.name,
-          'dest': destination.name,
-          'track': track(firstRide.origin),
-        }),
-      );
-    }
-
-    if (enableTransfer && trip.legs.length > 1) {
-      for (var i = 0; i < trip.legs.length - 1; i++) {
-        final current = trip.legs[i];
-        if (current.isWalk) continue;
-        final next = trip.legs.skip(i + 1).firstWhere((l) => !l.isWalk, orElse: () => trip.legs[i + 1]);
-        if (next.isWalk) continue; // only a final walk follows
-        await remind(
-          'transfer_$i',
-          (idBase + 200 + i) % 100000,
-          stopDateTime(current.destination, now),
-          const Duration(minutes: 5),
-          I18n.tr('notif_transfer_title', lang, {'station': current.destination.name}),
-          I18n.tr('notif_transfer_body', lang, {
-            'arrTime': current.destination.rtTime.isNotEmpty ? current.destination.rtTime : current.destination.time,
-            'station': current.destination.name,
-            'nextLine': next.name,
-            'nextTrack': track(next.origin),
-            'depTime': next.origin.time,
-          }),
-        );
-      }
-    }
-
-    if (enableArrival && trip.legs.isNotEmpty) {
-      await remind(
-        'arr',
-        (idBase + 301) % 100000,
-        stopDateTime(trip.legs.last.destination, now),
-        Duration(minutes: arrAdvanceMinutes),
-        I18n.tr('notif_arr_title', lang, {'station': destination.name}),
-        I18n.tr('notif_arr_body', lang, {'time': trip.arrTime, 'station': destination.name}),
-      );
-    }
-
-    return scheduled;
   }
 
   /// Schedules at an absolute time, preferring exact alarms and falling back
@@ -363,132 +419,57 @@ class NotificationService {
     }
   }
 
-  Future<void> cancelTripReminders(TripProposal trip, {Station? origin, Station? destination}) async {
-    try {
-      final idBase = _tripIdBase(trip, origin: origin, destination: destination);
-      await _plugin.cancel(id: (idBase + 101) % 100000);
-      await _plugin.cancel(id: (idBase + 301) % 100000);
-      for (var i = 0; i < trip.legs.length; i++) {
-        await _plugin.cancel(id: (idBase + 200 + i) % 100000);
-      }
-    } catch (e) {
-      debugPrint('[NotificationService] Error cancelling reminders: $e');
-    }
-  }
-
   // ---------------------------------------------------------------------------
   // Live trip card
   // ---------------------------------------------------------------------------
 
-  /// Splits a trip into the phases of the live card. The card shows the
-  /// current (or next) ride and switches when the previous ride arrives.
-  @visibleForTesting
-  static List<OngoingStage> ongoingStages(TripProposal trip, DateTime now) {
-    final rides = trip.legs.where((l) => !l.isWalk).toList();
-    final tripEnd = (trip.legs.isNotEmpty ? stopDateTime(trip.legs.last.destination, now) : null) ?? now;
-    final hideAt = tripEnd.add(ongoingGrace);
-    if (!hideAt.isAfter(now)) return const [];
-    if (rides.isEmpty) return [OngoingStage(now, hideAt, null)];
-
-    final stages = <OngoingStage>[];
-    var start = now;
-    for (var i = 0; i < rides.length && stages.length < maxOngoingStages; i++) {
-      final isLast = i == rides.length - 1;
-      final end = isLast ? hideAt : (stopDateTime(rides[i].destination, now) ?? hideAt);
-      if (!end.isAfter(now)) continue; // this ride is already over
-      stages.add(OngoingStage(start.isBefore(now) ? now : start, end, rides[i]));
-      start = end;
-    }
-    return stages;
-  }
-
-  NotificationDetails _ongoingDetails(Duration visibleFor) => NotificationDetails(
-    android: AndroidNotificationDetails(
-      ongoingChannelId,
-      I18n.tr('notif_channel_ongoing', _channelLang),
-      channelDescription: I18n.tr('notif_channel_ongoing_desc', _channelLang),
-      importance: Importance.low,
-      priority: Priority.low,
-      ongoing: true,
-      autoCancel: false,
-      onlyAlertOnce: true,
-      showWhen: true,
-      icon: '@mipmap/ic_launcher',
-      category: AndroidNotificationCategory.status,
-      visibility: NotificationVisibility.public,
-      // Each stage removes itself when the next one appears, and the last
-      // one after arrival, even if the app is no longer running.
-      timeoutAfter: visibleFor.inMilliseconds,
-    ),
-    iOS: const DarwinNotificationDetails(
-      presentAlert: true,
-      presentBadge: false,
-      presentSound: false,
-      interruptionLevel: InterruptionLevel.passive,
-    ),
-  );
-
-  (String, String) _ongoingText(TripProposal trip, TripLeg? leg, Station destination, String lang) {
-    final line = leg?.name ?? trip.depTime;
-    final track = (leg != null && leg.origin.track.isNotEmpty && leg.origin.track != '-')
-        ? ' (${I18n.tr("trip_platform", lang)} ${leg.origin.track})'
-        : '';
-    final nextStop = leg?.destination.name ?? destination.name;
-    final title = '🚆 ${I18n.tr('notif_ongoing_title', lang, {'line': line + track, 'station': nextStop})}';
-    final arrive = leg == null
-        ? trip.arrTime
-        : (leg.destination.rtTime.isNotEmpty ? leg.destination.rtTime : leg.destination.time);
-    final body = I18n.tr('notif_ongoing_body', lang, {
-      'time': arrive,
-      'nextStop': nextStop,
-      'dest': destination.name,
-      'arrTime': trip.arrTime,
-    });
-    return (title, body);
-  }
-
-  /// Shows the live trip card now and pre-schedules its updates for each
-  /// ride, so it stays right while the app is in the background or closed.
-  /// On iOS only the current stage is shown: scheduled stages would arrive
-  /// as separate alerts there, and the trip reminders already cover them.
-  /// Returns false when the trip is already over.
-  Future<bool> startOngoingTrip({
-    required TripProposal trip,
-    required Station origin,
-    required Station destination,
-    required String lang,
-  }) async {
+  /// Shows a phase of the live card, or schedules it when it is still ahead,
+  /// so the card stays right with the app closed. It counts down to the end
+  /// of the phase and then removes itself. Android only: on iOS each phase
+  /// would arrive as a separate alert.
+  Future<void> showCard(CardStage s, {required String tripKey, required String lang}) async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
     await init(lang: lang);
-    await stopOngoingTrip();
-    final stages = ongoingStages(trip, DateTime.now());
-    if (stages.isEmpty) return false;
-    final scheduleAhead = defaultTargetPlatform == TargetPlatform.android;
-
-    for (var i = 0; i < stages.length; i++) {
-      final stage = stages[i];
-      final (title, body) = _ongoingText(trip, stage.leg, destination, lang);
-      final details = _ongoingDetails(stage.end.difference(stage.start));
-      final id = ongoingNotificationId + i;
-      final payload = 'ongoing_trip_${trip.idx}';
-      try {
-        if (i == 0) {
-          await _plugin.show(id: id, title: title, body: body, notificationDetails: details, payload: payload);
-        } else if (scheduleAhead) {
-          await _zoned(id, title, body, stage.start, details, payload);
-        }
-      } catch (e) {
-        debugPrint('[NotificationService] Live card stage $i failed: $e');
+    final now = DateTime.now();
+    final start = s.start.isAfter(now) ? s.start : now;
+    final visible = s.end.difference(start);
+    if (visible <= Duration.zero) return;
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        ongoingChannelId,
+        I18n.tr('notif_channel_ongoing', _channelLang),
+        channelDescription: I18n.tr('notif_channel_ongoing_desc', _channelLang),
+        importance: Importance.low,
+        priority: Priority.low,
+        ongoing: true,
+        autoCancel: false,
+        onlyAlertOnce: true,
+        requestPromotedOngoing: true,
+        shortCriticalText: s.chip,
+        when: s.end.millisecondsSinceEpoch,
+        usesChronometer: true,
+        chronometerCountDown: true,
+        timeoutAfter: visible.inMilliseconds,
+        icon: androidIcon,
+        category: AndroidNotificationCategory.navigation,
+        visibility: NotificationVisibility.public,
+        actions: [AndroidNotificationAction(hideCardAction, I18n.tr('notif_action_hide', lang))],
+      ),
+    );
+    try {
+      if (s.start.isAfter(now)) {
+        await _zoned(s.id, s.title, s.body, s.start, details, _payload(tripKey));
+      } else {
+        await _plugin.show(
+          id: s.id,
+          title: s.title,
+          body: s.body,
+          notificationDetails: details,
+          payload: _payload(tripKey),
+        );
       }
-    }
-    return true;
-  }
-
-  /// Removes the live trip card and its scheduled updates.
-  Future<void> stopOngoingTrip() async {
-    for (var i = 0; i < maxOngoingStages; i++) {
-      try {
-        await _plugin.cancel(id: ongoingNotificationId + i);
-      } catch (_) {}
+    } catch (e) {
+      debugPrint('[NotificationService] Live card ${s.id} failed: $e');
     }
   }
 

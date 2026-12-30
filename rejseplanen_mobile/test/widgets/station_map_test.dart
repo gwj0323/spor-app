@@ -38,9 +38,9 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('Stop map'), findsOneWidget);
-    expect(find.byIcon(Icons.directions_transit), findsWidgets);
+    expect(find.byIcon(Icons.directions_transit_rounded), findsWidgets);
 
-    await tester.tap(find.byIcon(Icons.directions_transit).first);
+    await tester.tap(find.byIcon(Icons.directions_transit_rounded).first);
     await tester.pumpAndSettle();
     expect(find.text('Show departures'), findsOneWidget);
   });

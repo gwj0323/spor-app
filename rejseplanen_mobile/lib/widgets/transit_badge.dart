@@ -20,12 +20,12 @@ class TransitBadgeInfo {
 
 class TransitBadgeHelper {
   static const Map<String, List<String>> _stogColors = {
-    "A": ["#00A4EB", "#FFFFFF"],
-    "B": ["#50AE30", "#FFFFFF"],
-    "BX": ["#99C221", "#FFFFFF"],
-    "C": ["#F68B1F", "#FFFFFF"],
+    "A": ["#00A4EB", "#111827"],
+    "B": ["#50AE30", "#111827"],
+    "BX": ["#99C221", "#111827"],
+    "C": ["#F68B1F", "#111827"],
     "E": ["#7670B3", "#FFFFFF"],
-    "F": ["#F7A600", "#FFFFFF"],
+    "F": ["#F7A600", "#111827"],
     "H": ["#EC3400", "#FFFFFF"],
   };
 
@@ -103,7 +103,7 @@ class TransitBadgeHelper {
       String fgHex = "#111827";
       if (cleanBus.endsWith("C")) {
         bgHex = "#00A5CC";
-        fgHex = "#FFFFFF";
+        fgHex = "#111827";
       } else if (cleanBus.endsWith("A")) {
         bgHex = "#B8211C";
         fgHex = "#FFFFFF";
@@ -112,7 +112,7 @@ class TransitBadgeHelper {
         fgHex = "#FFFFFF";
       } else if (cleanBus.endsWith("E")) {
         bgHex = "#00B26B";
-        fgHex = "#FFFFFF";
+        fgHex = "#111827";
       } else if (cleanBus.endsWith("N")) {
         bgHex = "#1E293B";
         fgHex = "#FFFFFF";
@@ -261,20 +261,22 @@ class TransitBadge extends StatelessWidget {
         height: h,
         width: w,
         padding: info.isSingle ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 6.0),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: info.bg,
-          borderRadius: BorderRadius.circular(info.isSingle ? 5.0 : 6.0),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 2, offset: const Offset(0, 1)),
-          ],
-        ),
-        child: Text(
-          info.display,
-          maxLines: 1,
-          softWrap: false,
-          overflow: TextOverflow.visible,
-          style: TextStyle(color: info.fg, fontWeight: FontWeight.bold, fontSize: calcFontSize, letterSpacing: 0.2),
+        decoration: BoxDecoration(color: info.bg, borderRadius: BorderRadius.circular(info.isSingle ? 5.0 : 6.0)),
+        child: Center(
+          widthFactor: 1,
+          child: Text(
+            info.display,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.visible,
+            style: TextStyle(
+              color: info.fg,
+              fontWeight: FontWeight.w700,
+              fontSize: calcFontSize,
+              letterSpacing: 0,
+              height: 1.0,
+            ),
+          ),
         ),
       ),
     );

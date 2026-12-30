@@ -1,16 +1,17 @@
 import 'dart:async';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'services/background_refresh.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'config/app_config.dart';
+import 'theme/app_theme.dart';
 import 'screens/main_navigation.dart';
 import 'screens/onboarding_screen.dart';
 import 'services/api/response_cache.dart';
 import 'services/api_client.dart';
 import 'services/notification_service.dart';
+import 'services/smart/delay_history.dart';
 import 'state/favorites_store.dart';
 import 'state/habits_store.dart';
 import 'state/navigation_controller.dart';
@@ -24,11 +25,13 @@ void main() async {
   final config = AppConfig();
   final favorites = FavoritesStore();
   final habits = HabitsStore();
-  final tripAlerts = TripAlertsStore();
+  final tripAlerts = TripAlertsStore(onNextCheck: BackgroundRefresh.scheduleTripCheck);
   await config.loadSettings();
-  await Future.wait([favorites.load(), habits.load()]);
+  await Future.wait([favorites.load(), habits.load(), DelayHistory.shared.load()]);
   await NotificationService().init(lang: config.effectiveLanguage);
   await tripAlerts.load(lang: config.effectiveLanguage);
+  final launchTap = await NotificationService().launchTap();
+  if (launchTap != null) NotificationService().tapped.value = launchTap;
 
   // Widget refresh and saved-route alerts run in the background. Without an
   // API key there is nothing real to show, so nothing is scheduled.
@@ -45,7 +48,9 @@ void main() async {
         ChangeNotifierProvider.value(value: habits),
         ChangeNotifierProvider.value(value: tripAlerts),
         ChangeNotifierProvider(create: (_) => NavigationController()),
-        Provider<RejseplanenApiClient>(create: (_) => RejseplanenApiClient(config, cache: FileResponseCache())),
+        Provider<RejseplanenApiClient>(
+          create: (_) => RejseplanenApiClient(config, cache: FileResponseCache(), delays: DelayHistory.shared),
+        ),
       ],
       child: const SporApp(),
     ),
@@ -60,62 +65,19 @@ class SporApp extends StatelessWidget {
     final config = Provider.of<AppConfig>(context);
 
     return DynamicColorBuilder(
-      builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
-        ColorScheme lightColorScheme;
-        ColorScheme darkColorScheme;
-
-        if (config.isSystemAccentColor && lightDynamic != null && darkDynamic != null) {
-          // Follow Material You system wallpaper dynamic color
-          lightColorScheme = lightDynamic;
-          darkColorScheme = darkDynamic;
-        } else {
-          // Custom accent color or fallback Danish red
-          final seed = config.customAccentColor;
-          lightColorScheme = ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light);
-          darkColorScheme = ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark);
-        }
+      builder: (ColorScheme? lightDynamic, ColorScheme? _) {
+        // Only the tint follows the wallpaper (Material You) or the chosen
+        // accent; backgrounds stay neutral like iOS system apps.
+        final accent = config.isSystemAccentColor && lightDynamic != null
+            ? lightDynamic.primary
+            : config.customAccentColor;
 
         return MaterialApp(
           title: 'Spor',
           debugShowCheckedModeBanner: false,
           themeMode: config.themeMode,
-          theme: ThemeData(
-            useMaterial3: true,
-            colorScheme: lightColorScheme,
-            scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-            cardTheme: const CardThemeData(color: Colors.white, elevation: 1),
-            appBarTheme: AppBarTheme(
-              centerTitle: false,
-              elevation: 0,
-              scrolledUnderElevation: 2,
-              backgroundColor: lightColorScheme.surface,
-              foregroundColor: lightColorScheme.onSurface,
-            ),
-            pageTransitionsTheme: const PageTransitionsTheme(
-              builders: {
-                TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
-                TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-              },
-            ),
-          ),
-          darkTheme: ThemeData(
-            useMaterial3: true,
-            colorScheme: darkColorScheme,
-            cardTheme: const CardThemeData(elevation: 1),
-            appBarTheme: AppBarTheme(
-              centerTitle: false,
-              elevation: 0,
-              scrolledUnderElevation: 2,
-              backgroundColor: darkColorScheme.surface,
-              foregroundColor: darkColorScheme.onSurface,
-            ),
-            pageTransitionsTheme: const PageTransitionsTheme(
-              builders: {
-                TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
-                TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-              },
-            ),
-          ),
+          theme: AppTheme.build(accent, Brightness.light),
+          darkTheme: AppTheme.build(accent, Brightness.dark),
           home: config.needsOnboarding ? const OnboardingScreen() : const MainNavigation(),
         );
       },

@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/station.dart';
 import '../models/trip.dart';
+import '../services/smart/delay_history.dart';
 import '../services/smart_transit_service.dart';
 
 /// On-device learned travel habits (commute predictions and route ranking).
@@ -49,6 +52,7 @@ class HabitsStore extends ChangeNotifier {
 
   void reset({bool clearHistory = false}) {
     smartService.resetMlState(clearHistory: clearHistory);
+    if (clearHistory) unawaited(DelayHistory.shared.clear());
     _changed();
   }
 }

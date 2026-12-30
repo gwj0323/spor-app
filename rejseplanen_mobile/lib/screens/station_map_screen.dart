@@ -4,9 +4,11 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../i18n/translations.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_map.dart';
+import '../widgets/ios.dart';
 import '../models/station.dart';
 import '../services/api_client.dart';
 import '../services/location_service.dart';
@@ -100,6 +102,7 @@ class _StationMapScreenState extends State<StationMapScreen> {
   void _openStop(Station s) {
     final favorites = context.read<FavoritesStore>();
     showModalBottomSheet<void>(
+      sheetAnimationStyle: AppTheme.sheetAnimation,
       context: context,
       showDragHandle: true,
       builder: (sheet) => SafeArea(
@@ -109,35 +112,40 @@ class _StationMapScreenState extends State<StationMapScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(s.name, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-              if (s.distance != null)
-                Text(s.distance!, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              Text(s.name, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+              if (s.distance != null) Text(s.distance!, style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 16),
-              FilledButton.icon(
-                icon: const Icon(Icons.departure_board),
-                label: Text(I18n.t(context, "map_show_board")),
+              FilledButton(
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                child: Text(I18n.t(context, "map_show_board")),
                 onPressed: () {
                   Navigator.of(sheet).pop();
                   context.read<NavigationController>().openBoard(s);
                   Navigator.of(context).popUntil((r) => r.isFirst);
                 },
               ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.directions_walk),
-                label: Text(I18n.t(context, "station_open_in_maps")),
-                onPressed: () => LocationService.openInMaps(s.lat, s.lon, name: s.name),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                icon: Icon(favorites.isFavoriteStation(s.id) ? Icons.star : Icons.star_border),
-                label: Text(I18n.t(context, "board_add_fav")),
-                onPressed: favorites.isFavoriteStation(s.id)
-                    ? null
-                    : () {
-                        favorites.addFavoriteStation(s);
-                        Navigator.of(sheet).pop();
-                      },
+              const SizedBox(height: 12),
+              SettingsGroup(
+                children: [
+                  GroupedRow(
+                    leading: const RowIcon(Icons.map_outlined),
+                    title: Text(I18n.t(context, "station_open_in_maps")),
+                    chevron: true,
+                    onTap: () => LocationService.openInMaps(s.lat, s.lon, name: s.name),
+                  ),
+                  GroupedRow(
+                    leading: RowIcon(
+                      favorites.isFavoriteStation(s.id) ? Icons.star_rounded : Icons.star_border_rounded,
+                    ),
+                    title: Text(I18n.t(context, favorites.isFavoriteStation(s.id) ? "saved_to_fav" : "board_add_fav")),
+                    onTap: favorites.isFavoriteStation(s.id)
+                        ? null
+                        : () {
+                            favorites.addFavoriteStation(s);
+                            Navigator.of(sheet).pop();
+                          },
+                  ),
+                ],
               ),
             ],
           ),
@@ -154,15 +162,15 @@ class _StationMapScreenState extends State<StationMapScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(I18n.t(context, "map_title"), style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(I18n.t(context, "map_title")),
         bottom: _loading
-            ? const PreferredSize(preferredSize: Size.fromHeight(4), child: LinearProgressIndicator())
+            ? const PreferredSize(preferredSize: Size.fromHeight(2), child: LinearProgressIndicator(minHeight: 2))
             : null,
       ),
       body: Stack(
         children: [
-          FlutterMap(
-            mapController: _map,
+          AppMap(
+            controller: _map,
             options: MapOptions(
               initialCenter: start,
               initialZoom: 15.5,
@@ -171,10 +179,6 @@ class _StationMapScreenState extends State<StationMapScreen> {
               onPositionChanged: _onMoved,
             ),
             children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.spor.mobile',
-              ),
               MarkerLayer(
                 markers: [
                   for (final s in _stops)
@@ -191,26 +195,8 @@ class _StationMapScreenState extends State<StationMapScreen> {
                         ),
                       ),
                     ),
-                  if (_user != null)
-                    Marker(
-                      point: _user!,
-                      width: 22,
-                      height: 22,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.primary,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
-                          boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black26)],
-                        ),
-                      ),
-                    ),
+                  if (_user != null) userMarker(_user!),
                 ],
-              ),
-              SimpleAttributionLayer.singleLink(
-                text: '© OpenStreetMap contributors',
-                alignment: Alignment.bottomLeft,
-                onTap: () => launchUrl(Uri.parse('https://openstreetmap.org/copyright')),
               ),
             ],
           ),
@@ -221,19 +207,34 @@ class _StationMapScreenState extends State<StationMapScreen> {
               left: 0,
               right: 0,
               child: Center(
-                child: FilledButton.tonalIcon(
-                  icon: const Icon(Icons.refresh),
-                  label: Text(I18n.t(context, "map_search_here")),
-                  onPressed: () => _loadAround(_map.camera.center),
+                child: Material(
+                  color: IosColors.of(context).secondaryGroupedBackground,
+                  elevation: 3,
+                  shadowColor: Colors.black26,
+                  shape: const StadiumBorder(),
+                  child: InkWell(
+                    customBorder: const StadiumBorder(),
+                    onTap: () => _loadAround(_map.camera.center),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                      child: Text(
+                        I18n.t(context, "map_search_here"),
+                        style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.small(
         tooltip: I18n.t(context, "station_get_current_location"),
+        backgroundColor: IosColors.of(context).secondaryGroupedBackground,
+        foregroundColor: theme.colorScheme.primary,
+        shape: const CircleBorder(),
         onPressed: _loading ? null : () => unawaited(_locate()),
-        child: const Icon(Icons.my_location),
+        child: const Icon(Icons.near_me_rounded, size: 20),
       ),
     );
   }
@@ -246,20 +247,23 @@ class _StopPin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final bg = highlighted ? scheme.tertiary : scheme.primary;
-    final fg = highlighted ? scheme.onTertiary : scheme.onPrimary;
+    final tint = Theme.of(context).colorScheme.primary;
+    // Ordinary stops are quiet white pins; the station you came from is
+    // filled with the app tint.
+    final bg = highlighted ? tint : Colors.white;
+    final fg = highlighted ? Colors.white : const Color(0xFF3C3C43);
+    final size = highlighted ? 32.0 : 26.0;
     return Center(
       child: Container(
-        width: 30,
-        height: 30,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
           color: bg,
           shape: BoxShape.circle,
           border: Border.all(color: Colors.white, width: 2),
-          boxShadow: const [BoxShadow(blurRadius: 3, color: Colors.black26)],
+          boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black26, offset: Offset(0, 1))],
         ),
-        child: Icon(Icons.directions_transit, size: 17, color: fg),
+        child: Icon(Icons.directions_transit_rounded, size: size * 0.5, color: fg),
       ),
     );
   }

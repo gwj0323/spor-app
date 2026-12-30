@@ -45,7 +45,12 @@ const int routeAlertMinDelay = 5;
 /// Looks at the trips found for a saved route and returns the first problem
 /// with a trip that leaves within [window] of [now]: a cancelled leg, or a
 /// leg leaving [routeAlertMinDelay]+ minutes late. Null when all is well.
-RouteIssue? findRouteIssue(List<TripProposal> trips, DateTime now, {Duration window = const Duration(minutes: 90)}) {
+RouteIssue? findRouteIssue(
+  List<TripProposal> trips,
+  DateTime now, {
+  Duration window = const Duration(minutes: 90),
+  int minDelay = routeAlertMinDelay,
+}) {
   final rides = <(TripProposal, TripLeg, DateTime)>[];
   for (final trip in trips) {
     final legs = trip.legs.where((l) => !l.isWalk).toList();
@@ -90,7 +95,7 @@ RouteIssue? findRouteIssue(List<TripProposal> trips, DateTime now, {Duration win
       rtTime: first.origin.rtTime,
       rtDate: first.origin.rtDate,
     );
-    if (delay >= routeAlertMinDelay) {
+    if (delay >= minDelay) {
       return RouteIssue(
         kind: RouteIssueKind.delayed,
         trip: trip,

@@ -1,23 +1,29 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:intl/intl.dart' hide TextDirection;
+import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import '../state/favorites_store.dart';
 import '../state/habits_store.dart';
-import '../state/trip_alerts_store.dart';
 import '../models/station.dart';
 import '../models/trip.dart';
 import '../services/api_client.dart';
 import '../services/location_service.dart';
+import '../widgets/app_map.dart';
+import '../widgets/stop_departures.dart';
 import '../widgets/transit_badge.dart';
 import '../i18n/translations.dart';
 import '../widgets/station_picker.dart';
 import '../widgets/trip_card.dart';
 import '../widgets/data_status_banner.dart';
 import '../widgets/suggested_routes.dart';
-import '../theme/status_palette.dart';
 import '../state/navigation_controller.dart';
 import '../widgets/settings_action.dart';
 import '../widgets/home_work_bar.dart';
+import '../widgets/ios.dart';
+import '../widgets/smart_home_section.dart';
+import '../widgets/upcoming_reminders.dart';
+import '../theme/app_theme.dart';
 
 class TripScreen extends StatefulWidget {
   final Station? initialOrigin;
@@ -29,13 +35,39 @@ class TripScreen extends StatefulWidget {
   State<TripScreen> createState() => _TripScreenState();
 }
 
-class _TripScreenState extends State<TripScreen> {
+class _TripScreenState extends State<TripScreen> with SingleTickerProviderStateMixin {
   Station _origin = Station(id: "", name: "");
   Station _destination = Station(id: "", name: "");
   bool _locatingOrigin = false;
   bool _hasSearched = false;
   double? _currentLat;
   double? _currentLon;
+
+  // Map behind everything, and the sheet over it.
+  static const _copenhagen = LatLng(55.673063, 12.565562);
+  static const double _sheetRest = 0.56;
+  static const double _sheetMin = 0.2;
+  final MapController _map = MapController();
+  final DraggableScrollableController _sheet = DraggableScrollableController();
+  late final AnimationController _camera = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 450),
+  );
+  bool _mapReady = false;
+  Size _area = Size.zero;
+
+  /// Stops on the home map, and the one whose departures the sheet shows.
+  List<Station> _stops = [];
+  Station? _homeStop;
+  List<(String, String)> _homeStopLines = [];
+
+  /// Centre the stops were loaded for; [_moved] once the user pans away.
+  LatLng? _loadedFor;
+  bool _moved = false;
+  Future<void>? _locating;
+
+  /// The trip drawn on the map.
+  String? _selectedTrip;
 
   DateTime _selectedDate = DateTime.now();
   TimeOfDay _selectedTime = TimeOfDay.now();
@@ -98,6 +130,9 @@ class _TripScreenState extends State<TripScreen> {
   @override
   void dispose() {
     _nav?.removeListener(_onNavigationChanged);
+    _camera.dispose();
+    _sheet.dispose();
+    _map.dispose();
     super.dispose();
   }
 
@@ -138,35 +173,186 @@ class _TripScreenState extends State<TripScreen> {
     await _searchTrips();
   }
 
-  Future<void> _autoLocateOrigin() async {
+  /// Opens a route offered on the home sheet; no [origin] means from here.
+  Future<void> _openRoute(Station? origin, Station destination, {DateTime? arriveBy}) async {
+    setState(() {
+      if (origin != null) _origin = origin;
+      _destination = destination;
+      _resetToNow();
+      if (arriveBy != null) {
+        _useNow = false;
+        _searchForArrival = true;
+        _selectedDate = arriveBy;
+        _selectedTime = TimeOfDay.fromDateTime(arriveBy);
+      }
+      _collapsed = true;
+    });
+    if (origin == null) await _autoLocateOrigin();
+    if (mounted) await _searchTrips();
+  }
+
+  Future<void> _autoLocateOrigin() => _locating = _locate();
+
+  /// Finds the user and the stops around them; the nearest becomes the origin.
+  Future<void> _locate() async {
     setState(() => _locatingOrigin = true);
     final loc = await LocationService.getCurrentPosition();
     if (!mounted) return;
-
+    var at = _copenhagen;
     if (loc.isSuccess && loc.lat != null && loc.lon != null) {
       _currentLat = loc.lat;
       _currentLon = loc.lon;
-      final client = context.read<RejseplanenApiClient>();
-      final res = await client.nearbyStops(loc.lat!, loc.lon!, maxNo: 6);
-      if (mounted) {
-        setState(() => _locatingOrigin = false);
-        if (res.data.isNotEmpty) {
-          setState(() {
-            _origin = res.data.first;
-          });
-        } else {
-          setState(() {
-            _origin = Station(id: "8600626", name: "København H", lat: 55.673063, lon: 12.565562);
-          });
-        }
-      }
+      at = LatLng(loc.lat!, loc.lon!);
+    }
+    final stops = await _loadStops(at);
+    if (!mounted) return;
+    final nearest = stops.firstOrNull ?? Station(id: "8600626", name: "København H", lat: 55.673063, lon: 12.565562);
+    setState(() {
+      _locatingOrigin = false;
+      _origin = nearest;
+      _setHomeStop(nearest);
+    });
+    if (!_hasSearched) _showHomeOnMap();
+  }
+
+  Future<List<Station>> _loadStops(LatLng around) async {
+    final client = context.read<RejseplanenApiClient>();
+    final res = await client.nearbyStops(around.latitude, around.longitude, maxNo: 30);
+    if (!mounted) return const [];
+    setState(() {
+      _loadedFor = around;
+      _moved = false;
+      if (res.data.isNotEmpty) _stops = res.data.where((s) => s.lat != 0).toList();
+    });
+    return res.data;
+  }
+
+  void _setHomeStop(Station stop) {
+    if (_homeStop?.id != stop.id) _homeStopLines = [];
+    _homeStop = stop;
+  }
+
+  /// A stop tapped on the map: its departures show, and trips start there.
+  void _selectStop(Station stop) {
+    setState(() {
+      _setHomeStop(stop);
+      _origin = stop;
+    });
+    if (_sheet.isAttached && _sheet.size < _sheetRest) _restSheet();
+    _showHomeOnMap(keepZoom: true);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Map camera
+
+  double get _topCover => MediaQuery.of(context).padding.top + 72;
+
+  void _animateTo(LatLng center, double zoom) {
+    if (!_mapReady) return;
+    final from = _map.camera;
+    if (MediaQuery.of(context).disableAnimations) {
+      _map.move(center, zoom);
+      return;
+    }
+    _camera.stop();
+    final curve = CurvedAnimation(parent: _camera, curve: Curves.easeInOutCubic);
+    void step() {
+      final t = curve.value;
+      _map.move(
+        LatLng(
+          from.center.latitude + (center.latitude - from.center.latitude) * t,
+          from.center.longitude + (center.longitude - from.center.longitude) * t,
+        ),
+        from.zoom + (zoom - from.zoom) * t,
+      );
+    }
+
+    curve.addListener(step);
+    _camera.forward(from: 0).whenCompleteOrCancel(() {
+      curve.removeListener(step);
+      curve.dispose();
+    });
+  }
+
+  /// Centres the home map on the user (or the stop, when they are far apart),
+  /// in the part of the map that the sheet leaves free.
+  void _showHomeOnMap({bool keepZoom = false}) {
+    if (!_mapReady) return;
+    final stop = _homeStop;
+    LatLng? target = stop == null || stop.lat == 0 ? null : LatLng(stop.lat, stop.lon);
+    final user = _currentLat == null ? null : LatLng(_currentLat!, _currentLon!);
+    if (!keepZoom && user != null && (target == null || const Distance()(user, target) < 1200)) target = user;
+    target ??= _copenhagen;
+    final zoom = keepZoom ? _map.camera.zoom : 15.0;
+    final free = _area.height * (1 - _sheetRest);
+    final shift = _area.height / 2 - (_topCover + free) / 2;
+    final p = _map.camera.projectAtZoom(target, zoom) + Offset(0, shift);
+    _animateTo(_map.camera.unprojectAtZoom(p, zoom), zoom);
+  }
+
+  void _showTripOnMap() {
+    if (!_mapReady || _area.isEmpty) return;
+    final points = _tripOnMap().points;
+    if (points.length < 2) return;
+    final target = CameraFit.coordinates(
+      coordinates: points,
+      padding: EdgeInsets.fromLTRB(56, _topCover + 44, 56, _area.height * _sheetRest + 44),
+      maxZoom: 15,
+    ).fit(_map.camera);
+    _animateTo(target.center, target.zoom);
+  }
+
+  TripOnMap _tripOnMap() =>
+      TripOnMap(_trips.where((t) => t.idx == _selectedTrip).firstOrNull, origin: _origin, destination: _destination);
+
+  void _onMapMoved(MapCamera camera, bool hasGesture) {
+    if (!hasGesture || _hasSearched || _loadedFor == null) return;
+    final moved = const Distance()(_loadedFor!, _visibleCenter(camera)) > 700;
+    if (moved != _moved) setState(() => _moved = moved);
+  }
+
+  /// Middle of the map area above the sheet.
+  LatLng _visibleCenter(MapCamera camera) =>
+      camera.screenOffsetToLatLng(Offset(_area.width / 2, (_topCover + _area.height * (1 - _sheetRest)) / 2));
+
+  void _restSheet() {
+    if (!_sheet.isAttached) return;
+    _sheet.animateTo(_sheetRest, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+  }
+
+  // ---------------------------------------------------------------------------
+
+  Future<void> _pickDestination() async {
+    final s = await StationPickerModal.show(context, title: I18n.t(context, "trip_dest"));
+    if (s == null || !mounted) return;
+    setState(() {
+      _destination = s;
+      _collapsed = true;
+    });
+    // The starting point may still be on its way.
+    if (_origin.id.isEmpty) await _locating;
+    if (mounted) await _searchTrips();
+  }
+
+  /// Back from the results to the home map.
+  void _closeResults() {
+    _searchSeq++;
+    setState(() {
+      _hasSearched = false;
+      _collapsed = false;
+      _isLoading = false;
+      _trips = [];
+      _lastResult = null;
+      _selectedTrip = null;
+      _destination = Station(id: "", name: "");
+      _resetToNow();
+      if (_homeStop != null) _origin = _homeStop!;
+    });
+    _restSheet();
+    if (_homeStop == null) {
+      _autoLocateOrigin();
     } else {
-      if (mounted) {
-        setState(() {
-          _locatingOrigin = false;
-          _origin = Station(id: "8600626", name: "København H", lat: 55.673063, lon: 12.565562);
-        });
-      }
+      _showHomeOnMap();
     }
   }
 
@@ -187,31 +373,6 @@ class _TripScreenState extends State<TripScreen> {
     });
   }
 
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime.now().subtract(const Duration(days: 1)),
-      lastDate: DateTime.now().add(const Duration(days: 30)),
-    );
-    if (picked != null) {
-      setState(() {
-        _selectedDate = picked;
-        _useNow = false;
-      });
-    }
-  }
-
-  Future<void> _pickTime() async {
-    final picked = await showTimePicker(context: context, initialTime: _selectedTime);
-    if (picked != null) {
-      setState(() {
-        _selectedTime = picked;
-        _useNow = false;
-      });
-    }
-  }
-
   Future<void> _searchTrips() async {
     if (_origin.name.isEmpty || _destination.name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(I18n.t(context, "trip_select_both_error"))));
@@ -227,6 +388,8 @@ class _TripScreenState extends State<TripScreen> {
       _isLoading = true;
       _hasSearched = true;
     });
+    _restSheet();
+    _showTripOnMap();
 
     final favorites = context.read<FavoritesStore>();
     favorites.addRecentStation(_origin);
@@ -254,7 +417,9 @@ class _TripScreenState extends State<TripScreen> {
       _trips = res.data;
       _lastResult = res;
       _isLoading = false;
+      _selectedTrip = res.data.where(_tripMatchesFilters).firstOrNull?.idx;
     });
+    _showTripOnMap();
   }
 
   bool _tripMatchesFilters(TripProposal trip) {
@@ -287,210 +452,402 @@ class _TripScreenState extends State<TripScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final onThisTab = context.watch<NavigationController>().current == AppTab.trip;
+    return PopScope(
+      canPop: !_hasSearched || !onThisTab,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _hasSearched && _nav?.current == AppTab.trip) _closeResults();
+      },
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        body: LayoutBuilder(
+          builder: (context, box) {
+            _area = box.biggest;
+            return Stack(
+              children: [
+                Positioned.fill(child: _buildMap(context)),
+                if (_moved && !_hasSearched) _buildSearchHere(context),
+                _buildLocateButton(context),
+                _buildSheet(context),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: MediaQuery.of(context).padding.top + 8,
+                  child: _buildTopBar(context),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMap(BuildContext context) {
+    final stop = _homeStop;
+    return AppMap(
+      controller: _map,
+      bottomInset: _area.height * _sheetRest,
+      options: MapOptions(
+        initialCenter: _copenhagen,
+        initialZoom: 13,
+        minZoom: 6,
+        maxZoom: 18.5,
+        interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
+        onPositionChanged: _onMapMoved,
+        onMapReady: () {
+          _mapReady = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _hasSearched ? _showTripOnMap() : _showHomeOnMap();
+          });
+        },
+      ),
+      children: [
+        if (_hasSearched)
+          ..._tripOnMap().layers(context)
+        else
+          MarkerLayer(
+            markers: [
+              for (final s in _stops)
+                if (s.id != stop?.id)
+                  Marker(
+                    point: LatLng(s.lat, s.lon),
+                    width: 44,
+                    height: 44,
+                    child: Semantics(
+                      button: true,
+                      label: s.name,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _selectStop(s),
+                        child: const _StopDot(size: 14),
+                      ),
+                    ),
+                  ),
+              if (_currentLat != null) userMarker(LatLng(_currentLat!, _currentLon!)),
+              if (stop != null && stop.lat != 0) ...[
+                Marker(point: LatLng(stop.lat, stop.lon), width: 20, height: 20, child: const _StopDot(size: 18)),
+                Marker(
+                  point: LatLng(stop.lat, stop.lon),
+                  width: 240,
+                  height: 30,
+                  alignment: const Alignment(0, -1.9),
+                  child: Center(child: MapLabel(stop.name, lines: _homeStopLines)),
+                ),
+              ],
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _buildSearchHere(BuildContext context) {
+    final theme = Theme.of(context);
+    return Positioned(
+      top: _topCover + 4,
+      left: 0,
+      right: 0,
+      child: Center(
+        child: Material(
+          color: theme.colorScheme.surface,
+          elevation: 3,
+          shadowColor: Colors.black38,
+          shape: const StadiumBorder(),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: () async {
+              final stops = await _loadStops(_visibleCenter(_map.camera));
+              if (stops.isNotEmpty && mounted) _selectStop(stops.first);
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Text(I18n.t(context, "map_search_here"), style: theme.textTheme.labelLarge),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Round button just above the sheet; hides when the sheet covers the map.
+  Widget _buildLocateButton(BuildContext context) {
+    if (_hasSearched) return const SizedBox.shrink();
+    final cs = Theme.of(context).colorScheme;
+    return AnimatedBuilder(
+      animation: _sheet,
+      builder: (context, child) {
+        final size = _sheet.isAttached ? _sheet.size : _sheetRest;
+        return Positioned(
+          right: 16,
+          bottom: _area.height * size + 14,
+          child: IgnorePointer(
+            ignoring: size > 0.7,
+            child: AnimatedOpacity(
+              opacity: size > 0.7 ? 0 : 1,
+              duration: const Duration(milliseconds: 150),
+              child: child,
+            ),
+          ),
+        );
+      },
+      child: Material(
+        color: cs.surface,
+        shape: const CircleBorder(),
+        elevation: 3,
+        shadowColor: Colors.black38,
+        child: IconButton(
+          tooltip: I18n.t(context, "station_get_current_location"),
+          onPressed: _locatingOrigin ? null : _autoLocateOrigin,
+          icon: _locatingOrigin
+              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.my_location_rounded),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSheet(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final max = _area.height <= 0 ? 0.9 : (1 - _topCover / _area.height).clamp(_sheetRest + 0.05, 0.95);
+    return DraggableScrollableSheet(
+      controller: _sheet,
+      initialChildSize: _sheetRest,
+      minChildSize: _sheetMin,
+      maxChildSize: max,
+      snap: true,
+      snapSizes: const [_sheetRest],
+      builder: (context, scroll) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: cs.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          boxShadow: const [BoxShadow(blurRadius: 14, color: Color(0x2917212B), offset: Offset(0, -2))],
+        ),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          child: FlatLists(
+            child: SingleChildScrollView(
+              key: ValueKey(_hasSearched),
+              controller: scroll,
+              physics: const ClampingScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      margin: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(color: cs.outlineVariant, borderRadius: BorderRadius.circular(2)),
+                    ),
+                  ),
+                  ...(_hasSearched ? _resultsContent(context) : _homeContent(context)),
+                  const SizedBox(height: 24),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _homeContent(BuildContext context) {
+    final stop = _homeStop;
+    return [
+      HomeWorkBar(onGo: _goFromHere),
+      const UpcomingReminders(),
+      SmartHomeSection(lat: _currentLat, lon: _currentLon, onOpen: _openRoute),
+      if (stop != null)
+        StopDepartures(
+          stop: stop,
+          showDistance: _currentLat != null,
+          onLines: (lines) => setState(() => _homeStopLines = lines),
+        )
+      else
+        Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            I18n.t(context, "station_locating"),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ),
+        ),
+      SuggestedRoutes(
+        currentLat: _currentLat,
+        currentLon: _currentLon,
+        onSelect: (origin, destination, resetTime) {
+          setState(() {
+            _origin = origin;
+            _destination = destination;
+            if (resetTime) _resetToNow();
+            _collapsed = true;
+          });
+          _searchTrips();
+        },
+      ),
+    ];
+  }
+
+  List<Widget> _resultsContent(BuildContext context) {
     final theme = Theme.of(context);
     final habits = context.watch<HabitsStore>();
-    final alerts = context.watch<TripAlertsStore>();
     final displayedTrips = _trips.where(_tripMatchesFilters).toList();
     final scoredTrips = habits.smartService.scoreProposals(displayedTrips);
     if (_sortBySmartRank) {
       scoredTrips.sort((a, b) => b.score.compareTo(a.score));
     }
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(I18n.t(context, "trip_title"), style: const TextStyle(fontWeight: FontWeight.bold)),
-        actions: const [SettingsAction()],
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 8, 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    PillButton(label: _whenLabel(context), onPressed: _openWhenSheet),
+                    const SizedBox(width: 8),
+                    PillButton(label: _modesLabel(context), onPressed: _openModesSheet),
+                  ],
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: I18n.t(context, "trip_search_again"),
+              icon: const Icon(Icons.refresh_rounded),
+              onPressed: _isLoading ? null : _searchTrips,
+            ),
+            PopupMenuButton<bool>(
+              tooltip: I18n.t(context, _sortBySmartRank ? "sort_habit" : "sort_earliest"),
+              icon: const Icon(Icons.sort_rounded),
+              initialValue: _sortBySmartRank,
+              onSelected: (v) => setState(() => _sortBySmartRank = v),
+              itemBuilder: (context) => [
+                CheckedPopupMenuItem(
+                  value: false,
+                  checked: !_sortBySmartRank,
+                  child: Text(I18n.t(context, "sort_earliest")),
+                ),
+                CheckedPopupMenuItem(
+                  value: true,
+                  checked: _sortBySmartRank,
+                  child: Text(I18n.t(context, "sort_habit")),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
-      body: RefreshIndicator(
-        onRefresh: _searchTrips,
-        // Fold the search card away once the user scrolls into the results.
-        child: NotificationListener<ScrollUpdateNotification>(
-          onNotification: (n) {
-            if (!_collapsed && _hasSearched && n.dragDetails != null && n.metrics.pixels > 40) {
-              setState(() => _collapsed = true);
-            }
-            return false;
-          },
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: 100),
-            children: [
-              // Active Ongoing Trip Banner
-              if (alerts.hasActiveOngoingTrip && alerts.activeOngoingTrip != null) ...[
-                Container(
-                  margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.3)),
-                  ),
+      SizedBox(height: 2, child: _isLoading ? const LinearProgressIndicator(minHeight: 2) : null),
+      if (_lastResult != null && !_isLoading && DataStatusBanner.needsBanner(_lastResult!.source, _lastResult!.failure))
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+          child: DataStatusBanner.of(
+            _lastResult!,
+            onRetry: _searchTrips,
+            background: theme.colorScheme.surfaceContainer,
+          ),
+        ),
+      for (final (i, item) in scoredTrips.indexed) ...[
+        if (i > 0) const Divider(),
+        EntranceTransition(
+          key: ValueKey(item.trip.idx),
+          index: i,
+          child: TripCard(
+            trip: item.trip,
+            origin: _origin,
+            destination: _destination,
+            isSmartPick: item.isSmartPick,
+            smartReasonKey: item.reasonKey,
+            transferRisk: item.transferRisk,
+            selected: item.trip.idx == _selectedTrip,
+            onTap: () {
+              setState(() => _selectedTrip = item.trip.idx);
+              _showTripOnMap();
+            },
+            onTripSelected: () {
+              habits.recordTripChoice(_origin, _destination, item.trip, displayedTrips);
+            },
+          ),
+        ),
+      ],
+      if (scoredTrips.isEmpty && !_isLoading && !(_lastResult?.hasFailure ?? false))
+        Padding(
+          padding: const EdgeInsets.all(32),
+          child: Text(
+            I18n.t(context, "trip_no_results"),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        ),
+      // Also keeps the times of trips with reminders up to date.
+      const UpcomingReminders(),
+    ];
+  }
+
+  // ---------------------------------------------------------------------------
+  // Bar over the map
+
+  Widget _floating({required Widget child, double radius = 28}) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    child: Material(
+      color: Theme.of(context).colorScheme.surface,
+      elevation: 4,
+      shadowColor: Colors.black38,
+      borderRadius: BorderRadius.circular(radius),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    ),
+  );
+
+  Widget _buildTopBar(BuildContext context) {
+    final Widget bar;
+    if (!_hasSearched) {
+      bar = _buildSearchPill(context);
+    } else if (_collapsed) {
+      bar = _buildSearchSummary(context);
+    } else {
+      bar = _buildSearchForm(context);
+    }
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
+      child: KeyedSubtree(key: ValueKey((_hasSearched, _collapsed)), child: bar),
+    );
+  }
+
+  Widget _buildSearchPill(BuildContext context) {
+    final theme = Theme.of(context);
+    return _floating(
+      child: SizedBox(
+        height: 56,
+        child: Row(
+          children: [
+            Expanded(
+              child: InkWell(
+                onTap: _pickDestination,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 20),
                   child: Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
-                        child: const Icon(Icons.radar, color: Colors.white, size: 20),
-                      ),
+                      const Icon(Icons.search_rounded),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Text(
-                                  I18n.t(context, "trip_ongoing_banner_title"),
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                                ),
-                                const SizedBox(width: 6),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                  decoration: BoxDecoration(
-                                    color: StatusPalette.of(context).good,
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: const Text(
-                                    "LIVE",
-                                    style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              "${alerts.activeOngoingOrigin?.name} ➔ ${alerts.activeOngoingDest?.name} (${alerts.activeOngoingTrip?.depTime} - ${alerts.activeOngoingTrip?.arrTime})",
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 1),
-                            Text(
-                              I18n.t(context, "trip_ongoing_banner_desc"),
-                              style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                            ),
-                          ],
+                        child: Text(
+                          I18n.t(context, "trip_dest_placeholder"),
+                          style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                         ),
-                      ),
-                      IconButton.filledTonal(
-                        icon: const Icon(Icons.close, size: 18),
-                        tooltip: I18n.t(context, "trip_ongoing_stop"),
-                        onPressed: () async {
-                          await alerts.stopOngoingTrip();
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(
-                              context,
-                            ).showSnackBar(SnackBar(content: Text(I18n.t(context, "trip_ongoing_stopped_snack"))));
-                          }
-                        },
                       ),
                     ],
                   ),
                 ),
-              ],
-
-              // Search card: full form while editing, one summary line once results show.
-              AnimatedSize(
-                duration: const Duration(milliseconds: 200),
-                alignment: Alignment.topCenter,
-                child: _collapsed ? _buildSearchSummary(context) : _buildSearchForm(context),
               ),
-
-              // Recommendations vs Results
-              if (!_hasSearched) ...[
-                HomeWorkBar(onGo: _goFromHere),
-                SuggestedRoutes(
-                  currentLat: _currentLat,
-                  currentLon: _currentLon,
-                  onSelect: (origin, destination, resetTime) {
-                    setState(() {
-                      _origin = origin;
-                      _destination = destination;
-                      if (resetTime) _resetToNow();
-                      _collapsed = true;
-                    });
-                    _searchTrips();
-                  },
-                ),
-              ] else ...[
-                // Results Section
-                if (_lastResult != null && !_isLoading)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: DataStatusBanner.of(_lastResult!, onRetry: _searchTrips),
-                    ),
-                  ),
-
-                if (scoredTrips.isNotEmpty) ...[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    child: Row(
-                      children: [
-                        Text(
-                          I18n.t(context, "trip_results"),
-                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          I18n.t(context, "trip_results_count", {"count": "${scoredTrips.length}"}),
-                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
-                        ),
-                        const Spacer(),
-                        FilterChip(
-                          visualDensity: VisualDensity.compact,
-                          avatar: Icon(
-                            Icons.bolt,
-                            size: 15,
-                            color: _sortBySmartRank
-                                ? theme.colorScheme.onSecondaryContainer
-                                : theme.colorScheme.primary,
-                          ),
-                          label: Text(
-                            I18n.t(context, "smart_sort_toggle"),
-                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
-                          ),
-                          selected: _sortBySmartRank,
-                          onSelected: (v) => setState(() => _sortBySmartRank = v),
-                        ),
-                      ],
-                    ),
-                  ),
-                  for (final item in scoredTrips)
-                    TripCard(
-                      trip: item.trip,
-                      origin: _origin,
-                      destination: _destination,
-                      isSmartPick: item.isSmartPick,
-                      smartReasonKey: item.reasonKey,
-                      transferRisk: item.transferRisk,
-                      onTripSelected: () {
-                        habits.recordTripChoice(_origin, _destination, item.trip, displayedTrips);
-                      },
-                    ),
-                ] else if (!_isLoading && !(_lastResult?.hasFailure ?? false)) ...[
-                  Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32.0),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.directions_subway_outlined,
-                            size: 48,
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            I18n.t(context, "trip_no_results"),
-                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ],
-          ),
+            ),
+            const SettingsAction(),
+            const SizedBox(width: 4),
+          ],
         ),
       ),
     );
@@ -527,10 +884,17 @@ class _TripScreenState extends State<TripScreen> {
     return names.join(", ");
   }
 
-  /// Bottom sheet for date, time and departure/arrival.
+  /// Bottom sheet for departure/arrival, date and time, using the Material
+  /// date and time pickers. "Now" goes back to leaving now.
   Future<void> _openWhenSheet() async {
+    final now = DateTime.now();
+    if (_useNow) {
+      _selectedDate = DateTime(now.year, now.month, now.day);
+      _selectedTime = TimeOfDay.fromDateTime(now);
+    }
     final before = (_useNow, _selectedDate, _selectedTime, _searchForArrival);
     await showModalBottomSheet<void>(
+      sheetAnimationStyle: AppTheme.sheetAnimation,
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => StatefulBuilder(
@@ -540,65 +904,85 @@ class _TripScreenState extends State<TripScreen> {
             setSheet(() {});
           }
 
-          final dateStr = DateFormat('dd.MM.yyyy').format(_selectedDate);
-          final timeStr =
+          final theme = Theme.of(context);
+          final today = DateTime(now.year, now.month, now.day);
+          final diff = _selectedDate.difference(today).inDays;
+          final dayLabel = diff == 0
+              ? I18n.t(context, "trip_today")
+              : diff == 1
+              ? I18n.t(context, "trip_tomorrow")
+              : DateFormat('dd.MM.yyyy').format(_selectedDate);
+          final timeLabel =
               "${_selectedTime.hour.toString().padLeft(2, '0')}:${_selectedTime.minute.toString().padLeft(2, '0')}";
+
           return SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    I18n.t(context, "trip_when_title"),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                  child: Text(I18n.t(context, "trip_when_title"), style: theme.textTheme.titleLarge),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Segmented<bool>(
+                    value: _searchForArrival,
+                    options: [(false, I18n.t(context, "trip_mode_dep")), (true, I18n.t(context, "trip_mode_arr"))],
+                    onChanged: (v) => update(() => _searchForArrival = v),
                   ),
-                  const SizedBox(height: 12),
-                  SegmentedButton<bool>(
-                    segments: [
-                      ButtonSegment(value: false, label: Text(I18n.t(context, "trip_mode_dep"))),
-                      ButtonSegment(value: true, label: Text(I18n.t(context, "trip_mode_arr"))),
-                    ],
-                    selected: {_searchForArrival},
-                    onSelectionChanged: (val) => update(() => _searchForArrival = val.first),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
+                ),
+                const SizedBox(height: 8),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  leading: const Icon(Icons.calendar_today_outlined),
+                  title: Text(I18n.t(context, "trip_date")),
+                  subtitle: Text(dayLabel),
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: sheetContext,
+                      initialDate: _selectedDate,
+                      firstDate: today.subtract(const Duration(days: 1)),
+                      lastDate: today.add(const Duration(days: 30)),
+                    );
+                    if (picked != null) {
+                      update(() {
+                        _useNow = false;
+                        _selectedDate = picked;
+                      });
+                    }
+                  },
+                ),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  leading: const Icon(Icons.schedule_outlined),
+                  title: Text(I18n.t(context, "trip_time")),
+                  subtitle: Text(timeLabel),
+                  onTap: () async {
+                    final picked = await showTimePicker(
+                      context: sheetContext,
+                      initialTime: _selectedTime,
+                      builder: (ctx, child) =>
+                          MediaQuery(data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true), child: child!),
+                    );
+                    if (picked != null) {
+                      update(() {
+                        _useNow = false;
+                        _selectedTime = picked;
+                      });
+                    }
+                  },
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                  child: Row(
                     children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () async {
-                            await _pickDate();
-                            setSheet(() {});
-                          },
-                          icon: const Icon(Icons.calendar_today, size: 16),
-                          label: Text(dateStr),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () async {
-                            await _pickTime();
-                            setSheet(() {});
-                          },
-                          icon: const Icon(Icons.access_time, size: 16),
-                          label: Text(timeStr),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      TextButton.icon(
-                        icon: const Icon(Icons.restore),
-                        label: Text(I18n.t(context, "trip_now")),
+                      TextButton(
                         onPressed: () {
                           update(_resetToNow);
                           Navigator.of(sheetContext).pop();
                         },
+                        child: Text(I18n.t(context, "trip_now")),
                       ),
                       const Spacer(),
                       FilledButton(
@@ -607,8 +991,8 @@ class _TripScreenState extends State<TripScreen> {
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           );
         },
@@ -618,73 +1002,71 @@ class _TripScreenState extends State<TripScreen> {
     if (before != (_useNow, _selectedDate, _selectedTime, _searchForArrival)) _maybeSearch();
   }
 
-  /// Bottom sheet for the transport mode filter.
+  /// Bottom sheet for the transport mode filter: a checklist, at least one on.
   Future<void> _openModesSheet() async {
     final before = (_filterTrain, _filterStog, _filterMetro, _filterBus);
     await showModalBottomSheet<void>(
+      sheetAnimationStyle: AppTheme.sheetAnimation,
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, setSheet) {
-          void toggle(void Function() fn) {
-            setState(fn);
-            // Keep at least one mode on, or nothing could ever match.
-            if (!_filterTrain && !_filterStog && !_filterMetro && !_filterBus) {
-              setState(() {
-                _filterTrain = _filterStog = _filterMetro = _filterBus = true;
-              });
-            }
-            setSheet(() {});
-          }
+          final theme = Theme.of(context);
+          final onCount = [_filterTrain, _filterStog, _filterMetro, _filterBus].where((v) => v).length;
+
+          Widget modeRow(String labelKey, IconData icon, bool value, void Function(bool) set) => GroupedRow(
+            title: Text(I18n.t(context, labelKey)),
+            trailing: value
+                ? Icon(Icons.check_rounded, size: 20, color: theme.colorScheme.primary)
+                : const SizedBox(width: 20),
+            // The last mode left on cannot be switched off.
+            onTap: value && onCount == 1
+                ? null
+                : () {
+                    setState(() => set(!value));
+                    setSheet(() {});
+                  },
+          );
 
           return SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    I18n.t(context, "trip_filter"),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                  child: Row(
                     children: [
-                      FilterChip(
-                        label: Text(I18n.t(context, "filter_train")),
-                        selected: _filterTrain,
-                        onSelected: (v) => toggle(() => _filterTrain = v),
+                      const SizedBox(width: 64),
+                      Expanded(
+                        child: Text(
+                          I18n.t(context, "trip_filter"),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleMedium,
+                        ),
                       ),
-                      FilterChip(
-                        label: Text(I18n.t(context, "filter_stog")),
-                        selected: _filterStog,
-                        onSelected: (v) => toggle(() => _filterStog = v),
-                      ),
-                      FilterChip(
-                        label: Text(I18n.t(context, "filter_metro")),
-                        selected: _filterMetro,
-                        onSelected: (v) => toggle(() => _filterMetro = v),
-                      ),
-                      FilterChip(
-                        label: Text(I18n.t(context, "filter_bus")),
-                        selected: _filterBus,
-                        onSelected: (v) => toggle(() => _filterBus = v),
+                      SizedBox(
+                        width: 64,
+                        child: TextButton(
+                          onPressed: () => Navigator.of(sheetContext).pop(),
+                          child: Text(
+                            I18n.t(context, "trip_done"),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: FilledButton(
-                      onPressed: () => Navigator.of(sheetContext).pop(),
-                      child: Text(I18n.t(context, "trip_done")),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                SettingsGroup(
+                  children: [
+                    modeRow("filter_train", Icons.train_rounded, _filterTrain, (v) => _filterTrain = v),
+                    modeRow("filter_stog", Icons.directions_transit_rounded, _filterStog, (v) => _filterStog = v),
+                    modeRow("filter_metro", Icons.directions_subway_rounded, _filterMetro, (v) => _filterMetro = v),
+                    modeRow("filter_bus", Icons.directions_bus_rounded, _filterBus, (v) => _filterBus = v),
+                  ],
+                ),
+              ],
             ),
           );
         },
@@ -694,9 +1076,9 @@ class _TripScreenState extends State<TripScreen> {
     if (before != (_filterTrain, _filterStog, _filterMetro, _filterBus)) _maybeSearch();
   }
 
-  Widget _stationField({
-    required IconData icon,
-    required Color iconColor,
+  /// One stop row of the search card: a marker, the station and an action.
+  Widget _stationRow({
+    required Widget marker,
     required String text,
     required bool isEmpty,
     required VoidCallback onTap,
@@ -704,33 +1086,25 @@ class _TripScreenState extends State<TripScreen> {
     Widget? content,
   }) {
     final theme = Theme.of(context);
+    final ios = IosColors.of(context);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        decoration: BoxDecoration(
-          border: Border.all(color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3)),
-          borderRadius: BorderRadius.circular(10),
-        ),
+      child: SizedBox(
+        height: 50,
         child: Row(
           children: [
-            Icon(icon, size: 18, color: iconColor),
-            const SizedBox(width: 10),
+            SizedBox(width: 44, child: Center(child: marker)),
             Expanded(
               child:
                   content ??
                   Text(
                     text,
-                    style: TextStyle(
-                      fontWeight: isEmpty ? FontWeight.normal : FontWeight.w600,
-                      color: isEmpty ? theme.colorScheme.onSurfaceVariant : theme.colorScheme.onSurface,
-                    ),
+                    style: theme.textTheme.bodyLarge?.copyWith(color: isEmpty ? ios.secondaryLabel : ios.label),
                     overflow: TextOverflow.ellipsis,
                   ),
             ),
             ?trailing,
+            const SizedBox(width: 4),
           ],
         ),
       ),
@@ -739,186 +1113,165 @@ class _TripScreenState extends State<TripScreen> {
 
   Widget _buildSearchForm(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
-    return Card(
-      elevation: 2,
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    final ios = IosColors.of(context);
+    final tint = theme.colorScheme.primary;
+
+    Widget smallButton(IconData icon, String tooltip, VoidCallback? onPressed) => IconButton(
+      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+      padding: EdgeInsets.zero,
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: Icon(icon, size: 18, color: onPressed == null ? ios.tertiaryLabel : ios.secondaryLabel),
+    );
+
+    return _floating(
+      radius: 20,
       child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    children: [
-                      _stationField(
-                        icon: Icons.trip_origin,
-                        iconColor: theme.colorScheme.primary,
-                        text: _origin.name.isNotEmpty ? _origin.name : I18n.t(context, "trip_origin_placeholder"),
-                        isEmpty: _origin.name.isEmpty,
-                        onTap: () async {
-                          final s = await StationPickerModal.show(context, title: I18n.t(context, "trip_origin"));
-                          if (s != null) {
-                            setState(() => _origin = s);
-                            _maybeSearch();
-                          }
-                        },
-                        content: _locatingOrigin
-                            ? Row(
-                                children: [
-                                  const SizedBox(
-                                    width: 14,
-                                    height: 14,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      I18n.t(context, "station_locating"),
-                                      style: TextStyle(fontSize: 13, color: muted),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              )
-                            : null,
-                        trailing: IconButton(
-                          visualDensity: VisualDensity.compact,
-                          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                          padding: EdgeInsets.zero,
-                          tooltip: I18n.t(context, "station_get_current_location"),
-                          onPressed: _locatingOrigin ? null : _autoLocateOrigin,
-                          icon: Icon(Icons.my_location, size: 18, color: theme.colorScheme.primary),
-                        ),
+            Expanded(
+              child: Column(
+                children: [
+                  _stationRow(
+                    marker: Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: ios.secondaryLabel, width: 2.5),
                       ),
-                      const SizedBox(height: 8),
-                      _stationField(
-                        icon: Icons.location_on,
-                        iconColor: StatusPalette.of(context).bad,
-                        text: _destination.name.isNotEmpty
-                            ? _destination.name
-                            : I18n.t(context, "trip_dest_placeholder"),
-                        isEmpty: _destination.name.isEmpty,
-                        onTap: () async {
-                          final s = await StationPickerModal.show(context, title: I18n.t(context, "trip_dest"));
-                          if (s != null) {
-                            setState(() => _destination = s);
-                            _maybeSearch();
-                          }
-                        },
-                        trailing: _destination.name.isEmpty
-                            ? null
-                            : IconButton(
-                                visualDensity: VisualDensity.compact,
-                                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                                padding: EdgeInsets.zero,
-                                tooltip: I18n.t(context, "a11y_clear_search"),
-                                onPressed: () => setState(() => _destination = Station(id: "", name: "")),
-                                icon: Icon(Icons.clear, size: 18, color: muted),
+                    ),
+                    text: _origin.name.isNotEmpty ? _origin.name : I18n.t(context, "trip_origin_placeholder"),
+                    isEmpty: _origin.name.isEmpty,
+                    onTap: () async {
+                      final s = await StationPickerModal.show(context, title: I18n.t(context, "trip_origin"));
+                      if (s != null) {
+                        setState(() => _origin = s);
+                        _maybeSearch();
+                      }
+                    },
+                    content: _locatingOrigin
+                        ? Row(
+                            children: [
+                              const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  I18n.t(context, "station_locating"),
+                                  style: theme.textTheme.bodyLarge?.copyWith(color: ios.secondaryLabel),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                      ),
-                    ],
+                            ],
+                          )
+                        : null,
+                    trailing: smallButton(
+                      Icons.near_me_outlined,
+                      I18n.t(context, "station_get_current_location"),
+                      _locatingOrigin ? null : _autoLocateOrigin,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                IconButton(
-                  onPressed: () {
-                    _swapStations();
-                    _maybeSearch();
-                  },
-                  icon: const Icon(Icons.swap_vert),
-                  tooltip: I18n.t(context, "trip_swap"),
-                ),
-              ],
+                  const Divider(indent: 44, height: 0.5),
+                  _stationRow(
+                    marker: Icon(Icons.circle, size: 13, color: tint),
+                    text: _destination.name.isNotEmpty ? _destination.name : I18n.t(context, "trip_dest_placeholder"),
+                    isEmpty: _destination.name.isEmpty,
+                    onTap: () async {
+                      final s = await StationPickerModal.show(context, title: I18n.t(context, "trip_dest"));
+                      if (s != null) {
+                        setState(() => _destination = s);
+                        _maybeSearch();
+                      }
+                    },
+                    trailing: _destination.name.isEmpty
+                        ? null
+                        : smallButton(
+                            Icons.cancel_rounded,
+                            I18n.t(context, "a11y_clear_search"),
+                            () => setState(() => _destination = Station(id: "", name: "")),
+                          ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 8),
-            // Time and modes as two compact pills; details open in a sheet.
-            Row(
-              children: [
-                Expanded(
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: [
-                      ActionChip(
-                        avatar: Icon(Icons.schedule, size: 16, color: theme.colorScheme.primary),
-                        label: Text(_whenLabel(context)),
-                        onPressed: _openWhenSheet,
-                      ),
-                      ActionChip(
-                        avatar: Icon(Icons.tune, size: 16, color: theme.colorScheme.primary),
-                        label: Text(_modesLabel(context)),
-                        onPressed: _openModesSheet,
-                      ),
-                    ],
-                  ),
-                ),
-                if (_isLoading)
-                  const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                  )
-                else
-                  IconButton.filled(
-                    tooltip: I18n.t(context, "trip_search"),
-                    onPressed: _searchTrips,
-                    icon: const Icon(Icons.search),
-                  ),
-              ],
+            Container(width: 0.5, height: 60, color: ios.separator),
+            IconButton(
+              onPressed: () {
+                _swapStations();
+                _maybeSearch();
+              },
+              icon: Icon(Icons.swap_vert_rounded, size: 20, color: tint),
+              tooltip: I18n.t(context, "trip_swap"),
             ),
+            const SizedBox(width: 4),
           ],
         ),
       ),
     );
   }
 
-  /// One-line summary shown once results are on screen; tap to edit.
+  /// One line with the route while results show; tap to edit it.
   Widget _buildSearchSummary(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      elevation: 1,
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => setState(() => _collapsed = false),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "${_origin.name} → ${_destination.name}",
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      "${_whenLabel(context)} · ${_modesLabel(context)}",
-                      style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+    return _floating(
+      child: SizedBox(
+        height: 56,
+        child: Row(
+          children: [
+            const SizedBox(width: 4),
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              icon: const Icon(Icons.arrow_back_rounded),
+              onPressed: _closeResults,
+            ),
+            Expanded(
+              child: InkWell(
+                onTap: () => setState(() => _collapsed = false),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    "${_origin.name} → ${_destination.name}",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                  ),
                 ),
               ),
-              if (_isLoading)
-                const Padding(
-                  padding: EdgeInsets.all(12),
-                  child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                )
-              else
-                IconButton(
-                  tooltip: I18n.t(context, "trip_edit_search"),
-                  icon: const Icon(Icons.edit_outlined),
-                  onPressed: () => setState(() => _collapsed = false),
-                ),
-            ],
-          ),
+            ),
+            IconButton(
+              tooltip: I18n.t(context, "trip_swap"),
+              icon: const Icon(Icons.swap_vert_rounded),
+              onPressed: () {
+                _swapStations();
+                _maybeSearch();
+              },
+            ),
+            const SizedBox(width: 4),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A stop on the home map: a white dot with a dark rim.
+class _StopDot extends StatelessWidget {
+  final double size;
+
+  const _StopDot({required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          border: Border.all(color: const Color(0xFF17212B), width: size > 15 ? 3.5 : 2.5),
         ),
       ),
     );

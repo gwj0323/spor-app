@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../services/notification_service.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../models/trip.dart';
@@ -7,12 +8,16 @@ import '../config/app_config.dart';
 import '../state/favorites_store.dart';
 import '../state/trip_alerts_store.dart';
 import '../i18n/translations.dart';
-import 'transit_badge.dart';
+import 'trip_bar.dart';
+import 'trip_insights.dart';
 import 'trip_leg_detail.dart';
+import 'trip_follow.dart';
 import 'trip_reminder_sheet.dart';
+import '../services/api/hafas_parser.dart';
 import '../services/calendar_service.dart';
 import '../services/smart_transit_service.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../theme/app_theme.dart';
 import '../theme/status_palette.dart';
 
 class TripCard extends StatefulWidget {
@@ -24,6 +29,12 @@ class TripCard extends StatefulWidget {
   final TransferRiskSummary? transferRisk;
   final VoidCallback? onTripSelected;
 
+  /// Shown on the map: gets a tinted background.
+  final bool selected;
+
+  /// Called on every tap, to show the trip on the map.
+  final VoidCallback? onTap;
+
   const TripCard({
     super.key,
     required this.trip,
@@ -33,6 +44,8 @@ class TripCard extends StatefulWidget {
     this.smartReasonKey,
     this.transferRisk,
     this.onTripSelected,
+    this.selected = false,
+    this.onTap,
   });
 
   @override
@@ -42,331 +55,276 @@ class TripCard extends StatefulWidget {
 class _TripCardState extends State<TripCard> {
   bool _expanded = false;
 
+  /// While the reminder is being set.
+  bool _following = false;
+
+  Future<void> _toggleReminder(TrackedTrip? tracked) async {
+    widget.onTripSelected?.call();
+    if (tracked != null) return TripReminderSheet.show(context, tracked.key);
+    if (_following) return;
+    setState(() => _following = true);
+    try {
+      await TripFollow.start(context, trip: widget.trip, origin: widget.origin, destination: widget.destination);
+    } finally {
+      if (mounted) setState(() => _following = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final trip = widget.trip;
     final config = Provider.of<AppConfig>(context);
     final alerts = context.watch<TripAlertsStore>();
-    final hasAlert = alerts.isTripReminderActive(trip.idx) || alerts.isOngoingTripActive(trip.idx);
+    final tracked = alerts.tracked(trip);
+    final hasAlert = tracked != null;
     final risk = widget.transferRisk ?? TripAnalysis.analyzeTransferRisk(trip);
-    final legSegments = TripAnalysis.computeLegSegments(trip);
+    final ios = IosColors.of(context);
+    final palette = StatusPalette.of(context);
+    final firstRide = trip.legs.where((l) => !l.isWalk).firstOrNull;
+    final now = DateTime.now();
+    final boardAt = firstRide == null ? null : NotificationService.stopDateTime(firstRide.origin, now);
+    final leavesInRaw = boardAt == null ? null : (boardAt.difference(now).inSeconds / 60).ceil();
+    // Only worth saying for the next hour.
+    final leavesIn = leavesInRaw != null && leavesInRaw >= 0 && leavesInRaw <= 60 ? leavesInRaw : null;
+    // Only a change that is really tight is worth colour.
+    final riskVisible = risk.overallLevel == TransferRiskLevel.high;
 
-    return Card(
-      elevation: widget.isSmartPick ? 2 : 1,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: widget.isSmartPick
-            ? BorderSide(color: theme.colorScheme.primary.withValues(alpha: isDark ? 0.55 : 0.45), width: 1.4)
-            : BorderSide.none,
-      ),
+    final delay = firstRide == null
+        ? 0
+        : HafasParser.delayMinutes(
+            time: firstRide.origin.time,
+            date: firstRide.origin.date,
+            rtTime: firstRide.origin.rtTime.isNotEmpty ? firstRide.origin.rtTime : firstRide.origin.time,
+            rtDate: firstRide.origin.rtDate.isNotEmpty ? firstRide.origin.rtDate : firstRide.origin.date,
+          );
+    // Under the bar, on the right: only what is worth a second look.
+    final (String, Color)? notice = trip.hasCancelledLeg
+        ? (I18n.t(context, "status_part_cancelled"), palette.bad)
+        : delay > 0
+        ? (I18n.t(context, "board_late", {"min": "$delay"}), palette.warn)
+        : riskVisible
+        ? (I18n.t(context, "transfer_risk_high", {"min": "${risk.minEffectiveBufferMin}"}), palette.warn)
+        : hasAlert
+        ? (I18n.t(context, "trip_reminder_active"), palette.good)
+        : null;
+    final big = theme.textTheme.headlineSmall?.copyWith(
+      fontWeight: FontWeight.w700,
+      height: 1.15,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+
+    return Material(
+      color: widget.selected ? theme.colorScheme.surfaceContainer : theme.colorScheme.surface,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
         onTap: () {
           final willExpand = !_expanded;
           setState(() {
             _expanded = willExpand;
           });
+          widget.onTap?.call();
           if (willExpand) {
             widget.onTripSelected?.call();
           }
         },
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Smart Pick Header Banner (if top ranked by on-device ML model)
-              if (widget.isSmartPick) ...[
-                Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        theme.colorScheme.primary.withValues(alpha: isDark ? 0.24 : 0.14),
-                        theme.colorScheme.primaryContainer.withValues(alpha: isDark ? 0.15 : 0.30),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.28), width: 0.8),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.bolt, size: 15, color: theme.colorScheme.primary),
-                      const SizedBox(width: 4),
-                      Text(
-                        I18n.t(context, "smart_pick_badge"),
-                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
-                      ),
-                      if (widget.smartReasonKey != null) ...[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          child: Text(
-                            "·",
-                            style: TextStyle(fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
-                          ),
-                        ),
-                        Flexible(
-                          child: Text(
-                            I18n.t(context, widget.smartReasonKey!),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: theme.colorScheme.onSurface.withValues(alpha: 0.85),
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-
-              // Top Row: Times, Duration, Transfers
+              // Minutes until it leaves are what people look for first.
               Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(trip.depTime, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 6.0),
-                    child: Icon(Icons.arrow_forward, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  ),
-                  Text(trip.arrTime, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                  const Spacer(),
-                  // Duration chip
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(8),
+                  if (leavesIn == null)
+                    Text(trip.depTime, style: big)
+                  else if (leavesIn == 0)
+                    Text(I18n.t(context, "board_now"), style: big)
+                  else
+                    BigMinutes("trip_in_min", leavesIn),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: "${trip.depTime}\u2009\u2013\u2009${trip.arrTime}",
+                            style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          TextSpan(text: "   ${I18n.t(context, "duration_min", {"n": "${trip.durationMin}"})}"),
+                        ],
+                      ),
+                      textAlign: TextAlign.end,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: ios.secondaryLabel,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
-                    child: Text(
-                      "${trip.durationMin} min",
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: theme.colorScheme.primary),
-                    ),
                   ),
-                  const SizedBox(width: 8),
-                  // Changes count
-                  Text(
-                    trip.changes == 0
-                        ? I18n.t(context, "trip_direct")
-                        : "${trip.changes} ${I18n.t(context, "trip_changes")}",
-                    style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  // Reminders: one tap sets them, the next opens them.
+                  Transform.translate(
+                    offset: const Offset(8, -8),
+                    child: IconButton(
+                      icon: Icon(hasAlert ? Icons.notifications_active_rounded : Icons.notifications_none_rounded),
+                      color: hasAlert ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                      tooltip: I18n.t(context, hasAlert ? "trip_reminder_active" : "trip_reminder_btn"),
+                      onPressed: _following ? null : () => _toggleReminder(tracked),
+                    ),
                   ),
                 ],
               ),
-
-              // Status & Transfer Warning Row (only show transfer badge when tight/high risk)
-              if (risk.overallLevel == TransferRiskLevel.high ||
-                  risk.overallLevel == TransferRiskLevel.medium ||
-                  hasAlert) ...[
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
+              const SizedBox(height: 8),
+              TripBar(trip: trip),
+              if (firstRide != null) ...[
+                const SizedBox(height: 7),
+                Row(
                   children: [
-                    if (risk.overallLevel == TransferRiskLevel.high || risk.overallLevel == TransferRiskLevel.medium)
-                      _buildTransferRiskChip(context, risk),
-                    if (hasAlert)
-                      _buildActiveStatusBadge(
-                        icon: Icons.notifications_active,
-                        label: I18n.t(context, "trip_reminder_active"),
-                        color: StatusPalette.of(context).good,
+                    Expanded(
+                      child: Text(
+                        [
+                          firstRide.origin.name,
+                          if (firstRide.origin.track.isNotEmpty && firstRide.origin.track != "-")
+                            "${I18n.t(context, "trip_platform")} ${firstRide.origin.track}",
+                        ].join(" · "),
+                        style: theme.textTheme.bodySmall?.copyWith(fontSize: 13),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
+                    ),
+                    if (notice != null) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        notice.$1,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 13,
+                          color: notice.$2,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ],
 
-              const SizedBox(height: 12),
+              TripInsights(trip: trip),
 
-              // Badges row for all transit legs
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  for (int i = 0; i < trip.legs.length; i++) ...[
-                    if (trip.legs[i].isWalk)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
+              // Expandable detail timeline, unfolding with an ease-out curve.
+              AnimatedSize(
+                duration: const Duration(milliseconds: 340),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: !_expanded
+                    ? const SizedBox(width: double.infinity)
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.directions_walk, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                          const SizedBox(width: 2),
-                          Text(
-                            I18n.t(context, "trip_walk"),
-                            style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                          const Padding(padding: EdgeInsets.symmetric(vertical: 14.0), child: Divider()),
+                          for (int i = 0; i < trip.legs.length; i++) ...[
+                            TripLegDetail(key: ValueKey(i), leg: trip.legs[i]),
+                            // Show transfer buffer pill between motorized legs
+                            for (final tr in risk.transfers)
+                              if (tr.fromLegIndex == i) _buildInlineTransferBanner(context, tr),
+                          ],
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              // Copy Trip Summary
+                              _ActionTile(
+                                icon: Icons.content_copy_rounded,
+                                label: I18n.t(context, "trip_share_btn"),
+                                onTap: () async {
+                                  widget.onTripSelected?.call();
+                                  final text = TripAnalysis.formatTripShareText(
+                                    context: context,
+                                    trip: widget.trip,
+                                    origin: widget.origin,
+                                    destination: widget.destination,
+                                  );
+                                  await Clipboard.setData(ClipboardData(text: text));
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(I18n.t(context, "trip_share_copied")),
+                                        behavior: SnackBarBehavior.floating,
+                                      ),
+                                    );
+                                  }
+                                },
+                              ),
+
+                              // Add to Calendar
+                              _ActionTile(
+                                icon: Icons.calendar_month_outlined,
+                                label: I18n.t(context, "trip_add_calendar"),
+                                onTap: () async {
+                                  widget.onTripSelected?.call();
+                                  final ok = await CalendarService.addTripToCalendar(
+                                    trip: widget.trip,
+                                    origin: widget.origin,
+                                    destination: widget.destination,
+                                    lang: config.effectiveLanguage,
+                                  );
+                                  if (context.mounted) {
+                                    if (ok) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(SnackBar(content: Text(I18n.t(context, "trip_calendar_success"))));
+                                    } else {
+                                      final permDenied = await CalendarService.isPermanentlyDenied();
+                                      if (context.mounted) {
+                                        if (permDenied) {
+                                          showDialog(
+                                            context: context,
+                                            builder: (ctx) => AlertDialog(
+                                              title: Text(I18n.t(ctx, "trip_calendar_perm_title")),
+                                              content: Text(I18n.t(ctx, "trip_calendar_perm_body")),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () => Navigator.pop(ctx),
+                                                  child: Text(I18n.t(ctx, "common_cancel")),
+                                                ),
+                                                FilledButton(
+                                                  onPressed: () async {
+                                                    Navigator.pop(ctx);
+                                                    await openAppSettings();
+                                                  },
+                                                  child: Text(I18n.t(ctx, "trip_calendar_open_settings")),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        } else {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(content: Text(I18n.t(context, "trip_calendar_error"))),
+                                          );
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                              ),
+
+                              // Save to Favorites
+                              _ActionTile(
+                                icon: Icons.star_border_rounded,
+                                label: I18n.t(context, "trip_save_fav"),
+                                onTap: () {
+                                  context.read<FavoritesStore>().addFavoriteTrip(widget.origin, widget.destination);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(I18n.t(context, "saved_to_fav")),
+                                      duration: const Duration(seconds: 2),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
                           ),
                         ],
-                      )
-                    else
-                      TransitBadge(text: trip.legs[i].name, typeCode: trip.legs[i].type),
-                    if (i < trip.legs.length - 1)
-                      Icon(Icons.chevron_right, size: 16, color: Theme.of(context).colorScheme.outline),
-                  ],
-                ],
+                      ),
               ),
-
-              // Visual Leg Proportion Bar
-              if (legSegments.isNotEmpty) ...[const SizedBox(height: 10), _buildLegProportionBar(context, legSegments)],
-
-              // Expandable Detail Timeline
-              if (_expanded) ...[
-                const Padding(padding: EdgeInsets.symmetric(vertical: 12.0), child: Divider(height: 1)),
-                Text(
-                  I18n.t(context, "trip_step_by_step"),
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 10),
-                for (int i = 0; i < trip.legs.length; i++) ...[
-                  TripLegDetail(key: ValueKey(i), leg: trip.legs[i]),
-                  // Show transfer buffer pill between motorized legs
-                  for (final tr in risk.transfers)
-                    if (tr.fromLegIndex == i) _buildInlineTransferBanner(context, tr),
-                ],
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    // 1. Unified Trip Reminders & Live Status Sheet
-                    FilledButton.tonalIcon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: hasAlert
-                            ? StatusPalette.of(context).good.withValues(alpha: 0.15)
-                            : theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
-                        foregroundColor: hasAlert ? StatusPalette.of(context).good : theme.colorScheme.primary,
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      ),
-                      icon: Icon(hasAlert ? Icons.notifications_active : Icons.notifications_outlined, size: 17),
-                      label: Text(
-                        hasAlert ? I18n.t(context, "trip_reminder_active") : I18n.t(context, "trip_reminder_btn"),
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                      ),
-                      onPressed: () {
-                        widget.onTripSelected?.call();
-                        TripReminderSheet.show(
-                          context,
-                          trip: widget.trip,
-                          origin: widget.origin,
-                          destination: widget.destination,
-                        );
-                      },
-                    ),
-
-                    // 2. Copy Trip Summary
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
-                      icon: const Icon(Icons.share_outlined, size: 16),
-                      label: Text(
-                        I18n.t(context, "trip_share_btn"),
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                      ),
-                      onPressed: () async {
-                        widget.onTripSelected?.call();
-                        final text = TripAnalysis.formatTripShareText(
-                          context: context,
-                          trip: widget.trip,
-                          origin: widget.origin,
-                          destination: widget.destination,
-                        );
-                        await Clipboard.setData(ClipboardData(text: text));
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(I18n.t(context, "trip_share_copied")),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        }
-                      },
-                    ),
-
-                    // 5. Add to Calendar
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
-                      icon: const Icon(Icons.calendar_month_outlined, size: 17),
-                      label: Text(
-                        I18n.t(context, "trip_add_calendar"),
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                      ),
-                      onPressed: () async {
-                        widget.onTripSelected?.call();
-                        final ok = await CalendarService.addTripToCalendar(
-                          trip: widget.trip,
-                          origin: widget.origin,
-                          destination: widget.destination,
-                          lang: config.effectiveLanguage,
-                        );
-                        if (context.mounted) {
-                          if (ok) {
-                            ScaffoldMessenger.of(
-                              context,
-                            ).showSnackBar(SnackBar(content: Text(I18n.t(context, "trip_calendar_success"))));
-                          } else {
-                            final permDenied = await CalendarService.isPermanentlyDenied();
-                            if (context.mounted) {
-                              if (permDenied) {
-                                showDialog(
-                                  context: context,
-                                  builder: (ctx) => AlertDialog(
-                                    title: Row(
-                                      children: [
-                                        const Icon(Icons.calendar_today, color: Colors.amber),
-                                        const SizedBox(width: 8),
-                                        Expanded(child: Text(I18n.t(ctx, "trip_calendar_perm_title"))),
-                                      ],
-                                    ),
-                                    content: Text(I18n.t(ctx, "trip_calendar_perm_body")),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Navigator.pop(ctx),
-                                        child: Text(I18n.t(ctx, "common_cancel")),
-                                      ),
-                                      FilledButton.icon(
-                                        icon: const Icon(Icons.settings, size: 16),
-                                        onPressed: () async {
-                                          Navigator.pop(ctx);
-                                          await openAppSettings();
-                                        },
-                                        label: Text(I18n.t(ctx, "trip_calendar_open_settings")),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              } else {
-                                ScaffoldMessenger.of(
-                                  context,
-                                ).showSnackBar(SnackBar(content: Text(I18n.t(context, "trip_calendar_error"))));
-                              }
-                            }
-                          }
-                        }
-                      },
-                    ),
-
-                    // 6. Save to Favorites
-                    TextButton.icon(
-                      icon: const Icon(Icons.star_border, size: 17),
-                      label: Text(I18n.t(context, "trip_save_fav"), style: const TextStyle(fontSize: 12)),
-                      onPressed: () {
-                        context.read<FavoritesStore>().addFavoriteTrip(widget.origin, widget.destination);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(I18n.t(context, "saved_to_fav")),
-                            duration: const Duration(seconds: 2),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ],
             ],
           ),
         ),
@@ -374,180 +332,72 @@ class _TripCardState extends State<TripCard> {
     );
   }
 
-  Widget _buildActiveStatusBadge({required IconData icon, required String label, required Color color}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 11, color: color),
-          const SizedBox(width: 3),
-          Text(
-            label,
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: color),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTransferRiskChip(BuildContext context, TransferRiskSummary risk) {
-    Color bg;
-    Color border;
-    Color fg;
-    IconData icon;
-    String text;
-
-    switch (risk.overallLevel) {
-      case TransferRiskLevel.high:
-        bg = StatusPalette.of(context).bad.withValues(alpha: 0.12);
-        border = StatusPalette.of(context).bad.withValues(alpha: 0.4);
-        fg = StatusPalette.of(context).bad;
-        icon = Icons.warning_amber_rounded;
-        text = I18n.t(context, "transfer_risk_high", {"min": "${risk.minEffectiveBufferMin}"});
-        break;
-      case TransferRiskLevel.medium:
-        bg = StatusPalette.of(context).warn.withValues(alpha: 0.12);
-        border = StatusPalette.of(context).warn.withValues(alpha: 0.4);
-        fg = StatusPalette.of(context).warn;
-        icon = Icons.schedule;
-        text = I18n.t(context, "transfer_risk_medium", {"min": "${risk.minEffectiveBufferMin}"});
-        break;
-      case TransferRiskLevel.low:
-      case TransferRiskLevel.none:
-        bg = StatusPalette.of(context).good.withValues(alpha: 0.10);
-        border = StatusPalette.of(context).good.withValues(alpha: 0.35);
-        fg = StatusPalette.of(context).good;
-        icon = Icons.check_circle_outline;
-        text = I18n.t(context, "transfer_risk_low", {"min": "${risk.minEffectiveBufferMin}"});
-        break;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: bg,
-        border: Border.all(color: border),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 11, color: fg),
-          const SizedBox(width: 3),
-          Text(
-            text,
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: fg),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLegProportionBar(BuildContext context, List<LegSegmentShare> segments) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: SizedBox(
-            height: 6,
-            child: Row(
-              children: [
-                for (int i = 0; i < segments.length; i++) ...[
-                  Expanded(
-                    flex: (segments[i].ratio * 1000).round().clamp(40, 1000),
-                    child: Container(
-                      color: segments[i].isWalk
-                          ? Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.45)
-                          : segments[i].color,
-                    ),
-                  ),
-                  if (i < segments.length - 1) const SizedBox(width: 2),
-                ],
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Wrap(
-          spacing: 8,
-          runSpacing: 2,
-          children: [
-            for (final seg in segments)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(color: seg.isWalk ? Colors.grey : seg.color, shape: BoxShape.circle),
-                  ),
-                  const SizedBox(width: 3),
-                  Text(
-                    seg.isWalk ? "🚶 ${seg.label}" : seg.label,
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-
   Widget _buildInlineTransferBanner(BuildContext context, LegTransferRisk tr) {
-    final isHigh = tr.level == TransferRiskLevel.high;
-    final isMed = tr.level == TransferRiskLevel.medium;
     final palette = StatusPalette.of(context);
-    final color = isHigh ? palette.bad : (isMed ? palette.warn : palette.good);
+    final ios = IosColors.of(context);
+    final color = switch (tr.level) {
+      TransferRiskLevel.high => palette.warn,
+      _ => ios.secondaryLabel,
+    };
+    final text = [
+      I18n.t(context, "transfer_detail_banner", {"station": tr.stationName, "min": "${tr.effectiveBufferMin}"}),
+      if (tr.samePlatform) I18n.t(context, "transfer_same_platform"),
+    ].join(" · ");
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(left: 16, bottom: 14),
       child: Row(
         children: [
-          Icon(
-            isHigh
-                ? Icons.warning_amber_rounded
-                : (isMed ? Icons.transfer_within_a_station : Icons.check_circle_outline),
-            size: 15,
-            color: color,
-          ),
+          Icon(Icons.directions_walk, size: 15, color: color),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
-              I18n.t(context, "transfer_detail_banner", {"station": tr.stationName, "min": "${tr.effectiveBufferMin}"}),
-              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: color),
+            child: Text(text, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Square action button with the icon above the label, as in Apple Maps.
+class _ActionTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _ActionTile({required this.icon, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ios = IosColors.of(context);
+    final color = theme.colorScheme.primary;
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: Material(
+          color: ios.tertiaryGroupedBackground,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+              child: Column(
+                children: [
+                  Icon(icon, size: 20, color: color),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(color: color, fontSize: 11),
+                  ),
+                ],
+              ),
             ),
           ),
-          if (tr.samePlatform)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-              decoration: BoxDecoration(
-                color: StatusPalette.of(context).good.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                I18n.t(context, "transfer_same_platform"),
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: StatusPalette.of(context).good),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }
