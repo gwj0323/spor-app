@@ -1,7 +1,7 @@
 ## v1.5.0 更新内容 / What's New
 
 ### 🇨🇳 中文
-- **地图首页**：首页和路线结果以地图为底，内容在上拉面板里；路线用线路颜色画在地图上。发车、收藏和底栏统一了样式。
+- **地图首页**：首页和路线结果以地图为底，内容在上拉面板里；路线用线路颜色画在地图上。发车、收藏和底栏统一了样式，去掉了“悬浮”底栏选项。
 - **一键设提醒**：点行程右上角的铃铛就设好，出发时间按你到车站的步行距离自动计算。晚点、换站台、取消或赶不上换乘时会告诉你，并给出下一班。
 - **常走路线提醒**：同一路线在 3 个不同的日子、差不多的时间查过，App 就会在你平常出发前检查。只有取消或晚 10 分钟以上才通知，并给出更快到的班次。需要 API Key；手机省电时检查可能推迟。
 - **打开就看到下一班**：首页显示你这个时间常走的路线、接下来两班车，以及走过去赶不赶得上。
@@ -14,7 +14,7 @@
 - 隐私政策已更新，说明了日历读取和本机晚点记录。
 
 ### 🇬🇧 English
-- **Map home**: the home screen and results sit on a map with a pull-up sheet, and trips are drawn in their line colours. Departures, favourites and the bottom bar share the new style.
+- **Map home**: the home screen and results sit on a map with a pull-up sheet, and trips are drawn in their line colours. Departures, favourites and the bottom bar share the new style; the floating bottom bar option is gone.
 - **One-tap reminders**: tap the bell on a trip. The time to leave follows your walk to the stop, and you hear about delays, platform changes, cancellations and missed changes, with the next option.
 - **Regular trips**: once you have searched a route on 3 different days at about the same time, the app checks it before you usually leave. It only notifies you of cancellations and delays of 10+ minutes. Needs an API key; battery saving can hold checks back.
 - **Next departures at a glance**: home shows your usual route at this time, its next two departures and whether you can walk there in time.
@@ -27,7 +27,7 @@
 - The privacy policy now covers calendar access and the delay history on your device.
 
 ### 🇩🇰 Dansk
-- **Kort på forsiden**: forside og resultater ligger oven på et kort, og rejser tegnes i linjernes farver.
+- **Kort på forsiden**: forside og resultater ligger oven på et kort, og rejser tegnes i linjernes farver. Den svævende bundmenu er fjernet.
 - **Påmindelser med ét tryk** på klokken. Tidspunktet følger din gåtur til stoppestedet, og du får besked om forsinkelser, sporskift, aflysninger og mistede skift.
 - **Faste rejser**: ruter, du har søgt på 3 forskellige dage omkring samme tid, tjekkes før du plejer at tage afsted. Kun aflysninger og 10+ minutters forsinkelse giver besked. Kræver API-nøgle.
 - **Næste afgange** på din sædvanlige rute, **sidste tur hjem** om aftenen og, hvis du giver adgang til kalenderen (Android), hvornår du skal afsted til næste aftale.
