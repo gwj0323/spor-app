@@ -149,8 +149,16 @@ void main() {
     expect(find.byType(StopDepartures), findsOneWidget);
     expect(find.text('All departures'), findsOneWidget);
 
+    // However far the panel was pulled, results show half map, half list.
+    final sheet = tester.widget<DraggableScrollableSheet>(find.byType(DraggableScrollableSheet)).controller!;
+    final rest = sheet.size;
+    sheet.jumpTo(0.95);
+    await tester.pump();
     nav.openTrip(_kbh, _cph);
     await settle();
+    expect(sheet.size, closeTo(rest, .01));
+    sheet.jumpTo(0.2);
+    await tester.pump();
     expect(find.byType(TripCard), findsNWidgets(MockData.getTrips('a', 'b').length));
     // The test font is too wide for the whole title on this phone.
     final title = tester.widget<RouteTitle>(find.byType(RouteTitle).first);
@@ -161,6 +169,7 @@ void main() {
     // The system back button returns to the home map instead of leaving.
     await tester.binding.handlePopRoute();
     await settle();
+    expect(sheet.size, closeTo(rest, .01));
     expect(find.byType(TripCard), findsNothing);
     expect(find.text('Where to?'), findsOneWidget);
 

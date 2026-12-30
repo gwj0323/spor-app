@@ -440,6 +440,7 @@ const Map<String, String> enUS = {
   "notif_action_hide": "Close card",
   "reminder_over_snack": "This trip is already over",
   "smart_too_late": "too far to walk in time",
+  "trip_gone": "has left",
   "smart_walk_to_stop": "{min} min walk",
   "smart_event_leave": "Leave at {time} for {place}",
   "smart_last_title": "Last trip home {time}",

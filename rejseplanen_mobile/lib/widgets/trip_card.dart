@@ -15,6 +15,7 @@ import 'trip_follow.dart';
 import 'trip_reminder_sheet.dart';
 import '../services/api/hafas_parser.dart';
 import '../services/calendar_service.dart';
+import '../services/smart/trip_times.dart';
 import '../services/smart_transit_service.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../theme/app_theme.dart';
@@ -83,8 +84,13 @@ class _TripCardState extends State<TripCard> {
     final palette = StatusPalette.of(context);
     final firstRide = trip.legs.where((l) => !l.isWalk).firstOrNull;
     final now = DateTime.now();
-    final boardAt = firstRide == null ? null : NotificationService.stopDateTime(firstRide.origin, now);
-    final leavesInRaw = boardAt == null ? null : (boardAt.difference(now).inSeconds / 60).ceil();
+    // The minutes count down to the first time on the right: when to set out,
+    // which is before the ride leaves if there is a walk first.
+    final times = TripTimes.of(trip, now);
+    final leavesInRaw = times.minutesLeft(now);
+    final missed = times.missed(now);
+    final depTime = times.leave == null ? trip.depTime : TripTimes.clock(times.leave!);
+    final arrTime = times.arrive == null ? trip.arrTime : TripTimes.clock(times.arrive!);
     // Only worth saying for the next hour.
     final leavesIn = leavesInRaw != null && leavesInRaw >= 0 && leavesInRaw <= 60 ? leavesInRaw : null;
     // Only a change that is really tight is worth colour.
@@ -98,9 +104,13 @@ class _TripCardState extends State<TripCard> {
             rtTime: firstRide.origin.rtTime.isNotEmpty ? firstRide.origin.rtTime : firstRide.origin.time,
             rtDate: firstRide.origin.rtDate.isNotEmpty ? firstRide.origin.rtDate : firstRide.origin.date,
           );
+    final boardAt = firstRide == null ? null : NotificationService.stopDateTime(firstRide.origin, now);
+    final rideGone = boardAt != null && (boardAt.difference(now).inSeconds / 60).ceil() < 0;
     // Under the bar, on the right: only what is worth a second look.
     final (String, Color)? notice = trip.hasCancelledLeg
         ? (I18n.t(context, "status_part_cancelled"), palette.bad)
+        : missed
+        ? (I18n.t(context, times.walksFirst && !rideGone ? "smart_too_late" : "trip_gone"), ios.secondaryLabel)
         : delay > 0
         ? (I18n.t(context, "board_late", {"min": "$delay"}), palette.warn)
         : riskVisible
@@ -111,6 +121,7 @@ class _TripCardState extends State<TripCard> {
     final big = theme.textTheme.headlineSmall?.copyWith(
       fontWeight: FontWeight.w700,
       height: 1.15,
+      color: missed ? ios.secondaryLabel : null,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
 
@@ -140,7 +151,7 @@ class _TripCardState extends State<TripCard> {
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       if (leavesIn == null)
-                        Text(trip.depTime, style: big)
+                        Text(depTime, style: big)
                       else if (leavesIn == 0)
                         Text(I18n.t(context, "board_now"), style: big)
                       else
@@ -151,8 +162,11 @@ class _TripCardState extends State<TripCard> {
                           TextSpan(
                             children: [
                               TextSpan(
-                                text: "${trip.depTime}\u2009\u2013\u2009${trip.arrTime}",
-                                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                                text: "$depTime\u2009\u2013\u2009$arrTime",
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: missed ? ios.secondaryLabel : null,
+                                ),
                               ),
                               TextSpan(text: "   ${I18n.t(context, "duration_min", {"n": "${trip.durationMin}"})}"),
                             ],
@@ -171,7 +185,10 @@ class _TripCardState extends State<TripCard> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  TripBar(trip: trip),
+                  Opacity(
+                    opacity: missed ? 0.45 : 1,
+                    child: TripBar(trip: trip),
+                  ),
                   if (firstRide != null) ...[
                     const SizedBox(height: 7),
                     Row(

@@ -41,8 +41,12 @@ class _TripLegDetailState extends State<TripLegDetail> {
           SizedBox(
             width: 50,
             child: Text(
-              stop.time,
-              style: theme.textTheme.titleSmall?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              stop.rtTime.isNotEmpty ? stop.rtTime : stop.time,
+              style: theme.textTheme.titleSmall?.copyWith(
+                // Late, as on the departures list.
+                color: stop.rtTime.isNotEmpty && stop.rtTime != stop.time ? StatusPalette.of(context).warn : null,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
           Expanded(

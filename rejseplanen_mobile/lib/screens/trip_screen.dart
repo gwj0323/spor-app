@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:intl/intl.dart' hide TextDirection;
@@ -14,6 +15,7 @@ import '../widgets/stop_departures.dart';
 import '../widgets/transit_badge.dart';
 import '../i18n/translations.dart';
 import '../widgets/station_picker.dart';
+import '../services/smart/trip_times.dart';
 import '../widgets/trip_card.dart';
 import '../widgets/data_status_banner.dart';
 import '../widgets/suggested_routes.dart';
@@ -98,11 +100,17 @@ class _TripScreenState extends State<TripScreen> with SingleTickerProviderStateM
   /// replace the results of a newer search.
   int _searchSeq = 0;
 
+  Timer? _tick;
+
   @override
   void initState() {
     super.initState();
     _nav = context.read<NavigationController>();
     _nav!.addListener(_onNavigationChanged);
+    // Keeps the minutes on the trip cards right.
+    _tick = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (mounted && _hasSearched && _nav?.current == AppTab.trip) setState(() {});
+    });
     final pending = _nav!.takeTripRequest();
     if (pending != null) {
       _origin = pending.origin;
@@ -130,6 +138,7 @@ class _TripScreenState extends State<TripScreen> with SingleTickerProviderStateM
 
   @override
   void dispose() {
+    _tick?.cancel();
     _nav?.removeListener(_onNavigationChanged);
     _camera.dispose();
     _sheet.dispose();
@@ -317,8 +326,13 @@ class _TripScreenState extends State<TripScreen> with SingleTickerProviderStateM
       camera.screenOffsetToLatLng(Offset(_area.width / 2, (_topCover + _area.height * (1 - _sheetRest)) / 2));
 
   void _restSheet() {
-    if (!_sheet.isAttached) return;
-    _sheet.animateTo(_sheetRest, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+    // After the frame: switching between home and results replaces the
+    // panel's scroll view, which ends any animation already running.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_sheet.isAttached) return;
+      _sheet.animateTo(_sheetRest, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   // ---------------------------------------------------------------------------
@@ -419,7 +433,10 @@ class _TripScreenState extends State<TripScreen> with SingleTickerProviderStateM
       _trips = res.data;
       _lastResult = res;
       _isLoading = false;
-      _selectedTrip = res.data.where(_tripMatchesFilters).firstOrNull?.idx;
+      final shown = res.data.where(_tripMatchesFilters);
+      final now = DateTime.now();
+      // On the map: the first one that can still be caught.
+      _selectedTrip = (shown.where((t) => !TripTimes.of(t, now).missed(now)).firstOrNull ?? shown.firstOrNull)?.idx;
     });
     _showTripOnMap();
   }

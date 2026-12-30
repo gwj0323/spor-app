@@ -35,8 +35,8 @@ void main() {
   });
 
   testWidgets('brackets stay between two stops of one station', (tester) async {
-    await show(tester, 300, 'Nørreport St. (Metro)', 'Nørreport St. (Nørre Voldgade)');
-    expect(find.text('Nørreport St. (Metro)'), findsOneWidget);
+    await show(tester, 400, 'Nørreport St. (Metro)', 'Nørreport St. (Nørre Voldgade)');
+    expect(find.text('Nørreport St. (Metro → Nørre Voldgade)'), findsOneWidget);
   });
 
   test('a name goes beside a stop that the route passes above and below', () {

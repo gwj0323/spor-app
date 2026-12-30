@@ -441,6 +441,7 @@ const Map<String, String> daDK = {
   "notif_action_hide": "Luk kort",
   "reminder_over_snack": "Rejsen er allerede slut",
   "smart_too_late": "kan ikke nås til fods",
+  "trip_gone": "er kørt",
   "smart_walk_to_stop": "{min} min. gang",
   "smart_event_leave": "Tag afsted kl. {time} til {place}",
   "smart_last_title": "Sidste tur hjem kl. {time}",

@@ -437,6 +437,7 @@ const Map<String, String> zhCN = {
   "notif_action_hide": "关闭卡片",
   "reminder_over_snack": "这趟行程已经结束了",
   "smart_too_late": "走过去来不及",
+  "trip_gone": "已开走",
   "smart_walk_to_stop": "步行约 {min} 分钟",
   "smart_event_leave": "{time} 出发去 {place}",
   "smart_last_title": "末班回家 {time}",
