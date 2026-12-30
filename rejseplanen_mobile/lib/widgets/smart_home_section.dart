@@ -266,6 +266,9 @@ class _SmartHomeSectionState extends State<SmartHomeSection> with WidgetsBinding
 
   static TripLeg? _ride(TripProposal t) => t.legs.where((l) => !l.isWalk).firstOrNull;
 
+  /// Titles here weigh the same as the stop names below them.
+  static const TextStyle _strong = TextStyle(fontWeight: FontWeight.w600);
+
   /// The usual route with its next two departures.
   Widget? _usualRoute(DateTime now) {
     final route = _route;
@@ -304,14 +307,8 @@ class _SmartHomeSectionState extends State<SmartHomeSection> with WidgetsBinding
           padding: const EdgeInsets.only(top: 8),
           child: Row(
             children: [
-              SizedBox(
-                width: 58,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: TransitBadge(text: ride.name, typeCode: ride.type, height: 24),
-                ),
-              ),
-              const SizedBox(width: 10),
+              TransitBadge(text: ride.name, typeCode: ride.type, height: 24, width: TransitBadge.column),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text.rich(
                   TextSpan(
@@ -390,7 +387,7 @@ class _SmartHomeSectionState extends State<SmartHomeSection> with WidgetsBinding
       ?_usualRoute(now),
       if (event != null && eventTrip != null && _eventPlace != null && event.start.isAfter(now))
         GroupedRow(
-          title: Text('${_clock(event.start)} ${event.title}'),
+          title: Text('${_clock(event.start)} ${event.title}', style: _strong),
           subtitle: Text(
             I18n.t(context, 'smart_event_leave', {
               'time': _clock(_start(eventTrip, now) ?? now),
@@ -401,13 +398,13 @@ class _SmartHomeSectionState extends State<SmartHomeSection> with WidgetsBinding
         ),
       if (home != null && lastRide != null && lastDep != null && lastDep.isAfter(now))
         GroupedRow(
-          title: Text(I18n.t(context, 'smart_last_title', {'time': _clock(lastDep)})),
+          title: Text(I18n.t(context, 'smart_last_title', {'time': _clock(lastDep)}), style: _strong),
           subtitle: Text(I18n.t(context, 'smart_last_body', {'line': lastRide.name, 'station': lastRide.origin.name})),
           onTap: () => widget.onOpen(null, home, arriveBy: serviceEnd(now)),
         ),
       if (_offerCalendar)
         GroupedRow(
-          title: Text(I18n.t(context, 'smart_calendar_title')),
+          title: Text(I18n.t(context, 'smart_calendar_title'), style: _strong),
           subtitle: Text(I18n.t(context, 'smart_calendar_body')),
           trailing: IconButton(
             icon: const Icon(Icons.close_rounded),

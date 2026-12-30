@@ -137,7 +137,7 @@ class _StopDeparturesState extends State<StopDepartures> with WidgetsBindingObse
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
@@ -163,15 +163,15 @@ class _StopDeparturesState extends State<StopDepartures> with WidgetsBindingObse
         else ...[
           if (DataStatusBanner.needsBanner(res.source, res.failure))
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: DataStatusBanner.of(res, onRetry: _fetch, background: theme.colorScheme.surfaceContainer),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: DataStatusBanner.of(res, onRetry: _fetch, flat: true),
             ),
           if (groups.isEmpty && !res.hasFailure)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               child: Text(I18n.t(context, "home_no_departures"), style: TextStyle(color: muted)),
             ),
-          for (final g in groups) _row(context, g),
+          for (final (i, g) in groups.indexed) _row(context, g, first: i == 0),
         ],
         const Divider(indent: 20, endIndent: 20),
         InkWell(
@@ -190,7 +190,7 @@ class _StopDeparturesState extends State<StopDepartures> with WidgetsBindingObse
     );
   }
 
-  Widget _row(BuildContext context, LineDepartures g) {
+  Widget _row(BuildContext context, LineDepartures g, {required bool first}) {
     final theme = Theme.of(context);
     final d = g.first;
     final hasTrack = d.track.isNotEmpty && d.track != "-";
@@ -198,22 +198,17 @@ class _StopDeparturesState extends State<StopDepartures> with WidgetsBindingObse
     final now = g.minutes.first == 0;
     return Column(
       children: [
-        const Divider(indent: 20, endIndent: 20),
+        // From where the text starts, as in the departures list.
+        if (!first) const Divider(indent: 20 + TransitBadge.column + 12, endIndent: 20),
         InkWell(
           onTap: () => context.read<NavigationController>().openBoard(widget.stop),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 60),
+            constraints: const BoxConstraints(minHeight: 64),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             child: Row(
               children: [
-                SizedBox(
-                  width: 58,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: TransitBadge(text: d.name, typeCode: d.type, height: 28),
-                  ),
-                ),
-                const SizedBox(width: 10),
+                TransitBadge(text: d.name, typeCode: d.type, height: 28, width: TransitBadge.column),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,13 +238,19 @@ class _StopDeparturesState extends State<StopDepartures> with WidgetsBindingObse
                   ),
                 ),
                 const SizedBox(width: 8),
-                if (now)
-                  Text(
-                    [I18n.t(context, "board_now"), ?next].join(" "),
-                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                  )
-                else
-                  BigMinutes("board_in_min", g.minutes.first, more: next, size: 22),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (now)
+                      Text(
+                        I18n.t(context, "board_now"),
+                        style: theme.textTheme.titleMedium?.copyWith(fontSize: 18, fontWeight: FontWeight.w700),
+                      )
+                    else
+                      BigMinutes("board_in_min", g.minutes.first, size: 22),
+                    if (next != null) Text(next, style: theme.textTheme.bodySmall?.copyWith(fontSize: 13)),
+                  ],
+                ),
               ],
             ),
           ),

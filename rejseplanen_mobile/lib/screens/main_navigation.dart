@@ -86,6 +86,8 @@ class _MainNavigationState extends State<MainNavigation> {
       child: Scaffold(
         body: _TabStack(index: nav.index, children: _screens),
         bottomNavigationBar: DecoratedBox(
+          // In front, or the bar would paint over the line.
+          position: DecorationPosition.foreground,
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: IosColors.of(context).separator)),
           ),

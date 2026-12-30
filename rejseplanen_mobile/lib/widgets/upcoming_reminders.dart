@@ -137,11 +137,7 @@ class _UpcomingRemindersState extends State<UpcomingReminders> with WidgetsBindi
     final next = t.plan(now, lang).where((r) => r.at.isAfter(now)).firstOrNull;
 
     return GroupedRow(
-      leading: RowIcon(
-        Icons.notifications_active_rounded,
-        color: theme.colorScheme.primary,
-        background: theme.colorScheme.primaryContainer,
-      ),
+      leading: Icon(Icons.notifications_active_rounded, color: theme.colorScheme.onSurface),
       title: Text("${t.origin.name} → ${t.destination.name}", style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text.rich(
         TextSpan(

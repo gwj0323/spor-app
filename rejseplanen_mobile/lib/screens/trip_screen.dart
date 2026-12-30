@@ -741,12 +741,8 @@ class _TripScreenState extends State<TripScreen> with SingleTickerProviderStateM
       SizedBox(height: 2, child: _isLoading ? const LinearProgressIndicator(minHeight: 2) : null),
       if (_lastResult != null && !_isLoading && DataStatusBanner.needsBanner(_lastResult!.source, _lastResult!.failure))
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-          child: DataStatusBanner.of(
-            _lastResult!,
-            onRetry: _searchTrips,
-            background: theme.colorScheme.surfaceContainer,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: DataStatusBanner.of(_lastResult!, onRetry: _searchTrips, flat: true),
         ),
       for (final (i, item) in scoredTrips.indexed) ...[
         if (i > 0) const Divider(),

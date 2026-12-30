@@ -513,12 +513,8 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
               SliverToBoxAdapter(
                 child: DataStatusBanner.needsBanner(_lastResult!.source, _lastResult!.failure)
                     ? Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-                        child: DataStatusBanner.of(
-                          _lastResult!,
-                          onRetry: () => _fetchBoard(),
-                          background: theme.colorScheme.surfaceContainer,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: DataStatusBanner.of(_lastResult!, onRetry: () => _fetchBoard(), flat: true),
                       )
                     : const SizedBox.shrink(),
               ),
@@ -545,7 +541,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                 padding: const EdgeInsets.only(bottom: 24),
                 sliver: SliverList.separated(
                   itemCount: filteredList.length,
-                  separatorBuilder: (_, _) => const Divider(indent: 20, endIndent: 20),
+                  separatorBuilder: (_, _) => const Divider(indent: 20 + TransitBadge.column + 12, endIndent: 20),
                   // The first rows arrive one after another when the list changes
                   // (station, departures/arrivals or mode), not on every refresh.
                   itemBuilder: (ctx, i) => i < 12
@@ -625,18 +621,13 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
       onTap: () {
         JourneyDetailSheet.show(context, departure: item, currentStation: _currentStation.name);
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 64),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         child: Row(
           children: [
-            SizedBox(
-              width: 58,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: TransitBadge(text: item.name, typeCode: item.type, height: 28),
-              ),
-            ),
-            const SizedBox(width: 10),
+            TransitBadge(text: item.name, typeCode: item.type, height: 28, width: TransitBadge.column),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -669,7 +660,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 if (mins != null && mins > 0)
-                  BigMinutes("board_in_min", mins, size: 22, color: isLate ? statusColor : null)
+                  BigMinutes("board_in_min", mins, size: 22)
                 else
                   Text(
                     mins == 0 ? I18n.t(context, "board_now") : clock,

@@ -455,7 +455,7 @@ const Map<String, String> zhCN = {
   "notices_other": "其他说明 {n} 条",
   "trip_change_min": "换乘 {min}",
   "trip_in_min": "{min} 分钟后",
-  "dep_and_min": "和 {min} 分钟",
+  "dep_and_min": "下一班 {min} 分钟",
   "home_all_departures": "全部发车",
   "home_no_departures": "一小时内没有班次",
   "trip_search_again": "重新查询",

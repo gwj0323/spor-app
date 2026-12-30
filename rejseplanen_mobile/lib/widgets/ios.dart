@@ -61,7 +61,8 @@ class CircleIconButton extends StatelessWidget {
   }
 }
 
-/// List subheader above a group: small, quiet text.
+/// List subheader above a group: small and quiet above a card, bold in the
+/// edge-to-edge lists, where nothing else sets the parts apart.
 class SectionTitle extends StatelessWidget {
   final String text;
   final Widget? trailing;
@@ -73,11 +74,21 @@ class SectionTitle extends StatelessWidget {
     final theme = Theme.of(context);
     final left = FlatLists.of(context) ? 20.0 : 32.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(left, 16, trailing == null ? 16 : 8, trailing == null ? 8 : 0),
+      padding: EdgeInsets.fromLTRB(
+        left,
+        FlatLists.of(context) ? 20 : 16,
+        trailing == null ? 16 : 8,
+        trailing == null ? 8 : 0,
+      ),
       child: Row(
         children: [
           Expanded(
-            child: Text(text, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            child: Text(
+              text,
+              style: FlatLists.of(context)
+                  ? theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)
+                  : theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
           ),
           ?trailing,
         ],
@@ -105,11 +116,15 @@ class GroupedSection extends StatelessWidget {
   final double separatorIndent;
   final EdgeInsetsGeometry margin;
 
+  /// Fill of the card, for one that sits on a white sheet.
+  final Color? color;
+
   const GroupedSection({
     super.key,
     required this.children,
     this.separatorIndent = 16,
     this.margin = const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+    this.color,
   });
 
   @override
@@ -130,10 +145,10 @@ class GroupedSection extends StatelessWidget {
       margin: margin,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: ios.secondaryGroupedBackground,
+        color: color ?? ios.secondaryGroupedBackground,
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
         // A faint outline in light mode keeps white sections distinct.
-        border: Theme.of(context).brightness == Brightness.light
+        border: color == null && Theme.of(context).brightness == Brightness.light
             ? Border.all(color: ios.separator.withValues(alpha: 0.6))
             : null,
       ),
@@ -241,8 +256,8 @@ class RowIcon extends StatelessWidget {
   }
 }
 
-/// Compact option button such as "Leave now": a Material filter chip with a
-/// drop-down arrow, 32 dp high.
+/// Compact option button such as "Leave now": a filled chip with a drop-down
+/// arrow, 32 dp high.
 class PillButton extends StatelessWidget {
   final String label;
   final IconData? icon;
@@ -258,8 +273,9 @@ class PillButton extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          foregroundColor: cs.onSurfaceVariant,
-          side: BorderSide(color: cs.outline),
+          foregroundColor: cs.onSurface,
+          backgroundColor: cs.surfaceContainer,
+          side: BorderSide.none,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           padding: const EdgeInsets.only(left: 12, right: 8),
           minimumSize: const Size(0, 32),

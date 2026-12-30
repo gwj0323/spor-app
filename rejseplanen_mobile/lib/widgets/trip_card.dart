@@ -127,206 +127,215 @@ class _TripCardState extends State<TripCard> {
             widget.onTripSelected?.call();
           }
         },
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Minutes until it leaves are what people look for first.
-              Row(
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (leavesIn == null)
-                    Text(trip.depTime, style: big)
-                  else if (leavesIn == 0)
-                    Text(I18n.t(context, "board_now"), style: big)
-                  else
-                    BigMinutes("trip_in_min", leavesIn),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
+                  // Minutes until it leaves are what people look for first.
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      if (leavesIn == null)
+                        Text(trip.depTime, style: big)
+                      else if (leavesIn == 0)
+                        Text(I18n.t(context, "board_now"), style: big)
+                      else
+                        BigMinutes("trip_in_min", leavesIn),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text.rich(
                           TextSpan(
-                            text: "${trip.depTime}\u2009\u2013\u2009${trip.arrTime}",
-                            style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                            children: [
+                              TextSpan(
+                                text: "${trip.depTime}\u2009\u2013\u2009${trip.arrTime}",
+                                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                              ),
+                              TextSpan(text: "   ${I18n.t(context, "duration_min", {"n": "${trip.durationMin}"})}"),
+                            ],
                           ),
-                          TextSpan(text: "   ${I18n.t(context, "duration_min", {"n": "${trip.durationMin}"})}"),
-                        ],
-                      ),
-                      textAlign: TextAlign.end,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: ios.secondaryLabel,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ),
-                  // Reminders: one tap sets them, the next opens them.
-                  Transform.translate(
-                    offset: const Offset(8, -8),
-                    child: IconButton(
-                      icon: Icon(hasAlert ? Icons.notifications_active_rounded : Icons.notifications_none_rounded),
-                      color: hasAlert ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
-                      tooltip: I18n.t(context, hasAlert ? "trip_reminder_active" : "trip_reminder_btn"),
-                      onPressed: _following ? null : () => _toggleReminder(tracked),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              TripBar(trip: trip),
-              if (firstRide != null) ...[
-                const SizedBox(height: 7),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        [
-                          firstRide.origin.name,
-                          if (firstRide.origin.track.isNotEmpty && firstRide.origin.track != "-")
-                            "${I18n.t(context, "trip_platform")} ${firstRide.origin.track}",
-                        ].join(" · "),
-                        style: theme.textTheme.bodySmall?.copyWith(fontSize: 13),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (notice != null) ...[
-                      const SizedBox(width: 8),
-                      Text(
-                        notice.$1,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontSize: 13,
-                          color: notice.$2,
-                          fontWeight: FontWeight.w600,
+                          textAlign: TextAlign.end,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: ios.secondaryLabel,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
                       ),
+                      // Room for the bell.
+                      const SizedBox(width: 36),
                     ],
+                  ),
+                  const SizedBox(height: 10),
+                  TripBar(trip: trip),
+                  if (firstRide != null) ...[
+                    const SizedBox(height: 7),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            [
+                              firstRide.origin.name,
+                              if (firstRide.origin.track.isNotEmpty && firstRide.origin.track != "-")
+                                "${I18n.t(context, "trip_platform")} ${firstRide.origin.track}",
+                            ].join(" · "),
+                            style: theme.textTheme.bodySmall?.copyWith(fontSize: 13),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (notice != null) ...[
+                          const SizedBox(width: 8),
+                          Text(
+                            notice.$1,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 13,
+                              color: notice.$2,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ],
-                ),
-              ],
 
-              TripInsights(trip: trip),
+                  TripInsights(trip: trip),
 
-              // Expandable detail timeline, unfolding with an ease-out curve.
-              AnimatedSize(
-                duration: const Duration(milliseconds: 340),
-                curve: Curves.easeOutCubic,
-                alignment: Alignment.topCenter,
-                child: !_expanded
-                    ? const SizedBox(width: double.infinity)
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Padding(padding: EdgeInsets.symmetric(vertical: 14.0), child: Divider()),
-                          for (int i = 0; i < trip.legs.length; i++) ...[
-                            TripLegDetail(key: ValueKey(i), leg: trip.legs[i]),
-                            // Show transfer buffer pill between motorized legs
-                            for (final tr in risk.transfers)
-                              if (tr.fromLegIndex == i) _buildInlineTransferBanner(context, tr),
-                          ],
-                          const SizedBox(height: 4),
-                          Row(
+                  // Expandable detail timeline, unfolding with an ease-out curve.
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 340),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: !_expanded
+                        ? const SizedBox(width: double.infinity)
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Copy Trip Summary
-                              _ActionTile(
-                                icon: Icons.content_copy_rounded,
-                                label: I18n.t(context, "trip_share_btn"),
-                                onTap: () async {
-                                  widget.onTripSelected?.call();
-                                  final text = TripAnalysis.formatTripShareText(
-                                    context: context,
-                                    trip: widget.trip,
-                                    origin: widget.origin,
-                                    destination: widget.destination,
-                                  );
-                                  await Clipboard.setData(ClipboardData(text: text));
-                                  if (context.mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(I18n.t(context, "trip_share_copied")),
-                                        behavior: SnackBarBehavior.floating,
-                                      ),
-                                    );
-                                  }
-                                },
-                              ),
-
-                              // Add to Calendar
-                              _ActionTile(
-                                icon: Icons.calendar_month_outlined,
-                                label: I18n.t(context, "trip_add_calendar"),
-                                onTap: () async {
-                                  widget.onTripSelected?.call();
-                                  final ok = await CalendarService.addTripToCalendar(
-                                    trip: widget.trip,
-                                    origin: widget.origin,
-                                    destination: widget.destination,
-                                    lang: config.effectiveLanguage,
-                                  );
-                                  if (context.mounted) {
-                                    if (ok) {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(SnackBar(content: Text(I18n.t(context, "trip_calendar_success"))));
-                                    } else {
-                                      final permDenied = await CalendarService.isPermanentlyDenied();
+                              const Padding(padding: EdgeInsets.symmetric(vertical: 14.0), child: Divider()),
+                              for (int i = 0; i < trip.legs.length; i++) ...[
+                                TripLegDetail(key: ValueKey(i), leg: trip.legs[i]),
+                                // Show transfer buffer pill between motorized legs
+                                for (final tr in risk.transfers)
+                                  if (tr.fromLegIndex == i) _buildInlineTransferBanner(context, tr),
+                              ],
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  // Copy Trip Summary
+                                  _ActionTile(
+                                    icon: Icons.content_copy_rounded,
+                                    label: I18n.t(context, "trip_share_btn"),
+                                    onTap: () async {
+                                      widget.onTripSelected?.call();
+                                      final text = TripAnalysis.formatTripShareText(
+                                        context: context,
+                                        trip: widget.trip,
+                                        origin: widget.origin,
+                                        destination: widget.destination,
+                                      );
+                                      await Clipboard.setData(ClipboardData(text: text));
                                       if (context.mounted) {
-                                        if (permDenied) {
-                                          showDialog(
-                                            context: context,
-                                            builder: (ctx) => AlertDialog(
-                                              title: Text(I18n.t(ctx, "trip_calendar_perm_title")),
-                                              content: Text(I18n.t(ctx, "trip_calendar_perm_body")),
-                                              actions: [
-                                                TextButton(
-                                                  onPressed: () => Navigator.pop(ctx),
-                                                  child: Text(I18n.t(ctx, "common_cancel")),
-                                                ),
-                                                FilledButton(
-                                                  onPressed: () async {
-                                                    Navigator.pop(ctx);
-                                                    await openAppSettings();
-                                                  },
-                                                  child: Text(I18n.t(ctx, "trip_calendar_open_settings")),
-                                                ),
-                                              ],
-                                            ),
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(I18n.t(context, "trip_share_copied")),
+                                            behavior: SnackBarBehavior.floating,
+                                          ),
+                                        );
+                                      }
+                                    },
+                                  ),
+
+                                  // Add to Calendar
+                                  _ActionTile(
+                                    icon: Icons.calendar_month_outlined,
+                                    label: I18n.t(context, "trip_add_calendar"),
+                                    onTap: () async {
+                                      widget.onTripSelected?.call();
+                                      final ok = await CalendarService.addTripToCalendar(
+                                        trip: widget.trip,
+                                        origin: widget.origin,
+                                        destination: widget.destination,
+                                        lang: config.effectiveLanguage,
+                                      );
+                                      if (context.mounted) {
+                                        if (ok) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(content: Text(I18n.t(context, "trip_calendar_success"))),
                                           );
                                         } else {
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(content: Text(I18n.t(context, "trip_calendar_error"))),
-                                          );
+                                          final permDenied = await CalendarService.isPermanentlyDenied();
+                                          if (context.mounted) {
+                                            if (permDenied) {
+                                              showDialog(
+                                                context: context,
+                                                builder: (ctx) => AlertDialog(
+                                                  title: Text(I18n.t(ctx, "trip_calendar_perm_title")),
+                                                  content: Text(I18n.t(ctx, "trip_calendar_perm_body")),
+                                                  actions: [
+                                                    TextButton(
+                                                      onPressed: () => Navigator.pop(ctx),
+                                                      child: Text(I18n.t(ctx, "common_cancel")),
+                                                    ),
+                                                    FilledButton(
+                                                      onPressed: () async {
+                                                        Navigator.pop(ctx);
+                                                        await openAppSettings();
+                                                      },
+                                                      child: Text(I18n.t(ctx, "trip_calendar_open_settings")),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            } else {
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                SnackBar(content: Text(I18n.t(context, "trip_calendar_error"))),
+                                              );
+                                            }
+                                          }
                                         }
                                       }
-                                    }
-                                  }
-                                },
-                              ),
+                                    },
+                                  ),
 
-                              // Save to Favorites
-                              _ActionTile(
-                                icon: Icons.star_border_rounded,
-                                label: I18n.t(context, "trip_save_fav"),
-                                onTap: () {
-                                  context.read<FavoritesStore>().addFavoriteTrip(widget.origin, widget.destination);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(I18n.t(context, "saved_to_fav")),
-                                      duration: const Duration(seconds: 2),
-                                    ),
-                                  );
-                                },
+                                  // Save to Favorites
+                                  _ActionTile(
+                                    icon: Icons.star_border_rounded,
+                                    label: I18n.t(context, "trip_save_fav"),
+                                    onTap: () {
+                                      context.read<FavoritesStore>().addFavoriteTrip(widget.origin, widget.destination);
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(I18n.t(context, "saved_to_fav")),
+                                          duration: const Duration(seconds: 2),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                        ],
-                      ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            // Reminders: one tap sets them, the next opens them. On top of the
+            // card, so its touch target does not push the bar down.
+            Positioned(
+              top: 6,
+              right: 8,
+              child: IconButton(
+                icon: Icon(hasAlert ? Icons.notifications_active_rounded : Icons.notifications_none_rounded),
+                color: hasAlert ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                tooltip: I18n.t(context, hasAlert ? "trip_reminder_active" : "trip_reminder_btn"),
+                onPressed: _following ? null : () => _toggleReminder(tracked),
+              ),
+            ),
+          ],
         ),
       ),
     );

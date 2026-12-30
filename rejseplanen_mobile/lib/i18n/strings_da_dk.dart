@@ -459,7 +459,7 @@ const Map<String, String> daDK = {
   "notices_other": "Andre oplysninger ({n})",
   "trip_change_min": "Skift {min}",
   "trip_in_min": "om {min} min",
-  "dep_and_min": "og {min} min",
+  "dep_and_min": "derefter {min} min",
   "home_all_departures": "Alle afgange",
   "home_no_departures": "Ingen afgange den næste time",
   "trip_search_again": "Søg igen",

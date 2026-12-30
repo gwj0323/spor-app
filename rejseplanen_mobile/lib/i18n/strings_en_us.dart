@@ -458,7 +458,7 @@ const Map<String, String> enUS = {
   "notices_other": "Other notes ({n})",
   "trip_change_min": "Change {min}",
   "trip_in_min": "in {min} min",
-  "dep_and_min": "and {min} min",
+  "dep_and_min": "then {min} min",
   "home_all_departures": "All departures",
   "home_no_departures": "No departures within the hour",
   "trip_search_again": "Search again",
