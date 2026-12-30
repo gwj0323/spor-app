@@ -288,10 +288,10 @@ class _TripScreenState extends State<TripScreen> {
           child: ListView(
             padding: const EdgeInsets.only(bottom: 100),
             children: [
-              // Trips with reminders, and the trip shown live in the notification shade.
+              // Trips with reminders.
               // Only in the list when there is something to show: a zero-height first
               // item would not be built again after scrolling back up.
-              if (alerts.trackedTrips.isNotEmpty || alerts.hasActiveOngoingTrip) const UpcomingReminders(),
+              if (alerts.trackedTrips.isNotEmpty) const UpcomingReminders(),
 
               // Search card: full form while editing, one summary line once results show.
               AnimatedSize(

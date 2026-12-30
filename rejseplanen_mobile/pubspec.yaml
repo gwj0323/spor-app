@@ -29,6 +29,7 @@ dependencies:
   latlong2: ^0.10.1
   workmanager: ^0.10.10
   home_widget: ^0.11.0
+  android_alarm_manager_plus: ^5.1.2
 
 dev_dependencies:
   flutter_test:

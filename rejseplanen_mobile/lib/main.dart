@@ -24,11 +24,13 @@ void main() async {
   final config = AppConfig();
   final favorites = FavoritesStore();
   final habits = HabitsStore();
-  final tripAlerts = TripAlertsStore();
+  final tripAlerts = TripAlertsStore(onNextCheck: BackgroundRefresh.scheduleTripCheck);
   await config.loadSettings();
   await Future.wait([favorites.load(), habits.load()]);
   await NotificationService().init(lang: config.effectiveLanguage);
   await tripAlerts.load(lang: config.effectiveLanguage);
+  final launchTap = await NotificationService().launchTap();
+  if (launchTap != null) NotificationService().tapped.value = launchTap;
 
   // Widget refresh and saved-route alerts run in the background. Without an
   // API key there is nothing real to show, so nothing is scheduled.

@@ -10,6 +10,7 @@ import '../state/trip_alerts_store.dart';
 import '../i18n/translations.dart';
 import 'transit_badge.dart';
 import 'trip_leg_detail.dart';
+import 'trip_follow.dart';
 import 'trip_reminder_sheet.dart';
 import '../services/calendar_service.dart';
 import '../services/smart_transit_service.dart';
@@ -44,13 +45,29 @@ class TripCard extends StatefulWidget {
 class _TripCardState extends State<TripCard> {
   bool _expanded = false;
 
+  /// While the reminder is being set.
+  bool _following = false;
+
+  Future<void> _toggleReminder(TrackedTrip? tracked) async {
+    widget.onTripSelected?.call();
+    if (tracked != null) return TripReminderSheet.show(context, tracked.key);
+    if (_following) return;
+    setState(() => _following = true);
+    try {
+      await TripFollow.start(context, trip: widget.trip, origin: widget.origin, destination: widget.destination);
+    } finally {
+      if (mounted) setState(() => _following = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final trip = widget.trip;
     final config = Provider.of<AppConfig>(context);
     final alerts = context.watch<TripAlertsStore>();
-    final hasAlert = alerts.isTripReminderActive(trip.idx) || alerts.isOngoingTripActive(trip.idx);
+    final tracked = alerts.tracked(trip);
+    final hasAlert = tracked != null;
     final risk = widget.transferRisk ?? TripAnalysis.analyzeTransferRisk(trip);
     // Count changes from the rides themselves: some responses report 0 for
     // a trip that does change between two lines.
@@ -104,30 +121,52 @@ class _TripCardState extends State<TripCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Text(
-                      "${trip.depTime}\u2009\u2013\u2009${trip.arrTime}",
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                "${trip.depTime}\u2009\u2013\u2009${trip.arrTime}",
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  fontFeatures: const [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                            ),
+                            Text(
+                              I18n.t(context, "duration_min", {"n": "${trip.durationMin}"}),
+                              style: theme.textTheme.titleMedium,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text.rich(
+                          TextSpan(children: facts),
+                          style: theme.textTheme.bodySmall,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
                   ),
-                  Text(
-                    I18n.t(context, "duration_min", {"n": "${trip.durationMin}"}),
-                    style: theme.textTheme.titleMedium,
+                  // Reminders: one tap sets them, the next opens them.
+                  Transform.translate(
+                    offset: const Offset(8, -8),
+                    child: IconButton(
+                      icon: Icon(hasAlert ? Icons.notifications_active_rounded : Icons.notifications_none_rounded),
+                      color: hasAlert ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                      tooltip: I18n.t(context, hasAlert ? "trip_reminder_active" : "trip_reminder_btn"),
+                      onPressed: _following ? null : () => _toggleReminder(tracked),
+                    ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 4),
-              Text.rich(
-                TextSpan(children: facts),
-                style: theme.textTheme.bodySmall,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 10),
               Wrap(
@@ -200,25 +239,7 @@ class _TripCardState extends State<TripCard> {
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              // 1. Unified Trip Reminders & Live Status Sheet
-                              _ActionTile(
-                                icon: hasAlert ? Icons.notifications_active_rounded : Icons.notifications_none_rounded,
-                                label: hasAlert
-                                    ? I18n.t(context, "trip_reminder_active")
-                                    : I18n.t(context, "trip_reminder_btn"),
-                                active: hasAlert,
-                                onTap: () {
-                                  widget.onTripSelected?.call();
-                                  TripReminderSheet.show(
-                                    context,
-                                    trip: widget.trip,
-                                    origin: widget.origin,
-                                    destination: widget.destination,
-                                  );
-                                },
-                              ),
-
-                              // 2. Copy Trip Summary
+                              // Copy Trip Summary
                               _ActionTile(
                                 icon: Icons.content_copy_rounded,
                                 label: I18n.t(context, "trip_share_btn"),
@@ -242,7 +263,7 @@ class _TripCardState extends State<TripCard> {
                                 },
                               ),
 
-                              // 5. Add to Calendar
+                              // Add to Calendar
                               _ActionTile(
                                 icon: Icons.calendar_month_outlined,
                                 label: I18n.t(context, "trip_add_calendar"),
@@ -294,7 +315,7 @@ class _TripCardState extends State<TripCard> {
                                 },
                               ),
 
-                              // 6. Save to Favorites
+                              // Save to Favorites
                               _ActionTile(
                                 icon: Icons.star_border_rounded,
                                 label: I18n.t(context, "trip_save_fav"),
@@ -392,15 +413,14 @@ class _ActionTile extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final bool active;
 
-  const _ActionTile({required this.icon, required this.label, required this.onTap, this.active = false});
+  const _ActionTile({required this.icon, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final ios = IosColors.of(context);
-    final color = active ? StatusPalette.of(context).good : theme.colorScheme.primary;
+    final color = theme.colorScheme.primary;
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 3),
