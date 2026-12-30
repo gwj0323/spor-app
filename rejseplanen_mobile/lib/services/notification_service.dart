@@ -149,22 +149,47 @@ class NotificationService {
       if (ios != null) {
         granted = await ios.requestPermissions(alert: true, badge: true, sound: true) == true;
       }
-      try {
-        final status = await Permission.notification.request();
-        if (status.isGranted || status.isLimited || status.isProvisional) granted = true;
-      } catch (e) {
-        debugPrint('[NotificationService] Permission request error: $e');
-      }
-      final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-      if (android != null) {
-        await android.requestNotificationsPermission();
-        if (await android.areNotificationsEnabled() == true) granted = true;
-      }
+      // Ask once: Android shows its dialog again for every request, and stops
+      // showing it after two refusals.
+      if (await _android?.requestNotificationsPermission() == true) granted = true;
       return granted || await areNotificationsEnabled();
     } catch (e) {
       debugPrint('[NotificationService] Request permission error: $e');
       return areNotificationsEnabled();
     }
+  }
+
+  /// True only when it is certain that notifications are turned off.
+  Future<bool> areNotificationsBlocked() async {
+    await init();
+    try {
+      final android = _android;
+      if (android != null) return await android.areNotificationsEnabled() == false;
+      final status = await Permission.notification.status;
+      return status.isDenied || status.isPermanentlyDenied;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Whether the system would still show its permission dialog after a
+  /// refusal.
+  Future<bool> canAskAgain() async {
+    try {
+      return await Permission.notification.shouldShowRequestRationale;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Opens the system's notification settings for the app.
+  Future<void> openSettings() async {
+    try {
+      if (await _android?.openAppNotificationSettings() == true) return;
+    } catch (e) {
+      debugPrint('[NotificationService] Notification settings failed: $e');
+    }
+    await openAppSettings();
   }
 
   AndroidFlutterLocalNotificationsPlugin? get _android =>

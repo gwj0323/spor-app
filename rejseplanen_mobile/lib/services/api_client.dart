@@ -255,14 +255,39 @@ class RejseplanenApiClient {
     }
   }
 
+  static const int _fewResults = 5;
+
   Future<ApiResult<List<Station>>> searchLocations(String query) async {
     if (_demoMode) return ApiResult(MockData.searchStations(query), source: DataSource.demo);
     if (_apiKey.isEmpty) return const ApiResult.failed([], ApiFailure(ApiFailureKind.noApiKey));
     if (query.trim().isEmpty) return const ApiResult([]);
 
     try {
-      final (json, _) = await _getJson('location.name', {'input': query.trim()}, timeout: const Duration(seconds: 7));
-      final results = HafasParser.parseLocations(json);
+      // Ask for more than are shown: one station can come back many times.
+      Future<List<dynamic>> find(String input) async {
+        final (json, _) = await _getJson('location.name', {
+          'input': input,
+          'maxNo': '30',
+        }, timeout: const Duration(seconds: 7));
+        return HafasParser.asList(HafasParser.asMap(json)['stopLocationOrCoordLocation']);
+      }
+
+      List<Station> merge(List<dynamic> found) =>
+          HafasParser.parseLocations({'stopLocationOrCoordLocation': found}, mergeSameName: true);
+
+      final name = query.trim();
+      final found = await find(name);
+      var results = merge(found);
+      // A name that fits a station exactly ("Roskilde") can bring back only
+      // that station; the question mark makes HAFAS look for longer names too.
+      if (results.length < _fewResults && !name.endsWith('?')) {
+        try {
+          results = merge([...found, ...await find('$name?')]);
+        } on ApiException catch (e) {
+          debugPrint('[ApiClient] wider search failed: ${e.failure}');
+        }
+      }
+      results = results.take(15).toList();
       for (final s in results) {
         if (s.types.contains('ST') && _resolvedIds.length < _maxResolvedIds) _resolvedIds[s.name] = s.id;
       }
@@ -409,7 +434,8 @@ class RejseplanenApiClient {
   );
 
   /// Trips from [originId], or from the point [originLat], [originLon] when
-  /// both are given.
+  /// both are given. With [passlist] every ride also lists the stops on the
+  /// way, which the map needs to draw it.
   Future<ApiResult<List<TripProposal>>> getTrips(
     String originId,
     String destId, {
@@ -418,6 +444,7 @@ class RejseplanenApiClient {
     String? dateStr,
     String? timeStr,
     bool searchForArrival = false,
+    bool passlist = false,
     bool useBus = true,
     bool useTrain = true,
     bool useMetro = true,
@@ -438,6 +465,7 @@ class RejseplanenApiClient {
         'originId': ids[0],
       'destId': ids[1],
       'searchForArrival': searchForArrival ? '1' : '0',
+      if (passlist) 'passlist': '1',
     };
     final products = TransitProducts.mask(train: useTrain, bus: useBus, metro: useMetro);
     if (products != null) params['products'] = '$products';

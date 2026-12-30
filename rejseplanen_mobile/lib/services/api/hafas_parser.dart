@@ -1,6 +1,7 @@
 import '../../models/departure.dart';
 import '../../models/station.dart';
 import '../../models/trip.dart';
+import '../location_service.dart';
 import '../smart/crowding.dart';
 import '../smart/notice_filter.dart';
 
@@ -195,8 +196,16 @@ class HafasParser {
   // Locations
   // ---------------------------------------------------------------------------
 
-  static List<Station> parseLocations(dynamic json) {
+  /// Two stops with the same name within this distance are the same place.
+  static const double _samePlaceMetres = 1000;
+
+  /// With [mergeSameName], stops of one station that share its name become
+  /// one entry (the main one, where the API marks it), and stations in
+  /// different towns that share a name get their lines as [Station.desc].
+  static List<Station> parseLocations(dynamic json, {bool mergeSameName = false}) {
     final out = <Station>[];
+    final main = <Station>{};
+    final lines = <Station, String>{};
     for (final item in asList(asMap(json)['stopLocationOrCoordLocation'])) {
       if (item is! Map) continue;
       final isStop = item['StopLocation'] != null;
@@ -219,8 +228,46 @@ class HafasParser {
           distance: dist is num ? '${dist.round()} m' : null,
         ),
       );
+      if (loc['isMainMast'] == true) main.add(out.last);
+      lines[out.last] = _dedupe([
+        for (final p in asList(loc['productAtStop']))
+          if (p is Map && _str(p['name']).isNotEmpty) _str(p['name']),
+      ]).take(4).join(', ');
     }
-    return out;
+    return mergeSameName ? _mergeSameName(out, main, lines) : out;
+  }
+
+  static List<Station> _mergeSameName(List<Station> found, Set<Station> main, Map<Station, String> lines) {
+    String key(Station s) => '${s.types.first}|${s.name.trim().toLowerCase()}';
+    final out = <Station>[];
+    for (final s in found) {
+      final i = out.indexWhere(
+        (o) =>
+            key(o) == key(s) &&
+            (o.id == s.id || LocationService.metresBetween(o.lat, o.lon, s.lat, s.lon) <= _samePlaceMetres),
+      );
+      if (i < 0) {
+        out.add(s);
+      } else if (main.contains(s) && !main.contains(out[i])) {
+        out[i] = s;
+      }
+    }
+    return [
+      for (final s in out)
+        if (out.where((o) => key(o) == key(s)).length > 1 && (lines[s] ?? '').isNotEmpty)
+          Station(
+            id: s.id,
+            extId: s.extId,
+            name: s.name,
+            lat: s.lat,
+            lon: s.lon,
+            types: s.types,
+            desc: lines[s],
+            distance: s.distance,
+          )
+        else
+          s,
+    ];
   }
 
   // ---------------------------------------------------------------------------

@@ -9,6 +9,7 @@ import '../../i18n/translations.dart';
 import '../../services/notification_service.dart';
 import '../../state/favorites_store.dart';
 import '../../widgets/ios.dart';
+import '../../widgets/notification_access.dart';
 
 /// Settings group for background work: saved-route alerts and the widget.
 class BackgroundSection extends StatelessWidget {
@@ -34,8 +35,8 @@ class BackgroundSection extends StatelessWidget {
           value: config.routeAlerts,
           onChanged: config.hasApiKey
               ? (v) async {
-                  if (v) await NotificationService().requestPermission();
                   config.setRouteAlerts(v);
+                  if (v) await NotificationAccess.ensure(context);
                 }
               : null,
         ),
@@ -60,11 +61,12 @@ class BackgroundSection extends StatelessWidget {
     final title = I18n.t(context, "reminder_test_title");
     final body = I18n.t(context, "reminder_test_body");
     final sent = I18n.t(context, "reminder_test_scheduled");
-    final denied = I18n.t(context, "reminder_perm_banner_title");
+    final late = I18n.t(context, "reminder_test_late");
     final messenger = ScaffoldMessenger.of(context);
-    var granted = await notifications.areNotificationsEnabled();
-    if (!granted) granted = await notifications.requestPermission();
-    if (granted) await notifications.scheduleTest(title, body, const Duration(minutes: 1));
-    messenger.showSnackBar(SnackBar(content: Text(granted ? sent : denied), duration: const Duration(seconds: 4)));
+    if (!await NotificationAccess.ensure(context) || !context.mounted) return;
+    // Without exact alarms the test would come late and look like a fault.
+    final exact = await NotificationAccess.ensureExact(context);
+    await notifications.scheduleTest(title, body, const Duration(minutes: 1));
+    messenger.showSnackBar(SnackBar(content: Text(exact ? sent : late), duration: const Duration(seconds: 4)));
   }
 }

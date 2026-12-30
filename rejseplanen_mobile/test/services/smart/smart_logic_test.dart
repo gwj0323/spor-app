@@ -28,6 +28,32 @@ String _two(int n) => n.toString().padLeft(2, '0');
 String _date(DateTime t) => '${t.year}-${_two(t.month)}-${_two(t.day)}';
 String _clock(DateTime t) => '${_two(t.hour)}:${_two(t.minute)}';
 
+/// A trip of several rides, changing at stops named after their number.
+TripProposal _rides(List<(DateTime, DateTime)> times) => TripProposal(
+  idx: '${times.first.$1}',
+  durationMin: times.last.$2.difference(times.first.$1).inMinutes,
+  depTime: _clock(times.first.$1),
+  arrTime: _clock(times.last.$2),
+  changes: times.length - 1,
+  legs: [
+    for (final (i, t) in times.indexed)
+      TripLeg(
+        type: 'Bus',
+        name: 'Bus $i',
+        direction: '',
+        notes: '',
+        origin: TripStop(name: 'S$i', time: _clock(t.$1), date: _date(t.$1), track: '-', rtTime: _clock(t.$1)),
+        destination: TripStop(
+          name: 'S${i + 1}',
+          time: _clock(t.$2),
+          date: _date(t.$2),
+          track: '-',
+          rtTime: _clock(t.$2),
+        ),
+      ),
+  ],
+);
+
 TripProposal _trip(DateTime dep, DateTime arr, {int delay = 0, bool cancelled = false, String line = 'C'}) {
   final late = Duration(minutes: delay);
   return TripProposal(
@@ -190,11 +216,49 @@ void main() {
         _trip(night(0, 30), night(1, 0)),
         _trip(night(0, 50), night(1, 20), cancelled: true),
       ];
-      expect(findLastTrip(trips, evening)!.depTime, '00:30');
+      expect(findLastTrip(trips, evening)!.trip.depTime, '00:30');
     });
 
     test('is not shown when lines run all night', () {
-      expect(findLastTrip([_trip(night(0, 30), night(1, 0)), _trip(night(3, 20), night(3, 50))], evening), isNull);
+      final last = findLastTrip([_trip(night(0, 30), night(1, 0)), _trip(night(3, 20), night(3, 50))], evening);
+      expect(last!.allNight, isTrue);
+    });
+
+    // Hillerød, as found on the emulator: a direct train at 00:34, then only
+    // three night buses in a row with a change of one minute.
+    final direct = _trip(night(0, 34), night(1, 15));
+    final buses = _rides([(night(2, 13), night(2, 40)), (night(2, 41), night(3, 5)), (night(3, 15), night(3, 50))]);
+    final usual = [_trip(DateTime(2026, 12, 30, 22, 4), DateTime(2026, 12, 30, 22, 45))];
+
+    test('is one to rely on, not the last night bus', () {
+      final last = findLastTrip([buses, direct], evening, usual: usual)!;
+      expect(last.trip.depTime, '00:34');
+      expect(last.later!.depTime, '02:13');
+    });
+
+    test('a change of a minute is never relied on', () {
+      expect(findLastTrip([buses], evening), isNull);
+      final tight = _rides([(night(0, 50), night(1, 5)), (night(1, 7), night(1, 20))]);
+      final safe = _rides([(night(0, 40), night(0, 55)), (night(1, 0), night(1, 20))]);
+      expect(findLastTrip([tight, safe], evening)!.trip.depTime, '00:40');
+    });
+
+    test('the search goes back until a good trip turns up', () async {
+      final asked = <DateTime?>[];
+      final last = await searchLastTrip(evening, (by) async {
+        asked.add(by);
+        if (by == null) return usual;
+        return by == night(4, 0) ? [buses] : [direct];
+      });
+      expect(last!.trip.depTime, '00:34');
+      expect(last.later!.depTime, '02:13');
+      expect(asked, [null, night(4, 0), night(3, 49)]);
+    });
+
+    test('nothing is claimed after a failed search or with night service', () async {
+      expect(await searchLastTrip(evening, (by) async => by == null ? usual : null), isNull);
+      final allNight = _trip(night(3, 10), night(3, 50));
+      expect(await searchLastTrip(evening, (by) async => by == null ? usual : [allNight]), isNull);
     });
 
     test('the traffic day ends at four', () {

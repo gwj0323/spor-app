@@ -145,7 +145,7 @@ class _StationPickerModalState extends State<StationPickerModal> {
 
     // Filter API results so we don't duplicate items already in matchingHistory
     final filteredSearchResults = _searchResults.where((s) {
-      return !matchingHistory.any((h) => h.id == s.id || h.name.toLowerCase() == s.name.toLowerCase());
+      return !matchingHistory.any((h) => h.id == s.id || (h.name.toLowerCase() == s.name.toLowerCase() && _near(h, s)));
     }).toList();
 
     final ios = IosColors.of(context);
@@ -253,11 +253,22 @@ class _StationPickerModalState extends State<StationPickerModal> {
     );
   }
 
-  String? _detail(Station s) => s.distance;
+  /// Older saved stations have no position; the name has to do for those.
+  static bool _near(Station a, Station b) =>
+      a.lat == 0 || b.lat == 0 || LocationService.metresBetween(a.lat, a.lon, b.lat, b.lon) <= 1000;
+
+  /// The distance, and for one of several stations with the same name the
+  /// lines that stop there.
+  String? _detail(Station s) {
+    final name = s.name.toLowerCase();
+    final shared = _searchResults.where((o) => o.name.toLowerCase() == name).length > 1;
+    final parts = [?s.distance, if (shared) ?s.desc];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
 
   Widget _stationRow(FavoritesStore config, Station s, IconData icon, {Widget? trailing}) => GroupedRow(
     title: Text(s.name),
-    subtitle: _detail(s) == null ? null : Text(_detail(s)!),
+    subtitle: _detail(s) == null ? null : Text(_detail(s)!, maxLines: 1, overflow: TextOverflow.ellipsis),
     trailing: trailing,
     onTap: () => _selectStation(config, s),
   );
