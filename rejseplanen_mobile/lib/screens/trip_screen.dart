@@ -407,6 +407,7 @@ class _TripScreenState extends State<TripScreen> with SingleTickerProviderStateM
       dateStr: dateStr,
       timeStr: timeStr,
       searchForArrival: _searchForArrival,
+      passlist: true,
       useBus: _filterBus,
       useTrain: _filterTrain || _filterStog,
       useMetro: _filterMetro,

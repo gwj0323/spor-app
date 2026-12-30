@@ -94,6 +94,35 @@ void main() {
       expect(list.first.id, startsWith('A=2@'));
     });
 
+    Map<String, dynamic> stop(String id, String name, double lat, List<String> lines, {bool main = false}) => {
+      'StopLocation': {
+        'id': id,
+        'name': name,
+        'lat': lat,
+        'lon': 12.31,
+        if (main) 'isMainMast': true,
+        'productAtStop': [
+          for (final l in lines) {'name': l},
+        ],
+      },
+    };
+
+    test('a search lists a station once, and tells namesakes apart', () {
+      final json = {
+        'stopLocationOrCoordLocation': [
+          stop('1', 'Hillerød St.', 55.9270, ['Bus 301']),
+          stop('2', 'Hillerød St.', 55.9275, ['A', 'Lokaltog'], main: true),
+          stop('3', 'Hillerød St.', 55.9280, ['Bus 302']),
+          stop('4', 'Hillerød St. (Carlsbergvej)', 55.9271, ['Bus 305']),
+          stop('5', 'Skolen', 55.1, ['Bus 1', 'Bus 1', 'Bus 2']),
+          stop('6', 'Skolen', 56.1, ['Bus 9']),
+        ],
+      };
+      final list = HafasParser.parseLocations(json, mergeSameName: true);
+      expect(list.map((s) => (s.id, s.desc)), [('2', null), ('4', null), ('5', 'Bus 1, Bus 2'), ('6', 'Bus 9')]);
+      expect(HafasParser.parseLocations(json), hasLength(6));
+    });
+
     test('nearby stops carry a distance', () {
       final list = HafasParser.parseLocations(fixtureJson('nearbystops.json'));
       expect(list.first.distance, '17 m');

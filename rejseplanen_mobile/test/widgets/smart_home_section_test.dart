@@ -49,6 +49,7 @@ class _Client extends Fake implements RejseplanenApiClient {
     String? dateStr,
     String? timeStr,
     bool searchForArrival = false,
+    bool passlist = false,
     bool useBus = true,
     bool useTrain = true,
     bool useMetro = true,
@@ -107,7 +108,7 @@ void main() {
     expect(find.textContaining('走过去来不及'), findsOneWidget, reason: '22:03 cannot be reached on foot');
     expect(find.textContaining('22:23'), findsNothing, reason: 'only two departures');
     expect(find.text('末班回家 00:37'), findsOneWidget);
-    expect(client.calls, 2);
+    expect(client.calls, 3, reason: 'the route, trips home now, and the last ones');
     await tester.tap(find.text('末班回家 00:37'));
     expect(opened!.id, '3');
     await tester.pumpWidget(const SizedBox());

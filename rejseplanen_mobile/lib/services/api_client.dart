@@ -261,8 +261,12 @@ class RejseplanenApiClient {
     if (query.trim().isEmpty) return const ApiResult([]);
 
     try {
-      final (json, _) = await _getJson('location.name', {'input': query.trim()}, timeout: const Duration(seconds: 7));
-      final results = HafasParser.parseLocations(json);
+      // Ask for more than are shown: one station can come back many times.
+      final (json, _) = await _getJson('location.name', {
+        'input': query.trim(),
+        'maxNo': '30',
+      }, timeout: const Duration(seconds: 7));
+      final results = HafasParser.parseLocations(json, mergeSameName: true).take(15).toList();
       for (final s in results) {
         if (s.types.contains('ST') && _resolvedIds.length < _maxResolvedIds) _resolvedIds[s.name] = s.id;
       }
@@ -409,7 +413,8 @@ class RejseplanenApiClient {
   );
 
   /// Trips from [originId], or from the point [originLat], [originLon] when
-  /// both are given.
+  /// both are given. With [passlist] every ride also lists the stops on the
+  /// way, which the map needs to draw it.
   Future<ApiResult<List<TripProposal>>> getTrips(
     String originId,
     String destId, {
@@ -418,6 +423,7 @@ class RejseplanenApiClient {
     String? dateStr,
     String? timeStr,
     bool searchForArrival = false,
+    bool passlist = false,
     bool useBus = true,
     bool useTrain = true,
     bool useMetro = true,
@@ -438,6 +444,7 @@ class RejseplanenApiClient {
         'originId': ids[0],
       'destId': ids[1],
       'searchForArrival': searchForArrival ? '1' : '0',
+      if (passlist) 'passlist': '1',
     };
     final products = TransitProducts.mask(train: useTrain, bus: useBus, metro: useMetro);
     if (products != null) params['products'] = '$products';
