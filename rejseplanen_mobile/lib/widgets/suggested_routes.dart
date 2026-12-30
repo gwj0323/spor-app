@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../i18n/translations.dart';
 import 'ios.dart';
+import 'route_title.dart';
 import '../models/station.dart';
 import '../state/favorites_store.dart';
 import '../state/habits_store.dart';
@@ -73,8 +74,8 @@ class SuggestedRoutes extends StatelessWidget {
     // Fixed Copenhagen examples only help a brand-new user with no history.
     final showPopular = savedRoutes.isEmpty && predicted.isEmpty && usual == null;
 
-    Widget routeRow({required String title, String? subtitle, required VoidCallback onTap}) =>
-        GroupedRow(title: Text(title), subtitle: subtitle == null ? null : Text(subtitle), onTap: onTap);
+    Widget routeRow({required Widget title, String? subtitle, required VoidCallback onTap}) =>
+        GroupedRow(title: title, subtitle: subtitle == null ? null : Text(subtitle), onTap: onTap);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,7 +87,7 @@ class SuggestedRoutes extends StatelessWidget {
             children: [
               for (final t in savedRoutes)
                 routeRow(
-                  title: "${t['origin']!.name} → ${t['dest']!.name}",
+                  title: RouteTitle(t['origin']!.name, t['dest']!.name),
                   onTap: () => onSelect(t['origin']!, t['dest']!, true),
                 ),
             ],
@@ -100,7 +101,7 @@ class SuggestedRoutes extends StatelessWidget {
             children: [
               for (final pred in predicted)
                 routeRow(
-                  title: "${pred.origin.name} → ${pred.dest.name}",
+                  title: RouteTitle(pred.origin.name, pred.dest.name),
                   subtitle: I18n.t(context, pred.reasonKey, pred.reasonParams),
                   onTap: () => onSelect(pred.origin, pred.dest, true),
                 ),
@@ -115,7 +116,7 @@ class SuggestedRoutes extends StatelessWidget {
             children: [
               for (final item in popularTrips)
                 routeRow(
-                  title: item["title"] as String,
+                  title: Text(item["title"] as String),
                   subtitle: item["desc"] as String,
                   onTap: () => onSelect(item["orig"] as Station, item["dest"] as Station, false),
                 ),

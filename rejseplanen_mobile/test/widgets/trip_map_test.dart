@@ -16,6 +16,7 @@ import 'package:mobile/state/navigation_controller.dart';
 import 'package:mobile/state/trip_alerts_store.dart';
 import 'package:mobile/theme/app_theme.dart';
 import 'package:mobile/widgets/app_map.dart';
+import 'package:mobile/widgets/route_title.dart';
 import 'package:mobile/widgets/stop_departures.dart';
 import 'package:mobile/widgets/trip_bar.dart';
 import 'package:mobile/widgets/trip_card.dart';
@@ -151,7 +152,9 @@ void main() {
     nav.openTrip(_kbh, _cph);
     await settle();
     expect(find.byType(TripCard), findsNWidgets(MockData.getTrips('a', 'b').length));
-    expect(find.text('København H → CPH Lufthavn'), findsOneWidget);
+    // The test font is too wide for the whole title on this phone.
+    final title = tester.widget<RouteTitle>(find.byType(RouteTitle).first);
+    expect((title.origin, title.destination), ('København H', 'CPH Lufthavn'));
     // Only the selected trip is drawn: the first one changes at Nørreport.
     expect(find.widgetWithText(MapLabel, 'Nørreport St.'), findsOneWidget);
 

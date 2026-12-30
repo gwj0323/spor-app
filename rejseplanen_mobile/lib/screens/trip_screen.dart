@@ -21,6 +21,7 @@ import '../state/navigation_controller.dart';
 import '../widgets/settings_action.dart';
 import '../widgets/home_work_bar.dart';
 import '../widgets/ios.dart';
+import '../widgets/route_title.dart';
 import '../widgets/smart_home_section.dart';
 import '../widgets/upcoming_reminders.dart';
 import '../theme/app_theme.dart';
@@ -533,7 +534,7 @@ class _TripScreenState extends State<TripScreen> with SingleTickerProviderStateM
                   width: 240,
                   height: 30,
                   alignment: const Alignment(0, -1.9),
-                  child: Center(child: MapLabel(stop.name, lines: _homeStopLines)),
+                  child: Center(child: MapLabel(splitStationName(stop.name).$1, lines: _homeStopLines)),
                 ),
               ],
             ],
@@ -1228,10 +1229,9 @@ class _TripScreenState extends State<TripScreen> with SingleTickerProviderStateM
                 onTap: () => setState(() => _collapsed = false),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    "${_origin.name} → ${_destination.name}",
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: RouteTitle(
+                    _origin.name,
+                    _destination.name,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),

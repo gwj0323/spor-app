@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../models/station.dart';
 import '../models/trip.dart';
+import 'route_title.dart';
 import 'transit_badge.dart';
 
 /// The background map: muted OpenStreetMap tiles, so that line colours and
@@ -210,14 +213,6 @@ class TripOnMap {
     return TripOnMap._(lines, stops);
   }
 
-  /// True when the neighbouring stops lie south of stop [i].
-  bool _labelAbove(int i) {
-    final near = [if (i > 0) stops[i - 1], if (i < stops.length - 1) stops[i + 1]];
-    if (near.isEmpty) return true;
-    final mean = near.fold(0.0, (s, n) => s + n.$1.latitude) / near.length;
-    return stops[i].$1.latitude > mean;
-  }
-
   List<Widget> layers(BuildContext context) => [
     PolylineLayer(polylines: lines),
     MarkerLayer(
@@ -235,16 +230,172 @@ class TripOnMap {
               ),
             ),
           ),
-        for (final (i, s) in stops.indexed)
-          Marker(
-            point: s.$1,
-            width: 170,
-            height: 28,
-            // On the side the line does not come from.
-            alignment: Alignment(0, _labelAbove(i) ? -1.9 : 1.9),
-            child: Center(child: MapLabel(s.$2)),
-          ),
       ],
     ),
+    _StopLabels(this),
   ];
+}
+
+/// Names of the stops of a trip, each put where it hides least of the route,
+/// the other stops and the other names.
+class _StopLabels extends StatelessWidget {
+  final TripOnMap trip;
+
+  const _StopLabels(this.trip);
+
+  @override
+  Widget build(BuildContext context) {
+    final camera = MapCamera.of(context);
+    final style = Theme.of(context).textTheme.labelLarge?.copyWith(height: 1.2);
+    final names = [for (final s in trip.stops) splitStationName(s.$2).$1];
+    final widths = <double>[];
+    for (final name in names) {
+      final painter = TextPainter(
+        text: TextSpan(text: name, style: style),
+        textScaler: MediaQuery.textScalerOf(context),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout();
+      widths.add(math.min(painter.width + 18, LabelPlacer.maxWidth));
+      painter.dispose();
+    }
+    final centres = LabelPlacer(
+      stops: [for (final s in trip.stops) camera.projectAtZoom(s.$1)],
+      names: names,
+      widths: widths,
+      routes: [
+        for (final l in trip.lines) [for (final p in l.points) camera.projectAtZoom(p)],
+      ],
+      viewWidth: camera.nonRotatedSize.width,
+    ).place();
+    return MarkerLayer(
+      markers: [
+        for (final (i, c) in centres.indexed)
+          if (c != null)
+            Marker(
+              point: trip.stops[i].$1,
+              width: widths[i],
+              height: LabelPlacer.height,
+              alignment: Alignment(c.dx / (widths[i] / 2), c.dy / (LabelPlacer.height / 2)),
+              child: Center(child: MapLabel(names[i])),
+            ),
+      ],
+    );
+  }
+}
+
+/// Chooses where the names of stops go around their dots, in pixels at the
+/// current zoom. Panning does not change the result, so names do not jump.
+class LabelPlacer {
+  static const double maxWidth = 190;
+  static const double height = 28;
+
+  /// From a stop to the nearest edge of its name.
+  static const double _gap = 12;
+
+  final List<Offset> stops;
+  final List<String> names;
+  final List<double> widths;
+  final List<List<Offset>> routes;
+  final double viewWidth;
+
+  const LabelPlacer({
+    required this.stops,
+    required this.names,
+    required this.widths,
+    required this.routes,
+    required this.viewWidth,
+  });
+
+  /// The centre of each name relative to its stop. Null for a stop that is
+  /// practically in the same place as one with the same name.
+  List<Offset?> place() {
+    if (stops.isEmpty) return const [];
+    final all = [...stops, for (final r in routes) ...r];
+    final left = all.map((p) => p.dx).reduce(math.min);
+    final right = all.map((p) => p.dx).reduce(math.max);
+    // The map is centred on the trip when it is shown.
+    final minX = (left + right - viewWidth) / 2 + 8;
+    final maxX = (left + right + viewWidth) / 2 - 8;
+
+    final out = <Offset?>[];
+    final placed = <Rect>[];
+    for (var i = 0; i < stops.length; i++) {
+      final p = stops[i];
+      final twin = [
+        for (var k = 0; k < i; k++)
+          if (names[k] == names[i] && (stops[k] - p).distance < 24) k,
+      ].isNotEmpty;
+      if (twin) {
+        out.add(null);
+        continue;
+      }
+      final w = widths[i];
+      final up = _above(i) ? -1.0 : 1.0;
+      const dy = _gap + height / 2;
+      final slide = math.max(0.0, w / 2 - 14);
+      final side = w / 2 + _gap;
+      Offset? best;
+      Rect? bestRect;
+      var bestCost = double.infinity;
+      // In order of preference, which decides between equally free places.
+      for (final (n, c) in [
+        Offset(0, up * dy),
+        Offset(0, -up * dy),
+        Offset(slide, up * dy),
+        Offset(-slide, up * dy),
+        Offset(slide, -up * dy),
+        Offset(-slide, -up * dy),
+        Offset(side, 0),
+        Offset(-side, 0),
+      ].indexed) {
+        final rect = Rect.fromCenter(center: p + c, width: w, height: height);
+        var cost = n * 2.0;
+        for (final r in routes) {
+          for (var k = 1; k < r.length; k++) {
+            cost += _lengthInside(r[k - 1], r[k], rect.inflate(3)) * 3;
+          }
+        }
+        for (var k = 0; k < stops.length; k++) {
+          if (k != i && rect.inflate(8).contains(stops[k])) cost += 200;
+        }
+        for (final other in placed) {
+          if (other.inflate(2).overlaps(rect)) cost += 400;
+        }
+        cost += (math.max(0.0, minX - rect.left) + math.max(0.0, rect.right - maxX)) * 6;
+        if (cost < bestCost) (best, bestRect, bestCost) = (c, rect, cost);
+      }
+      out.add(best);
+      placed.add(bestRect!);
+    }
+    return out;
+  }
+
+  /// True when the neighbouring stops lie below stop [i].
+  bool _above(int i) {
+    final near = [if (i > 0) stops[i - 1], if (i < stops.length - 1) stops[i + 1]];
+    if (near.isEmpty) return true;
+    return stops[i].dy < near.fold(0.0, (s, n) => s + n.dy) / near.length;
+  }
+
+  /// How much of the line from [a] to [b] lies inside [r].
+  static double _lengthInside(Offset a, Offset b, Rect r) {
+    var from = 0.0, to = 1.0;
+    final d = b - a;
+    for (final (step, room) in [
+      (-d.dx, a.dx - r.left),
+      (d.dx, r.right - a.dx),
+      (-d.dy, a.dy - r.top),
+      (d.dy, r.bottom - a.dy),
+    ]) {
+      if (step == 0) {
+        if (room < 0) return 0;
+      } else if (step < 0) {
+        from = math.max(from, room / step);
+      } else {
+        to = math.min(to, room / step);
+      }
+    }
+    return to <= from ? 0 : d.distance * (to - from);
+  }
 }

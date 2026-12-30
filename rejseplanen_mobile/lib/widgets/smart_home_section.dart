@@ -22,6 +22,7 @@ import '../state/habits_store.dart';
 import '../theme/status_palette.dart';
 import '../state/navigation_controller.dart';
 import 'ios.dart';
+import 'route_title.dart';
 import 'transit_badge.dart';
 import 'trip_bar.dart';
 
@@ -383,18 +384,19 @@ class _SmartHomeSectionState extends State<SmartHomeSection> with WidgetsBinding
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    '${route.origin.name} → ${route.dest.name}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: RouteTitle(
+                    route.origin.name,
+                    route.dest.name,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
-                if (walk != null)
+                if (walk != null) ...[
+                  const SizedBox(width: 12),
                   Text(
                     I18n.t(context, 'smart_walk_to_stop', {'min': '$walk'}),
                     style: theme.textTheme.bodySmall?.copyWith(color: muted),
                   ),
+                ],
               ],
             ),
             ...rows,

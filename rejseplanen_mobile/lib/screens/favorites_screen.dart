@@ -7,6 +7,7 @@ import '../i18n/translations.dart';
 import '../state/navigation_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ios.dart';
+import '../widgets/route_title.dart';
 import '../widgets/settings_action.dart';
 
 class FavoritesScreen extends StatefulWidget {
@@ -176,7 +177,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 key: ValueKey("trip_${store.favoriteTrips[i]['origin']!.id}_${store.favoriteTrips[i]['dest']!.id}"),
                 onRemove: () => store.removeFavoriteTrip(i),
                 child: GroupedRow(
-                  title: Text("${store.favoriteTrips[i]['origin']!.name} → ${store.favoriteTrips[i]['dest']!.name}"),
+                  title: RouteTitle(store.favoriteTrips[i]['origin']!.name, store.favoriteTrips[i]['dest']!.name),
                   onTap: () => context.read<NavigationController>().openTrip(
                     store.favoriteTrips[i]['origin']!,
                     store.favoriteTrips[i]['dest']!,

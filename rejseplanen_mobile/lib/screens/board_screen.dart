@@ -23,6 +23,7 @@ import '../widgets/journey_detail_sheet.dart';
 import '../theme/app_theme.dart';
 import '../theme/status_palette.dart';
 import '../widgets/ios.dart';
+import '../widgets/route_title.dart';
 import '../widgets/trip_bar.dart';
 
 class BoardScreen extends StatefulWidget {
@@ -383,13 +384,13 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Flexible(
-                          child: Text(
-                            _nearbyMode
-                                ? I18n.t(context, "board_nearby_title", {"count": "${_nearbyStops.length}"})
-                                : _currentStation.name,
-                            style: theme.textTheme.titleLarge,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                          child: _nearbyMode
+                              ? Text(
+                                  I18n.t(context, "board_nearby_title", {"count": "${_nearbyStops.length}"}),
+                                  style: theme.textTheme.titleLarge,
+                                  overflow: TextOverflow.ellipsis,
+                                )
+                              : _StationName(_currentStation.name),
                         ),
                         const SizedBox(width: 4),
                         Icon(Icons.arrow_drop_down, color: ios.secondaryLabel),
@@ -695,7 +696,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       fontFeatures: const [FontFeature.tabularFigures()],
-                      color: item.isCancelled ? muted : (isLate ? statusColor : null),
+                      color: item.isCancelled ? muted : (isLate && mins == null ? statusColor : null),
                       decoration: item.isCancelled ? TextDecoration.lineThrough : null,
                     ),
                   ),
@@ -713,6 +714,29 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The station at the top, with what stands in brackets on a second line, as
+/// stops of one station differ only there.
+class _StationName extends StatelessWidget {
+  final String name;
+
+  const _StationName(this.name);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final (main, detail) = splitStationName(name);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(main, style: theme.textTheme.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
+        if (detail != null)
+          Text(detail, style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ],
     );
   }
 }
