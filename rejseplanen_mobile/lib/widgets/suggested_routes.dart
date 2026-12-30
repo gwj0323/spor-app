@@ -57,21 +57,24 @@ class SuggestedRoutes extends StatelessWidget {
       },
     ];
 
+    // SmartHomeSection already shows this one with its departures.
+    final usual = habits.smartService.usualRoute(
+      favoriteTrips: favorites.favoriteTrips,
+      currentLat: currentLat,
+      currentLon: currentLon,
+    );
+
     // Saved routes come first; predictions skip routes already listed there.
     String key(Station o, Station d) => "${o.id}>${d.id}";
     final savedRoutes = favorites.favoriteTrips.take(4).toList();
     final savedKeys = {for (final t in savedRoutes) key(t['origin']!, t['dest']!)};
+    if (usual != null) savedKeys.add(key(usual.origin, usual.dest));
     final predicted = predictedRoutes.where((p) => !savedKeys.contains(key(p.origin, p.dest))).toList();
     // Fixed Copenhagen examples only help a brand-new user with no history.
-    final showPopular = savedRoutes.isEmpty && predicted.isEmpty;
+    final showPopular = savedRoutes.isEmpty && predicted.isEmpty && usual == null;
 
-    Widget routeRow({required IconData icon, required String title, String? subtitle, required VoidCallback onTap}) =>
-        GroupedRow(
-          leading: RowIcon(icon),
-          title: Text(title),
-          subtitle: subtitle == null ? null : Text(subtitle),
-          onTap: onTap,
-        );
+    Widget routeRow({required String title, String? subtitle, required VoidCallback onTap}) =>
+        GroupedRow(title: Text(title), subtitle: subtitle == null ? null : Text(subtitle), onTap: onTap);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,11 +83,9 @@ class SuggestedRoutes extends StatelessWidget {
         if (savedRoutes.isNotEmpty) ...[
           SectionTitle(I18n.t(context, "home_saved_routes")),
           GroupedSection(
-            separatorIndent: 72,
             children: [
               for (final t in savedRoutes)
                 routeRow(
-                  icon: Icons.star_rounded,
                   title: "${t['origin']!.name} → ${t['dest']!.name}",
                   onTap: () => onSelect(t['origin']!, t['dest']!, true),
                 ),
@@ -96,11 +97,9 @@ class SuggestedRoutes extends StatelessWidget {
         if (predicted.isNotEmpty) ...[
           SectionTitle(I18n.t(context, "smart_commute_title")),
           GroupedSection(
-            separatorIndent: 72,
             children: [
               for (final pred in predicted)
                 routeRow(
-                  icon: Icons.history_rounded,
                   title: "${pred.origin.name} → ${pred.dest.name}",
                   subtitle: I18n.t(context, pred.reasonKey, pred.reasonParams),
                   onTap: () => onSelect(pred.origin, pred.dest, true),
@@ -113,11 +112,9 @@ class SuggestedRoutes extends StatelessWidget {
         if (showPopular) ...[
           SectionTitle(I18n.t(context, "station_suggested")),
           GroupedSection(
-            separatorIndent: 72,
             children: [
               for (final item in popularTrips)
                 routeRow(
-                  icon: Icons.explore_outlined,
                   title: item["title"] as String,
                   subtitle: item["desc"] as String,
                   onTap: () => onSelect(item["orig"] as Station, item["dest"] as Station, false),

@@ -19,7 +19,7 @@ class HomeWorkBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final favorites = context.watch<FavoritesStore>();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
       child: Row(
         children: [
           Expanded(
@@ -81,7 +81,7 @@ class _PlaceButton extends StatelessWidget {
       button: true,
       hint: I18n.t(context, "hw_long_press_hint"),
       child: Material(
-        color: ios.secondaryGroupedBackground,
+        color: theme.colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppTheme.cardRadius),
@@ -94,7 +94,7 @@ class _PlaceButton extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
             child: Row(
               children: [
-                Icon(icon, size: 22, color: theme.colorScheme.primary),
+                Icon(icon, size: 22, color: ios.label),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(

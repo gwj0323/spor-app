@@ -14,6 +14,10 @@ class TripStop {
   /// Whether the API sent a prognosis. Without one [rtTime] repeats [time].
   final bool hasRealtime;
 
+  /// Position, when the source gives one; used to draw the trip on the map.
+  final double? lat;
+  final double? lon;
+
   TripStop({
     required this.name,
     required this.time,
@@ -23,6 +27,8 @@ class TripStop {
     this.rtDate = '',
     this.cancelled = false,
     this.hasRealtime = false,
+    this.lat,
+    this.lon,
   });
 
   factory TripStop.fromJson(Map<String, dynamic> json) {
@@ -35,6 +41,8 @@ class TripStop {
       rtDate: json['rtDate']?.toString() ?? '',
       cancelled: json['cancelled'] == true,
       hasRealtime: json['hasRealtime'] == true,
+      lat: (json['lat'] as num?)?.toDouble(),
+      lon: (json['lon'] as num?)?.toDouble(),
     );
   }
 
@@ -47,6 +55,8 @@ class TripStop {
     if (rtDate.isNotEmpty) 'rtDate': rtDate,
     if (cancelled) 'cancelled': true,
     if (hasRealtime) 'hasRealtime': true,
+    if (lat != null) 'lat': lat,
+    if (lon != null) 'lon': lon,
   };
 }
 

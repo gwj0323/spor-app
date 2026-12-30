@@ -113,33 +113,44 @@ class AppTheme {
       brightness: brightness,
       dynamicSchemeVariant: DynamicSchemeVariant.tonalSpot,
     );
-    // Keep the chosen colour itself for buttons and the selected tab, as
+    // Surfaces are cool neutral greys in both modes, to sit well next to the
+    // map. Keep the chosen colour itself for buttons and the selected tab, as
     // the seed alone would wash a bright red out into a muted one.
-    // Light mode uses neutral greys for surfaces: a red seed would otherwise
-    // tint every background pink. The accent stays on controls only.
+    // A red seed would otherwise tint every background pink.
     final cs = dark
-        ? scheme
+        ? scheme.copyWith(
+            surface: const Color(0xFF161E26),
+            surfaceContainerLowest: const Color(0xFF0E141A),
+            surfaceContainerLow: const Color(0xFF161E26),
+            surfaceContainer: const Color(0xFF1E2831),
+            surfaceContainerHigh: const Color(0xFF25303A),
+            surfaceContainerHighest: const Color(0xFF2E3A45),
+            onSurface: const Color(0xFFE8EDF1),
+            onSurfaceVariant: const Color(0xFFA5B1BC),
+            outline: const Color(0xFF73808C),
+            outlineVariant: const Color(0xFF2F3B46),
+          )
         : scheme.copyWith(
             primary: accent,
             onPrimary: Colors.white,
             surface: const Color(0xFFFFFFFF),
             surfaceContainerLowest: const Color(0xFFFFFFFF),
-            surfaceContainerLow: const Color(0xFFF7F7F8),
-            surfaceContainer: const Color(0xFFEFF0F2),
-            surfaceContainerHigh: const Color(0xFFE8E9EC),
-            surfaceContainerHighest: const Color(0xFFE2E3E6),
-            onSurface: const Color(0xFF1B1C1E),
-            onSurfaceVariant: const Color(0xFF5F6368),
-            outline: const Color(0xFF8E9196),
-            outlineVariant: const Color(0xFFD5D7DB),
+            surfaceContainerLow: const Color(0xFFFFFFFF),
+            surfaceContainer: const Color(0xFFEDF1F4),
+            surfaceContainerHigh: const Color(0xFFE6EBEF),
+            surfaceContainerHighest: const Color(0xFFDFE5EA),
+            onSurface: const Color(0xFF17212B),
+            onSurfaceVariant: const Color(0xFF566472),
+            outline: const Color(0xFF8896A3),
+            outlineVariant: const Color(0xFFE1E6EA),
           );
 
     // Light mode: white cards on a clearly darker page, so sections stand
     // apart. Dark mode: lighter cards on the dark page.
-    final page = dark ? cs.surface : cs.surfaceContainer;
+    final page = dark ? cs.surfaceContainerLowest : cs.surfaceContainer;
     final roles = IosColors(
       groupedBackground: page,
-      secondaryGroupedBackground: dark ? cs.surfaceContainerHigh : cs.surfaceContainerLowest,
+      secondaryGroupedBackground: cs.surface,
       tertiaryGroupedBackground: cs.surfaceContainerHighest,
       label: cs.onSurface,
       secondaryLabel: cs.onSurfaceVariant,
@@ -150,15 +161,22 @@ class AppTheme {
     );
 
     final base = Typography.material2021(platform: TargetPlatform.android, colorScheme: cs);
-    final textTheme = (dark ? base.white : base.black)
-        .apply(
-          fontFamily: fontFamily,
-          fontFamilyFallback: fontFamilyFallback,
-          bodyColor: cs.onSurface,
-          displayColor: cs.onSurface,
-        )
-        .copyWith();
-    final tt = textTheme.copyWith(bodySmall: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant));
+    final textTheme = (dark ? base.white : base.black).apply(
+      fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
+      bodyColor: cs.onSurface,
+      displayColor: cs.onSurface,
+    );
+    // No extra letter spacing: station names read better set tight.
+    final tt = textTheme.copyWith(
+      bodyLarge: textTheme.bodyLarge?.copyWith(letterSpacing: 0),
+      bodyMedium: textTheme.bodyMedium?.copyWith(letterSpacing: 0),
+      bodySmall: textTheme.bodySmall?.copyWith(letterSpacing: 0, color: cs.onSurfaceVariant),
+      titleMedium: textTheme.titleMedium?.copyWith(letterSpacing: 0),
+      titleSmall: textTheme.titleSmall?.copyWith(letterSpacing: 0),
+      labelLarge: textTheme.labelLarge?.copyWith(letterSpacing: 0),
+      labelMedium: textTheme.labelMedium?.copyWith(letterSpacing: 0),
+    );
 
     return ThemeData(
       useMaterial3: true,
@@ -216,6 +234,28 @@ class AppTheme {
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide.none),
       ),
       chipTheme: ChipThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          selectedBackgroundColor: cs.surfaceContainerHighest,
+          selectedForegroundColor: cs.onSurface,
+          foregroundColor: cs.onSurfaceVariant,
+          side: BorderSide(color: cs.outline),
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: cs.surface,
+        elevation: 0,
+        indicatorColor: cs.surfaceContainerHighest,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (s) => IconThemeData(color: s.contains(WidgetState.selected) ? cs.onSurface : cs.onSurfaceVariant),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (s) => tt.labelMedium?.copyWith(
+            color: s.contains(WidgetState.selected) ? cs.onSurface : cs.onSurfaceVariant,
+            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+      ),
       popupMenuTheme: PopupMenuThemeData(textStyle: tt.bodyLarge),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {

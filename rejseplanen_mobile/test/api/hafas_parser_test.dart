@@ -169,6 +169,10 @@ void main() {
       expect(lines.first, startsWith('ICL63kører med færre vogne'));
       expect(lines, contains('Cykelreservering kræves'));
       expect(lines.any((l) => l == 'B8211C'), isFalse);
+      // Only the message about this train affects the ride; bikes do not.
+      expect(t.legs.single.notices.single, startsWith('ICL63kører med færre vogne'));
+      expect(t.legs.single.fewerCars, isTrue);
+      expect(t.legs.single.crowding, isNull);
     });
 
     test('walk legs are walks and do not count as transfers', () {

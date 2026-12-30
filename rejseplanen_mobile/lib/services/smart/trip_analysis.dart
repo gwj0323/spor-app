@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../i18n/translations.dart';
 import '../../models/station.dart';
 import '../../models/trip.dart';
-import '../../widgets/transit_badge.dart';
 import 'smart_models.dart';
 
 /// Pure, stateless analysis of a single trip: transfer risk, how the time
@@ -109,55 +108,6 @@ class TripAnalysis {
       maxIncomingDelayMin: maxDelay,
       transfers: transfers,
     );
-  }
-
-  /// Compute visual leg proportion segments for TripCard's proportion bar
-  static List<LegSegmentShare> computeLegSegments(TripProposal trip) {
-    if (trip.legs.isEmpty) return [];
-
-    final List<int> durations = [];
-    int sumDurations = 0;
-    for (final leg in trip.legs) {
-      final d = math.max(2, estimateLegDurationMin(leg));
-      durations.add(d);
-      sumDurations += d;
-    }
-    if (sumDurations <= 0) sumDurations = 1;
-
-    final List<LegSegmentShare> segments = [];
-    for (int i = 0; i < trip.legs.length; i++) {
-      final leg = trip.legs[i];
-      final d = durations[i];
-      final ratio = d / sumDurations;
-
-      if (leg.isWalk) {
-        segments.add(
-          LegSegmentShare(
-            leg: leg,
-            durationMin: d,
-            ratio: ratio,
-            color: const Color(0xFF94A3B8),
-            textColor: Colors.white,
-            label: '${d}m',
-            isWalk: true,
-          ),
-        );
-      } else {
-        final info = TransitBadgeHelper.parse(leg.name, leg.type);
-        segments.add(
-          LegSegmentShare(
-            leg: leg,
-            durationMin: d,
-            ratio: ratio,
-            color: info.bg,
-            textColor: info.fg,
-            label: '${info.display} (${d}m)',
-            isWalk: false,
-          ),
-        );
-      }
-    }
-    return segments;
   }
 
   /// Format a trip proposal into a clean shareable text summary

@@ -20,12 +20,12 @@ class TransitBadgeInfo {
 
 class TransitBadgeHelper {
   static const Map<String, List<String>> _stogColors = {
-    "A": ["#00A4EB", "#FFFFFF"],
-    "B": ["#50AE30", "#FFFFFF"],
-    "BX": ["#99C221", "#FFFFFF"],
-    "C": ["#F68B1F", "#FFFFFF"],
+    "A": ["#00A4EB", "#111827"],
+    "B": ["#50AE30", "#111827"],
+    "BX": ["#99C221", "#111827"],
+    "C": ["#F68B1F", "#111827"],
     "E": ["#7670B3", "#FFFFFF"],
-    "F": ["#F7A600", "#FFFFFF"],
+    "F": ["#F7A600", "#111827"],
     "H": ["#EC3400", "#FFFFFF"],
   };
 
@@ -103,7 +103,7 @@ class TransitBadgeHelper {
       String fgHex = "#111827";
       if (cleanBus.endsWith("C")) {
         bgHex = "#00A5CC";
-        fgHex = "#FFFFFF";
+        fgHex = "#111827";
       } else if (cleanBus.endsWith("A")) {
         bgHex = "#B8211C";
         fgHex = "#FFFFFF";
@@ -112,7 +112,7 @@ class TransitBadgeHelper {
         fgHex = "#FFFFFF";
       } else if (cleanBus.endsWith("E")) {
         bgHex = "#00B26B";
-        fgHex = "#FFFFFF";
+        fgHex = "#111827";
       } else if (cleanBus.endsWith("N")) {
         bgHex = "#1E293B";
         fgHex = "#FFFFFF";

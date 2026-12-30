@@ -316,77 +316,147 @@ class MockData {
 
     final dStr = dateFormat.format(now);
 
+    TripStop stop(String name, int min, {String track = "-", int late = 0}) {
+      final p = _coords[name];
+      return TripStop(
+        name: name,
+        time: t(min),
+        date: dStr,
+        track: track,
+        rtTime: t(min + late),
+        lat: p?.$1,
+        lon: p?.$2,
+      );
+    }
+
     return [
       TripProposal(
         idx: "${originId}_${destId}_${dStr}_${t(5)}_1",
-        durationMin: 18,
+        durationMin: 24,
         depTime: t(5),
-        arrTime: t(23),
-        changes: 0,
+        arrTime: t(29),
+        changes: 1,
         legs: [
           TripLeg(
             type: "S-TOG",
             name: "A",
             direction: "Hillerød",
-            origin: TripStop(name: "København H", time: t(5), date: dStr, track: "9", rtTime: t(5)),
-            destination: TripStop(name: "Nørreport St.", time: t(9), date: dStr, track: "1", rtTime: t(9)),
+            origin: stop("København H", 5, track: "9"),
+            destination: stop("Nørreport St.", 9, track: "1"),
             notes: "",
+            stops: [
+              stop("København H", 5, track: "9"),
+              stop("Vesterport St.", 7, track: "1"),
+              stop("Nørreport St.", 9, track: "1"),
+            ],
           ),
           TripLeg(
             type: "METRO",
             name: "M2",
             direction: "CPH Lufthavn",
-            origin: TripStop(name: "Nørreport St.", time: t(11), date: dStr, track: "M2", rtTime: t(11)),
-            destination: TripStop(name: "CPH Lufthavn", time: t(23), date: dStr, track: "M2", rtTime: t(23)),
-            notes: "Hurtig forbindelse til lufthavnen",
+            origin: stop("Nørreport St.", 14),
+            destination: stop("CPH Lufthavn", 29),
+            notes: "",
+            stops: [
+              stop("Nørreport St.", 14),
+              stop("Kongens Nytorv St.", 16),
+              stop("Christianshavn St.", 17),
+              stop("Amagerbro St.", 19),
+              stop("Lergravsparken St.", 21),
+              stop("Øresund St.", 22),
+              stop("Amager Strand St.", 24),
+              stop("Femøren St.", 25),
+              stop("Kastrup St.", 27),
+              stop("CPH Lufthavn", 29),
+            ],
           ),
         ],
       ),
       TripProposal(
         idx: "${originId}_${destId}_${dStr}_${t(15)}_2",
-        durationMin: 22,
+        durationMin: 14,
         depTime: t(15),
-        arrTime: t(37),
+        arrTime: t(29),
         changes: 0,
         legs: [
           TripLeg(
             type: "RE",
             name: "RE 1342",
-            direction: "Østerport St.",
-            origin: TripStop(name: "København H", time: t(15), date: dStr, track: "5", rtTime: t(15)),
-            destination: TripStop(name: "Østerport St.", time: t(21), date: dStr, track: "2", rtTime: t(21)),
+            direction: "CPH Lufthavn",
+            origin: stop("København H", 15, track: "5"),
+            destination: stop("CPH Lufthavn", 29, track: "2"),
             notes: "",
+            stops: [
+              stop("København H", 15, track: "5"),
+              stop("Ørestad St.", 22, track: "1"),
+              stop("Tårnby St.", 25, track: "1"),
+              stop("CPH Lufthavn", 29, track: "2"),
+            ],
           ),
         ],
       ),
       TripProposal(
         idx: "${originId}_${destId}_${dStr}_${t(28)}_3",
-        durationMin: 26,
+        durationMin: 27,
         depTime: t(28),
-        arrTime: t(54),
+        arrTime: t(55),
         changes: 1,
         legs: [
           TripLeg(
             type: "S-TOG",
             name: "B",
             direction: "Farum",
-            origin: TripStop(name: "København H", time: t(28), date: dStr, track: "10", rtTime: t(30)),
-            destination: TripStop(name: "Nørreport St.", time: t(34), date: dStr, track: "2", rtTime: t(36)),
+            origin: stop("København H", 28, track: "10", late: 2),
+            destination: stop("Nørreport St.", 32, track: "2", late: 2),
             notes: "2 min forsinkelse",
+            stops: [
+              stop("København H", 28, track: "10", late: 2),
+              stop("Vesterport St.", 30, track: "2", late: 2),
+              stop("Nørreport St.", 32, track: "2", late: 2),
+            ],
           ),
           TripLeg(
-            type: "BUS",
-            name: "5C",
-            direction: "Sundbyvester Plads",
-            origin: TripStop(name: "Nørreport St.", time: t(40), date: dStr, track: "-", rtTime: t(40)),
-            destination: TripStop(name: "Kongens Nytorv St.", time: t(54), date: dStr, track: "-", rtTime: t(54)),
+            type: "METRO",
+            name: "M2",
+            direction: "CPH Lufthavn",
+            origin: stop("Nørreport St.", 40),
+            destination: stop("CPH Lufthavn", 55),
             notes: "",
-            journeyDetailRef: "mock_5c",
+            stops: [
+              stop("Nørreport St.", 40),
+              stop("Kongens Nytorv St.", 42),
+              stop("Christianshavn St.", 43),
+              stop("Amagerbro St.", 45),
+              stop("Lergravsparken St.", 47),
+              stop("Øresund St.", 48),
+              stop("Amager Strand St.", 50),
+              stop("Femøren St.", 51),
+              stop("Kastrup St.", 53),
+              stop("CPH Lufthavn", 55),
+            ],
           ),
         ],
       ),
     ];
   }
+
+  /// Positions of the stops on the demo trips, for the map.
+  static const Map<String, (double, double)> _coords = {
+    "København H": (55.6731, 12.5656),
+    "Vesterport St.": (55.6759, 12.5621),
+    "Nørreport St.": (55.6835, 12.5718),
+    "Kongens Nytorv St.": (55.6792, 12.5852),
+    "Christianshavn St.": (55.6723, 12.5915),
+    "Amagerbro St.": (55.6635, 12.6027),
+    "Lergravsparken St.": (55.6622, 12.6163),
+    "Øresund St.": (55.6613, 12.6288),
+    "Amager Strand St.": (55.6561, 12.6318),
+    "Femøren St.": (55.6454, 12.6382),
+    "Kastrup St.": (55.6356, 12.6470),
+    "CPH Lufthavn": (55.6294, 12.6492),
+    "Ørestad St.": (55.6290, 12.5793),
+    "Tårnby St.": (55.6300, 12.6015),
+  };
 
   /// Generate mock intermediate stop timetable for journeyDetail
   static List<TripStop> getJourneyStops({

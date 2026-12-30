@@ -321,6 +321,27 @@ class SmartTransitService {
     return results;
   }
 
+  /// The most likely route right now among those the user has really looked
+  /// up, in either direction; a saved route alone does not count.
+  RoutePrediction? usualRoute({
+    required List<Map<String, Station>> favoriteTrips,
+    DateTime? nowOverride,
+    double? currentLat,
+    double? currentLon,
+  }) {
+    bool known(RoutePrediction r) => _commuteEvents.any(
+      (e) =>
+          (e.origin.id == r.origin.id && e.dest.id == r.dest.id) ||
+          (e.origin.id == r.dest.id && e.dest.id == r.origin.id),
+    );
+    return predictRoutes(
+      favoriteTrips: favoriteTrips,
+      nowOverride: nowOverride,
+      currentLat: currentLat,
+      currentLon: currentLon,
+    ).where(known).firstOrNull;
+  }
+
   /// Predict top stations for Live Board based on current time, history, and GPS
   List<StationPrediction> predictBoardStations({
     required List<Station> favoriteStations,

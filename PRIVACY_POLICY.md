@@ -1,7 +1,7 @@
 # Privacy Policy / 隐私政策 / Privatlivspolitik
 
 **Application:** Spor (`com.spor.mobile` / Desktop)  
-**Effective Date:** October 17, 2026 / 2026 年 10 月 17 日 / 17. oktober 2026  
+**Effective Date:** December 30, 2026 / 2026 年 12 月 30 日 / 30. december 2026  
 **Data Controller / Developer:** gwj0323  
 
 ---
@@ -31,7 +31,7 @@ Spor is engineered under the principle of **data minimization** (GDPR Article 5(
 
 #### 3.1 Geolocation Data
 - **Permissions:** `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`.
-- **Purpose and Handling:** Geolocation coordinates (latitude and longitude) are accessed exclusively upon explicit user invocation (e.g., selecting "Find Nearby Stations"). The coordinates are transmitted directly to the Rejseplanen API endpoint over encrypted HTTPS solely to retrieve transit stops in the vicinity.
+- **Purpose and Handling:** Geolocation coordinates (latitude and longitude) are accessed only while the Application is open and only after the user has granted permission: to find nearby stops, to show the last trip home in the evening, and to plan a route to a calendar event (see 3.3). The coordinates are transmitted directly to the Rejseplanen API endpoint over encrypted HTTPS solely to retrieve stops and routes.
 - **Retention:** Geolocation data is processed ephemerally in volatile memory for the duration of the network request. It is **never retained on remote servers, logged to persistent remote databases, tracked continuously in the background, or linked to user identity**.
 
 #### 3.2 Notifications and Alarms
@@ -41,11 +41,13 @@ Spor is engineered under the principle of **data minimization** (GDPR Article 5(
 
 #### 3.3 Device Calendar Integration
 - **Purpose and Handling:** When the user explicitly initiates the "Add to Calendar" action, the Application formats the chosen itinerary (departure, arrival, transit line, and platform information) and requests the operating system's calendar provider to insert the event.
-- **Scope:** Access is strictly write-directed for the specific transit event selected. The Application **does not inspect, read, analyze, export, or modify any existing calendar events**.
+- **Reading events (optional, Android):** If the user turns on routes to calendar events and grants `READ_CALENDAR`, the Application reads the title, place, and start time of events in the next 12 hours while it is open, to show when to leave. Only the **place** of the next event is sent to Rejseplanen over HTTPS to look up the route; titles and other details never leave the device. Events are not stored.
+- **Scope:** Without this permission no events are read. The Application **never modifies or deletes existing calendar events**. The permission can be withdrawn in the system settings at any time.
 
 #### 3.4 On-Device Commute Preference Learning
 - **Purpose and Handling:** The Application includes an on-device personalization engine (`TransitMlEngine`) that adapts the presentation order of journey proposals to accommodate user preferences (such as preferred transport modes, transfer buffer durations, and frequent commute time windows).
 - **Processing Architecture:** All mathematical computations and model parameter updates are conducted **strictly on-device**. No habit records, feature vectors, or model parameters are ever transmitted to external servers or cloud infrastructure.
+- **Regular Trips and Delays:** The Application recognizes regularly searched routes on the device and checks them with Rejseplanen around their usual time, to notify the user of cancellations and long delays. It also stores on the device how late the departures it loaded were, for up to 60 days.
 - **Storage and Control:** Preference weights and historical counters are stored solely within the Application’s sandboxed local container (`SharedPreferences`). Users may completely reset all learned preferences and commute history at any time via **Settings > Commute Habits > Reset Habits**.
 
 ### 4. Technical and Organizational Security Measures
@@ -93,7 +95,7 @@ For inquiries, legal notices, or technical questions concerning this Privacy Pol
 
 #### 3.1 地理位置信息
 - **涉及系统权限：** `ACCESS_FINE_LOCATION`（精确位置）、`ACCESS_COARSE_LOCATION`（大致位置）。
-- **处理目的与流程：** 仅当用户主动触发“查找附近车站”等相关交互操作时，本应用方会临时调用设备系统定位服务获取经纬度坐标。该坐标仅通过 HTTPS 加密信道直接向 Rejseplanen 接口发起查询，用于获取临近公共交通站点列表。
+- **处理目的与流程：** 仅在用户已授权且本应用处于打开状态时，才会获取经纬度坐标，用于查找附近车站、晚间显示末班回家的班次，以及规划前往日历日程地点的路线（见 3.3）。该坐标仅通过 HTTPS 加密信道直接向 Rejseplanen 接口发起查询，用于获取车站和路线。
 - **数据留存：** 位置信息仅在单次网络查询期间在系统瞬时内存中处理，**绝不在任何远程服务器中保存，不记录历史活动轨迹，不进行后台常驻定位，亦不与任何第三方实体共享**。
 
 #### 3.2 通知与定时提醒权限
@@ -101,13 +103,15 @@ For inquiries, legal notices, or technical questions concerning this Privacy Pol
 - **处理目的与流程：** 仅用于在用户主动设定特定车次的发车预警、换乘提醒、到站下车提醒，或启用实时行程常驻卡片时，在设备本地进行提醒调度。
 - **技术实现：** 所有提醒排程均**完全在用户设备本地**由操作系统底层闹钟管理器与通知服务执行，不依赖任何外部云端推送服务器。
 
-#### 3.3 系统日历写入集成
+#### 3.3 系统日历集成
 - **处理目的与流程：** 当用户在行程详情中主动点击“添加至日历”时，本应用生成包含车次时刻、起止站与站台备注的日程对象，并调用系统日历服务接口将该日程写入本地日历应用中。
-- **权限范围：** 该功能仅为单向写入用户指定行程。本应用**绝不读取、扫描、分析、导出或修改用户日历中现存的其他任何日程或私人记录**。
+- **读取日程（可选，仅 Android）：** 如用户主动开启日程路线并授予 `READ_CALENDAR` 权限，本应用会在打开期间读取未来 12 小时内日程的标题、地点和开始时间，用于显示何时出发。仅将下一个日程的**地点**通过 HTTPS 发送给 Rejseplanen 以查询路线；标题及其他内容不会离开设备，也不会保存日程。
+- **权限范围：** 未授予该权限时不读取任何日程。本应用**绝不修改或删除用户日历中已有的日程**。用户可随时在系统设置中撤回该权限。
 
 #### 3.4 端侧出行偏好分析（出行习惯）
 - **处理目的与流程：** 本应用集成了端侧计算引擎（`TransitMlEngine`），旨在根据用户历史路线选择偏好（例如公共交通方式倾向、换乘安全裕量偏好及常用出行时间窗口），自动对查询所得的行程候选方案进行本地化排序优化。
 - **计算架构：** 所有数学推断与模型更新**严格在用户本地设备处理器内离线运算**，绝无任何偏好特征向量、模型参数或出行统计数据经由网络外传至云端。
+- **常走路线与晚点记录：** 本应用在设备本地识别经常查询的路线，并在其平常出行时间前后向 Rejseplanen 查询，以便在取消或严重晚点时通知用户；同时在本地保存已加载班次的晚点分钟数，最长 60 天。
 - **存储与控制权：** 偏好权重与计数指标仅持久化于设备本地受保护的应用沙盒环境（`SharedPreferences`）中。用户可随时通过 **“设置 -> 出行习惯 -> 清空习惯记录”** 彻底重置并删除所有本地偏好数据。
 
 ### 4. 信息安全与技术防护机制
@@ -155,7 +159,7 @@ Applikationen er udviklet i overensstemmelse med princippet om **dataminimering*
 
 #### 3.1 Lokationsdata (Geolokalisering)
 - **Anvendte tilladelser:** `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`.
-- **Formål og håndtering:** Lokationskoordinater (breddegrad og længdegrad) tilgås udelukkende efter aktiv brugerhandling (f.eks. ved tryk på "Find i nærheden"). Koordinaterne transmitteres direkte til Rejseplanens API-endepunkt via krypteret HTTPS med det ene formål at hente stoppesteder i nærområdet.
+- **Formål og håndtering:** Lokationskoordinater (breddegrad og længdegrad) tilgås kun, mens Applikationen er åben, og kun når brugeren har givet tilladelse: til at finde stoppesteder i nærheden, vise den sidste tur hjem om aftenen og planlægge ruten til en kalenderaftale (se 3.3). Koordinaterne transmitteres direkte til Rejseplanens API-endepunkt via krypteret HTTPS med det ene formål at hente stoppesteder og ruter.
 - **Opbevaring:** Lokationsdata behandles udelukkende midlertidigt i enhedens arbejdshukommelse under forespørgslen. Data **gemmes aldrig på eksterne servere, logføres ikke, spores ikke kontinuerligt i baggrunden og kobles ikke til en personidentitet**.
 
 #### 3.2 Notifikationer og alarmer
@@ -165,11 +169,13 @@ Applikationen er udviklet i overensstemmelse med princippet om **dataminimering*
 
 #### 3.3 Integration med enhedens kalender
 - **Formål og håndtering:** Når brugeren aktivt vælger "Føj til kalender", formaterer Applikationen den valgte rejse (afgangs- og ankomsttider, linje og sporoplysninger) og anmoder systemets kalendertjeneste om at indsætte begivenheden.
-- **Afgrænsning:** Adgangen er strengt skriveorienteret for den specifikt valgte rejse. Applikationen **læser, scanner, analyserer, videresender eller ændrer aldrig eksisterende kalenderaftaler**.
+- **Læsning af aftaler (valgfrit, Android):** Hvis brugeren slår ruter til kalenderaftaler til og giver `READ_CALENDAR`, læser Applikationen titel, sted og starttidspunkt for aftaler i de næste 12 timer, mens den er åben, for at vise, hvornår man skal afsted. Kun **stedet** for den næste aftale sendes til Rejseplanen via HTTPS for at finde ruten; titler og andre oplysninger forlader aldrig enheden. Aftaler gemmes ikke.
+- **Afgrænsning:** Uden denne tilladelse læses ingen aftaler. Applikationen **ændrer eller sletter aldrig eksisterende kalenderaftaler**. Tilladelsen kan til enhver tid trækkes tilbage i systemindstillingerne.
 
 #### 3.4 Maskinlæring på enheden (Rejsevaner)
 - **Formål og håndtering:** Applikationen indeholder en lokal maskinlæringsmotor (`TransitMlEngine`), der tilpasser visningsrækkefølgen af rejseforslag efter brugerens præferencer (f.eks. transportmiddelpræferencer, skiftetidsintervaller og faste rejsetidspunkter).
 - **Behandlingsarkitektur:** Alle matematiske beregninger og opdateringer af modelvægte foregår **udelukkende lokalt på enhedens processor**. Ingen præferencedata, egenskabsvektorer eller statistikker transmitteres til eksterne servere eller cloudtjenester.
+- **Faste rejser og forsinkelser:** Applikationen genkender ofte søgte ruter på enheden og tjekker dem hos Rejseplanen omkring det sædvanlige tidspunkt for at give besked om aflysninger og store forsinkelser. Den gemmer også på enheden, hvor forsinkede de indlæste afgange var, i op til 60 dage.
 - **Lagring og kontrol:** Vægte og overgangsstatistikker opbevares udelukkende i enhedens sandkasselagring (`SharedPreferences`). Brugeren kan til enhver tid nulstille alle gemte vaner via **Indstillinger > Rejsevaner > Nulstil vaner**.
 
 ### 4. Tekniske og organisatoriske sikkerhedsforanstaltninger
