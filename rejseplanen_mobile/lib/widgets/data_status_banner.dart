@@ -80,23 +80,29 @@ class DataStatusBanner extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: background ?? ios.secondaryGroupedBackground,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
         ),
-        padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.fromLTRB(14, 0, 6, 0),
         child: Row(
           children: [
             Icon(icon, size: 18, color: iconColor),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(text, style: theme.textTheme.bodySmall?.copyWith(color: ios.label)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(text, style: theme.textTheme.bodySmall?.copyWith(color: ios.label)),
+              ),
             ),
             if (canRetry)
               TextButton(
+                style: TextButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                 onPressed: onRetry,
                 child: Text(I18n.t(context, 'api_retry'), style: linkStyle),
               ),
             if (showSettings)
               TextButton(
+                style: TextButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                 onPressed: () => openApiSettings(context),
                 child: Text(I18n.t(context, 'api_open_settings'), style: linkStyle),
               ),

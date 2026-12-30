@@ -228,15 +228,6 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
                 ],
                 onSelected: config.setThemeMode,
               ),
-              MenuRow<String>(
-                title: I18n.t(context, "settings_navbar_style"),
-                value: config.navBarStyle,
-                options: [
-                  ("liquid_glass", I18n.t(context, "navbar_style_glass")),
-                  ("material3", I18n.t(context, "navbar_style_m3")),
-                ],
-                onSelected: config.setNavBarStyle,
-              ),
             ],
           ),
 

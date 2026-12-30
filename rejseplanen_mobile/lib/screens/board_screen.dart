@@ -23,6 +23,7 @@ import '../widgets/journey_detail_sheet.dart';
 import '../theme/app_theme.dart';
 import '../theme/status_palette.dart';
 import '../widgets/ios.dart';
+import '../widgets/trip_bar.dart';
 
 class BoardScreen extends StatefulWidget {
   final Station? initialStation;
@@ -307,9 +308,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
     final isFavorite = config.isFavoriteStation(_currentStation.id);
 
     final ios = IosColors.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    // White in light mode and black in dark mode, as iOS plain lists.
-    final listBackground = isDark ? ios.groupedBackground : ios.secondaryGroupedBackground;
+    final listBackground = theme.colorScheme.surface;
     final modes = [
       ("ALL", I18n.t(context, "board_filter_all"), countAll),
       ("TRAIN", I18n.t(context, "board_filter_train"), countTrain),
@@ -518,7 +517,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                         child: DataStatusBanner.of(
                           _lastResult!,
                           onRetry: () => _fetchBoard(),
-                          background: isDark ? ios.secondaryGroupedBackground : ios.groupedBackground,
+                          background: theme.colorScheme.surfaceContainer,
                         ),
                       )
                     : const SizedBox.shrink(),
@@ -543,10 +542,10 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.only(bottom: 100),
+                padding: const EdgeInsets.only(bottom: 24),
                 sliver: SliverList.separated(
                   itemCount: filteredList.length,
-                  separatorBuilder: (_, _) => const Divider(height: 0.5, indent: 84),
+                  separatorBuilder: (_, _) => const Divider(indent: 20, endIndent: 20),
                   // The first rows arrive one after another when the list changes
                   // (station, departures/arrivals or mode), not on every refresh.
                   itemBuilder: (ctx, i) => i < 12
@@ -627,14 +626,14 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
         JourneyDetailSheet.show(context, departure: item, currentStation: _currentStation.name);
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: Row(
           children: [
             SizedBox(
               width: 58,
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: TransitBadge(text: item.name, typeCode: item.type),
+                child: TransitBadge(text: item.name, typeCode: item.type, height: 28),
               ),
             ),
             const SizedBox(width: 10),
@@ -645,6 +644,7 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
                   Text(
                     item.direction.isNotEmpty ? item.direction : item.stop,
                     style: theme.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
                       decoration: item.isCancelled ? TextDecoration.lineThrough : null,
                     ),
                     maxLines: 1,
@@ -668,20 +668,19 @@ class _BoardScreenState extends State<BoardScreen> with WidgetsBindingObserver {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
-                  mins == null
-                      ? clock
-                      : mins == 0
-                      ? I18n.t(context, "board_now")
-                      : I18n.t(context, "board_in_min", {"min": "$mins"}),
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                    color: item.isCancelled ? muted : (isLate ? statusColor : null),
-                    decoration: item.isCancelled ? TextDecoration.lineThrough : null,
+                if (mins != null && mins > 0)
+                  BigMinutes("board_in_min", mins, size: 22, color: isLate ? statusColor : null)
+                else
+                  Text(
+                    mins == 0 ? I18n.t(context, "board_now") : clock,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: item.isCancelled ? muted : (isLate ? statusColor : null),
+                      decoration: item.isCancelled ? TextDecoration.lineThrough : null,
+                    ),
                   ),
-                ),
                 if (mins != null)
                   Text(
                     clock,

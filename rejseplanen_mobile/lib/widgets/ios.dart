@@ -12,8 +12,9 @@ class LargeTitleAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget title;
   final List<Widget> actions;
   final PreferredSizeWidget? bottom;
+  final Color? backgroundColor;
 
-  const LargeTitleAppBar({super.key, required this.title, this.actions = const [], this.bottom});
+  const LargeTitleAppBar({super.key, required this.title, this.actions = const [], this.bottom, this.backgroundColor});
 
   @override
   Size get preferredSize => Size.fromHeight(64 + (bottom?.preferredSize.height ?? 0));
@@ -23,7 +24,8 @@ class LargeTitleAppBar extends StatelessWidget implements PreferredSizeWidget {
     final theme = Theme.of(context);
     return AppBar(
       toolbarHeight: 64,
-      titleSpacing: 16,
+      titleSpacing: 20,
+      backgroundColor: backgroundColor,
       title: DefaultTextStyle.merge(
         style: theme.textTheme.titleLarge,
         maxLines: 1,
@@ -59,8 +61,7 @@ class CircleIconButton extends StatelessWidget {
   }
 }
 
-/// List subheader above a group: small text in the accent colour, as in
-/// Android settings.
+/// List subheader above a group: small, quiet text.
 class SectionTitle extends StatelessWidget {
   final String text;
   final Widget? trailing;
@@ -70,18 +71,30 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final left = FlatLists.of(context) ? 20.0 : 32.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(32, 16, trailing == null ? 16 : 8, trailing == null ? 8 : 0),
+      padding: EdgeInsets.fromLTRB(left, 16, trailing == null ? 16 : 8, trailing == null ? 8 : 0),
       child: Row(
         children: [
           Expanded(
-            child: Text(text, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
+            child: Text(text, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ),
           ?trailing,
         ],
       ),
     );
   }
+}
+
+/// Marks a part of the screen where lists run edge to edge instead of
+/// sitting in cards: the map sheet, departures and favourites.
+class FlatLists extends InheritedWidget {
+  const FlatLists({super.key, required super.child});
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<FlatLists>() != null;
+
+  @override
+  bool updateShouldNotify(FlatLists oldWidget) => false;
 }
 
 /// A rounded section holding rows separated by inset dividers.
@@ -102,6 +115,17 @@ class GroupedSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ios = IosColors.of(context);
+    if (FlatLists.of(context)) {
+      return Material(
+        type: MaterialType.transparency,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final child in children) ...[child, const Divider(indent: 20, endIndent: 20)],
+          ],
+        ),
+      );
+    }
     return Container(
       margin: margin,
       clipBehavior: Clip.antiAlias,
@@ -162,7 +186,7 @@ class GroupedRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: subtitle == null ? AppTheme.rowHeight : 72),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: EdgeInsets.symmetric(horizontal: FlatLists.of(context) ? 20 : 16, vertical: 8),
           child: Row(
             children: [
               if (leading != null) ...[leading!, const SizedBox(width: 16)],
@@ -211,8 +235,8 @@ class RowIcon extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: background ?? cs.secondaryContainer, shape: BoxShape.circle),
-      child: Icon(icon, size: 22, color: color ?? cs.onSecondaryContainer),
+      decoration: BoxDecoration(color: background ?? cs.surfaceContainerHighest, shape: BoxShape.circle),
+      child: Icon(icon, size: 22, color: color ?? cs.onSurface),
     );
   }
 }
@@ -256,7 +280,7 @@ class PillButton extends StatelessWidget {
   }
 }
 
-/// A settings group: a subheader in the accent colour, a [GroupedSection]
+/// A settings group: a subheader, a [GroupedSection]
 /// and an optional note under it.
 class SettingsGroup extends StatelessWidget {
   final String? header;

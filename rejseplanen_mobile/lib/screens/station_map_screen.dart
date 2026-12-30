@@ -4,10 +4,10 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../i18n/translations.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_map.dart';
 import '../widgets/ios.dart';
 import '../models/station.dart';
 import '../services/api_client.dart';
@@ -169,8 +169,8 @@ class _StationMapScreenState extends State<StationMapScreen> {
       ),
       body: Stack(
         children: [
-          FlutterMap(
-            mapController: _map,
+          AppMap(
+            controller: _map,
             options: MapOptions(
               initialCenter: start,
               initialZoom: 15.5,
@@ -179,10 +179,6 @@ class _StationMapScreenState extends State<StationMapScreen> {
               onPositionChanged: _onMoved,
             ),
             children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.spor.mobile',
-              ),
               MarkerLayer(
                 markers: [
                   for (final s in _stops)
@@ -199,26 +195,8 @@ class _StationMapScreenState extends State<StationMapScreen> {
                         ),
                       ),
                     ),
-                  if (_user != null)
-                    Marker(
-                      point: _user!,
-                      width: 22,
-                      height: 22,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.primary,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
-                          boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black26)],
-                        ),
-                      ),
-                    ),
+                  if (_user != null) userMarker(_user!),
                 ],
-              ),
-              SimpleAttributionLayer.singleLink(
-                text: '© OpenStreetMap contributors',
-                alignment: Alignment.bottomLeft,
-                onTap: () => launchUrl(Uri.parse('https://openstreetmap.org/copyright')),
               ),
             ],
           ),

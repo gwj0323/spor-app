@@ -9,6 +9,10 @@ class TripStop {
   final String rtDate;
   final bool cancelled;
 
+  /// Position, when the source gives one; used to draw the trip on the map.
+  final double? lat;
+  final double? lon;
+
   TripStop({
     required this.name,
     required this.time,
@@ -17,6 +21,8 @@ class TripStop {
     required this.rtTime,
     this.rtDate = '',
     this.cancelled = false,
+    this.lat,
+    this.lon,
   });
 
   factory TripStop.fromJson(Map<String, dynamic> json) {
@@ -28,6 +34,8 @@ class TripStop {
       rtTime: json['rtTime']?.toString() ?? json['time']?.toString() ?? '',
       rtDate: json['rtDate']?.toString() ?? '',
       cancelled: json['cancelled'] == true,
+      lat: (json['lat'] as num?)?.toDouble(),
+      lon: (json['lon'] as num?)?.toDouble(),
     );
   }
 
@@ -39,6 +47,8 @@ class TripStop {
     'rtTime': rtTime,
     if (rtDate.isNotEmpty) 'rtDate': rtDate,
     if (cancelled) 'cancelled': true,
+    if (lat != null) 'lat': lat,
+    if (lon != null) 'lon': lon,
   };
 }
 

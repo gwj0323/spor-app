@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,9 +22,9 @@ import 'package:mobile/screens/settings_screen.dart';
 import 'package:mobile/widgets/station_picker.dart';
 import 'package:mobile/widgets/transit_badge.dart';
 import 'package:mobile/widgets/trip_card.dart';
+import 'package:mobile/widgets/app_map.dart';
 import 'package:mobile/widgets/ios.dart';
 import 'package:mobile/widgets/upcoming_reminders.dart';
-import 'package:mobile/screens/trip_screen.dart';
 import 'package:mobile/services/api_client.dart';
 import 'package:mobile/state/favorites_store.dart';
 import 'package:mobile/state/habits_store.dart';
@@ -32,6 +33,24 @@ import 'package:mobile/state/trip_alerts_store.dart';
 import 'package:mobile/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// Map tiles for the pictures, read from SPOR_TILES/z_x_y.png. Tiles that are
+/// not there are listed in SPOR_TILES/missing.txt, to download before a second
+/// run.
+class _FileTiles extends TileProvider {
+  final String dir;
+
+  _FileTiles(this.dir);
+
+  @override
+  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) {
+    final c = coordinates;
+    final f = File('$dir/${c.z}_${c.x}_${c.y}.png');
+    if (f.existsSync()) return MemoryImage(f.readAsBytesSync());
+    File('$dir/missing.txt').writeAsStringSync('${c.z}/${c.x}/${c.y}\n', mode: FileMode.append);
+    return MemoryImage(TileProvider.transparentImage);
+  }
+}
 
 final _outDir = Platform.environment['SPOR_SCREENSHOTS'];
 
@@ -71,6 +90,9 @@ void main() {
   testWidgets('screens', (tester) async {
     if (_outDir == null) return;
     debugDisableShadows = false;
+    final tiles = Platform.environment['SPOR_TILES'];
+    if (tiles != null) AppMap.tileProviderOverride = () => _FileTiles(tiles);
+    addTearDown(() => AppMap.tileProviderOverride = null);
     addTearDown(() => debugDisableShadows = true);
     await tester.runAsync(_loadFonts);
     final lang = Platform.environment['SPOR_LANG'] ?? 'zh_CN';
@@ -135,7 +157,7 @@ void main() {
     );
 
     Future<void> settle() async {
-      for (var i = 0; i < 6; i++) {
+      for (var i = 0; i < 8; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
         await tester.pump(const Duration(milliseconds: 300));
       }
@@ -153,7 +175,7 @@ void main() {
     }
 
     await shot('1_trip');
-    nav.openTrip(_kbh, _aar);
+    nav.openTrip(_kbh, _cph);
     await shot('2_results');
     nav.openBoard(_kbh);
     await shot('3_board');
@@ -161,13 +183,20 @@ void main() {
     await shot('4_favorites');
 
     // Secondary screens.
-    nav.openTrip(_kbh, _aar);
+    nav.openTrip(_kbh, _cph);
     await settle();
     await tester.tapAt(tester.getTopLeft(find.byType(TripCard).first) + const Offset(40, 30));
     await shot('5_trip_detail');
     final reminderButton = find.text(I18n.tr('trip_reminder_btn', lang)).first;
-    await tester.dragUntilVisible(reminderButton, find.byType(ListView).first, const Offset(0, -120));
-    await tester.drag(find.byType(ListView).first, const Offset(0, -120));
+    await tester.dragUntilVisible(
+      reminderButton,
+      find.descendant(of: find.byType(DraggableScrollableSheet), matching: find.byType(SingleChildScrollView)).first,
+      const Offset(0, -120),
+    );
+    await tester.drag(
+      find.descendant(of: find.byType(DraggableScrollableSheet), matching: find.byType(SingleChildScrollView)).first,
+      const Offset(0, -120),
+    );
     await settle();
     await tester.tap(reminderButton);
     await shot('6_reminder');
@@ -202,10 +231,8 @@ void main() {
     navKey.currentState!.pop();
     nav.select(AppTab.trip);
     await settle();
-    tester
-        .state<ScrollableState>(find.descendant(of: find.byType(TripScreen), matching: find.byType(Scrollable)).first)
-        .position
-        .jumpTo(0);
+    // Back from the results to the home map.
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded).first);
     await shot('10_upcoming');
     // Demo trips just after midnight can already count as over.
     final upcoming = find.descendant(of: find.byType(UpcomingReminders), matching: find.byType(GroupedRow));

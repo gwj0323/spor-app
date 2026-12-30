@@ -31,7 +31,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     };
 
     return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: LargeTitleAppBar(
+        backgroundColor: Theme.of(context).colorScheme.surface,
         title: Text(I18n.t(context, "fav_title")),
         actions: const [SettingsAction()],
         bottom: PreferredSize(
@@ -56,7 +58,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           ),
         ),
       ),
-      body: SwitchTransition(valueKey: _segment, direction: _direction, child: body),
+      body: FlatLists(
+        child: SwitchTransition(valueKey: _segment, direction: _direction, child: body),
+      ),
     );
   }
 
@@ -131,10 +135,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       return _empty(context, Icons.star_border_rounded, I18n.t(context, "fav_empty"));
     }
     return ListView(
-      padding: const EdgeInsets.only(top: 4, bottom: 110),
+      padding: const EdgeInsets.only(top: 4, bottom: 24),
       children: [
         GroupedSection(
-          separatorIndent: 72,
           children: [
             for (final station in store.favoriteStations)
               _removable(
@@ -142,7 +145,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 key: ValueKey("fav_${station.id}"),
                 onRemove: () => store.removeFavoriteStation(station.id),
                 child: GroupedRow(
-                  leading: const RowIcon(Icons.train_outlined),
                   title: Text(station.name),
                   trailing: _stationMenu(
                     context,
@@ -164,10 +166,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       return _empty(context, Icons.star_border_rounded, I18n.t(context, "fav_empty"));
     }
     return ListView(
-      padding: const EdgeInsets.only(top: 4, bottom: 110),
+      padding: const EdgeInsets.only(top: 4, bottom: 24),
       children: [
         GroupedSection(
-          separatorIndent: 72,
           children: [
             for (var i = 0; i < store.favoriteTrips.length; i++)
               _removable(
@@ -175,7 +176,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 key: ValueKey("trip_${store.favoriteTrips[i]['origin']!.id}_${store.favoriteTrips[i]['dest']!.id}"),
                 onRemove: () => store.removeFavoriteTrip(i),
                 child: GroupedRow(
-                  leading: const RowIcon(Icons.route_outlined),
                   title: Text("${store.favoriteTrips[i]['origin']!.name} → ${store.favoriteTrips[i]['dest']!.name}"),
                   onTap: () => context.read<NavigationController>().openTrip(
                     store.favoriteTrips[i]['origin']!,
@@ -194,14 +194,13 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       return _empty(context, Icons.schedule_outlined, I18n.t(context, "fav_history_empty"));
     }
     return ListView(
-      padding: const EdgeInsets.only(top: 4, bottom: 110),
+      padding: const EdgeInsets.only(top: 4, bottom: 24),
       children: [
         SectionTitle(
           I18n.t(context, "station_recent_searches"),
           trailing: TextButton(onPressed: store.clearRecentStations, child: Text(I18n.t(context, "fav_clear_history"))),
         ),
         GroupedSection(
-          separatorIndent: 72,
           children: [
             for (final station in store.recentStations)
               _removable(
@@ -209,7 +208,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 key: ValueKey("recent_${station.id}"),
                 onRemove: () => store.removeRecentStation(station.id),
                 child: GroupedRow(
-                  leading: const RowIcon(Icons.history_rounded),
                   title: Text(station.name),
                   trailing: _stationMenu(
                     context,

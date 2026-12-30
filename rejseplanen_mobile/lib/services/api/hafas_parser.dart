@@ -290,6 +290,8 @@ class HafasParser {
   // Trips
   // ---------------------------------------------------------------------------
 
+  static double? _coord(dynamic v) => v is num && v != 0 ? v.toDouble() : null;
+
   static TripStop _legEnd(Map<String, dynamic> s) {
     final time = formatTime(s['time']);
     final hasRt = _str(s['rtTime']).isNotEmpty;
@@ -301,6 +303,8 @@ class HafasParser {
       rtTime: hasRt ? formatTime(s['rtTime']) : time,
       rtDate: normalizeDate(_str(s['rtDate'])) ?? '',
       cancelled: s['cancelled'] == true,
+      lat: _coord(s['lat']),
+      lon: _coord(s['lon']),
     );
   }
 
@@ -344,6 +348,8 @@ class HafasParser {
       rtTime: rtTime,
       rtDate: rtDate,
       cancelled: s['cancelled'] == true || s['depCncl'] == true || s['arrCncl'] == true,
+      lat: _coord(s['lat']),
+      lon: _coord(s['lon']),
     );
   }
 

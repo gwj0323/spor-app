@@ -8,9 +8,10 @@ import '../config/app_config.dart';
 import '../state/favorites_store.dart';
 import '../state/trip_alerts_store.dart';
 import '../i18n/translations.dart';
-import 'transit_badge.dart';
+import 'trip_bar.dart';
 import 'trip_leg_detail.dart';
 import 'trip_reminder_sheet.dart';
+import '../services/api/hafas_parser.dart';
 import '../services/calendar_service.dart';
 import '../services/smart_transit_service.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -26,6 +27,12 @@ class TripCard extends StatefulWidget {
   final TransferRiskSummary? transferRisk;
   final VoidCallback? onTripSelected;
 
+  /// Shown on the map: gets a tinted background.
+  final bool selected;
+
+  /// Called on every tap, to show the trip on the map.
+  final VoidCallback? onTap;
+
   const TripCard({
     super.key,
     required this.trip,
@@ -35,6 +42,8 @@ class TripCard extends StatefulWidget {
     this.smartReasonKey,
     this.transferRisk,
     this.onTripSelected,
+    this.selected = false,
+    this.onTap,
   });
 
   @override
@@ -52,12 +61,6 @@ class _TripCardState extends State<TripCard> {
     final alerts = context.watch<TripAlertsStore>();
     final hasAlert = alerts.isTripReminderActive(trip.idx) || alerts.isOngoingTripActive(trip.idx);
     final risk = widget.transferRisk ?? TripAnalysis.analyzeTransferRisk(trip);
-    // Count changes from the rides themselves: some responses report 0 for
-    // a trip that does change between two lines.
-    final rides = trip.legs.where((l) => !l.isWalk).length;
-    final changes = rides > 1 ? (trip.changes > rides - 1 ? trip.changes : rides - 1) : trip.changes;
-    final legSegments = _expanded ? TripAnalysis.computeLegSegments(trip) : const <LegSegmentShare>[];
-
     final ios = IosColors.of(context);
     final palette = StatusPalette.of(context);
     final firstRide = trip.legs.where((l) => !l.isWalk).firstOrNull;
@@ -69,89 +72,88 @@ class _TripCardState extends State<TripCard> {
     // Only a change that is really tight is worth colour.
     final riskVisible = risk.overallLevel == TransferRiskLevel.high;
 
-    // One quiet line of facts under the times: changes, then anything worth
-    // a second look (a tight change, an active reminder, the suggestion).
-    final facts = <InlineSpan>[
-      TextSpan(
-        text: switch (changes) {
-          0 => I18n.t(context, "trip_direct"),
-          1 => I18n.t(context, "trip_changes_1"),
-          _ => I18n.t(context, "trip_changes_n", {"n": "$changes"}),
-        },
-      ),
-      if (riskVisible)
-        TextSpan(
-          text: " · ${I18n.t(context, "transfer_risk_high", {"min": "${risk.minEffectiveBufferMin}"})}",
-          style: TextStyle(color: palette.warn, fontWeight: FontWeight.w500),
-        ),
-      if (hasAlert) TextSpan(text: " · ${I18n.t(context, "trip_reminder_active")}"),
-    ];
+    final delay = firstRide == null
+        ? 0
+        : HafasParser.delayMinutes(
+            time: firstRide.origin.time,
+            date: firstRide.origin.date,
+            rtTime: firstRide.origin.rtTime.isNotEmpty ? firstRide.origin.rtTime : firstRide.origin.time,
+            rtDate: firstRide.origin.rtDate.isNotEmpty ? firstRide.origin.rtDate : firstRide.origin.date,
+          );
+    // Under the bar, on the right: only what is worth a second look.
+    final (String, Color)? notice = trip.hasCancelledLeg
+        ? (I18n.t(context, "status_part_cancelled"), palette.bad)
+        : delay > 0
+        ? (I18n.t(context, "board_late", {"min": "$delay"}), palette.warn)
+        : riskVisible
+        ? (I18n.t(context, "transfer_risk_high", {"min": "${risk.minEffectiveBufferMin}"}), palette.warn)
+        : hasAlert
+        ? (I18n.t(context, "trip_reminder_active"), palette.good)
+        : null;
+    final big = theme.textTheme.headlineSmall?.copyWith(
+      fontWeight: FontWeight.w700,
+      height: 1.15,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
 
-    return Card(
+    return Material(
+      color: widget.selected ? theme.colorScheme.surfaceContainer : theme.colorScheme.surface,
       child: InkWell(
         onTap: () {
           final willExpand = !_expanded;
           setState(() {
             _expanded = willExpand;
           });
+          widget.onTap?.call();
           if (willExpand) {
             widget.onTripSelected?.call();
           }
         },
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Minutes until it leaves are what people look for first.
               Row(
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
                 children: [
+                  if (leavesIn == null)
+                    Text(trip.depTime, style: big)
+                  else if (leavesIn == 0)
+                    Text(I18n.t(context, "board_now"), style: big)
+                  else
+                    BigMinutes("trip_in_min", leavesIn),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      "${trip.depTime}\u2009\u2013\u2009${trip.arrTime}",
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: "${trip.depTime}\u2009\u2013\u2009${trip.arrTime}",
+                            style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          TextSpan(text: "   ${I18n.t(context, "duration_min", {"n": "${trip.durationMin}"})}"),
+                        ],
+                      ),
+                      textAlign: TextAlign.end,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: ios.secondaryLabel,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
-                  Text(
-                    I18n.t(context, "duration_min", {"n": "${trip.durationMin}"}),
-                    style: theme.textTheme.titleMedium,
-                  ),
                 ],
               ),
-              const SizedBox(height: 4),
-              Text.rich(
-                TextSpan(children: facts),
-                style: theme.textTheme.bodySmall,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 4,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  for (int i = 0; i < trip.legs.length; i++) ...[
-                    if (trip.legs[i].isWalk)
-                      Icon(Icons.directions_walk, size: 18, color: ios.secondaryLabel)
-                    else
-                      TransitBadge(text: trip.legs[i].name, typeCode: trip.legs[i].type, height: 22),
-                    if (i < trip.legs.length - 1) Icon(Icons.chevron_right_rounded, size: 16, color: ios.tertiaryLabel),
-                  ],
-                ],
-              ),
-              // Where and when to board: the first ride's stop, platform and
-              // how long until it leaves.
+              const SizedBox(height: 8),
+              TripBar(trip: trip),
               if (firstRide != null) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: 7),
                 Row(
                   children: [
-                    Icon(Icons.place_outlined, size: 16, color: ios.secondaryLabel),
-                    const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         [
@@ -159,18 +161,22 @@ class _TripCardState extends State<TripCard> {
                           if (firstRide.origin.track.isNotEmpty && firstRide.origin.track != "-")
                             "${I18n.t(context, "trip_platform")} ${firstRide.origin.track}",
                         ].join(" · "),
-                        style: theme.textTheme.bodyMedium?.copyWith(color: ios.secondaryLabel),
+                        style: theme.textTheme.bodySmall?.copyWith(fontSize: 13),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    if (leavesIn != null)
+                    if (notice != null) ...[
+                      const SizedBox(width: 8),
                       Text(
-                        leavesIn <= 0
-                            ? I18n.t(context, "board_now")
-                            : I18n.t(context, "trip_leaves_in", {"min": "$leavesIn"}),
-                        style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
+                        notice.$1,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 13,
+                          color: notice.$2,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
+                    ],
                   ],
                 ),
               ],
@@ -186,11 +192,6 @@ class _TripCardState extends State<TripCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Padding(padding: EdgeInsets.symmetric(vertical: 14.0), child: Divider()),
-                          // How the journey time splits between rides and walks.
-                          if (legSegments.isNotEmpty) ...[
-                            _buildLegProportionBar(context, legSegments),
-                            const SizedBox(height: 16),
-                          ],
                           for (int i = 0; i < trip.legs.length; i++) ...[
                             TripLegDetail(key: ValueKey(i), leg: trip.legs[i]),
                             // Show transfer buffer pill between motorized legs
@@ -317,46 +318,6 @@ class _TripCardState extends State<TripCard> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildLegProportionBar(BuildContext context, List<LegSegmentShare> segments) {
-    final theme = Theme.of(context);
-    final ios = IosColors.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          height: 6,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (int i = 0; i < segments.length; i++) ...[
-                Expanded(
-                  flex: (segments[i].ratio * 1000).round().clamp(40, 1000),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: segments[i].isWalk ? ios.fillStrong : segments[i].color,
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                ),
-                if (i < segments.length - 1) const SizedBox(width: 2),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          [
-            for (final seg in segments)
-              seg.isWalk
-                  ? "${I18n.t(context, "trip_walk")} ${I18n.t(context, "duration_min", {"n": "${seg.durationMin}"})}"
-                  : "${TransitBadgeHelper.parse(seg.leg.name, seg.leg.type).display} ${I18n.t(context, "duration_min", {"n": "${seg.durationMin}"})}",
-          ].join("  ·  "),
-          style: theme.textTheme.bodySmall,
-        ),
-      ],
     );
   }
 
