@@ -59,12 +59,12 @@ class BackgroundSection extends StatelessWidget {
     final notifications = NotificationService();
     final title = I18n.t(context, "reminder_test_title");
     final body = I18n.t(context, "reminder_test_body");
-    final sent = I18n.t(context, "reminder_test_sent");
+    final sent = I18n.t(context, "reminder_test_scheduled");
     final denied = I18n.t(context, "reminder_perm_banner_title");
     final messenger = ScaffoldMessenger.of(context);
     var granted = await notifications.areNotificationsEnabled();
     if (!granted) granted = await notifications.requestPermission();
-    if (granted) await notifications.showInstantNotification(id: 999, title: title, body: body);
-    messenger.showSnackBar(SnackBar(content: Text(granted ? sent : denied), duration: const Duration(seconds: 2)));
+    if (granted) await notifications.scheduleTest(title, body, const Duration(minutes: 1));
+    messenger.showSnackBar(SnackBar(content: Text(granted ? sent : denied), duration: const Duration(seconds: 4)));
   }
 }

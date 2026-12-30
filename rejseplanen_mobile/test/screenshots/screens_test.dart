@@ -12,9 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/config/app_config.dart';
 import 'package:mobile/models/station.dart';
-import 'package:mobile/models/trip.dart';
 import 'package:mobile/services/notification_service.dart';
-import 'package:mobile/services/trip_reminders.dart';
 import 'package:mobile/i18n/translations.dart';
 import 'package:mobile/screens/main_navigation.dart';
 import 'package:mobile/screens/settings_screen.dart';
@@ -165,21 +163,13 @@ void main() {
     await settle();
     await tester.tapAt(tester.getTopLeft(find.byType(TripCard).first) + const Offset(40, 30));
     await shot('5_trip_detail');
-    final reminderButton = find.text(I18n.tr('trip_reminder_btn', lang)).first;
-    await tester.dragUntilVisible(reminderButton, find.byType(ListView).first, const Offset(0, -120));
-    await tester.drag(find.byType(ListView).first, const Offset(0, -120));
-    await settle();
-    await tester.tap(reminderButton);
-    await shot('6_reminder');
-    navKey.currentState!.pop();
-    await settle();
     final shown = tester.widget<TripCard>(find.byType(TripCard).first);
     await tester.runAsync(
-      () => alerts.setReminders(
+      () => alerts.follow(
         trip: shown.trip,
         origin: shown.origin,
         destination: shown.destination,
-        prefs: const ReminderPrefs(),
+        prefs: const ReminderPrefs(lead: 10, walk: 7),
         lang: lang,
       ),
     );
@@ -219,22 +209,11 @@ void main() {
 /// Records nothing and shows nothing: the screenshots only need the state.
 class _QuietNotifications implements NotificationService {
   @override
-  Future<void> scheduleReminders(List<PlannedReminder> reminders, {String lang = 'en_US'}) async {}
+  Future<bool> canBeExact() async => true;
 
   @override
-  Future<void> cancelTripReminders(TripProposal trip, {Station? origin, Station? destination}) async {}
+  Future<Set<int>> activeIds() async => const {};
 
   @override
-  Future<bool> startOngoingTrip({
-    required TripProposal trip,
-    required Station origin,
-    required Station destination,
-    required String lang,
-  }) async => true;
-
-  @override
-  Future<void> stopOngoingTrip() async {}
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
 }

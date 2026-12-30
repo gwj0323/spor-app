@@ -1,4 +1,6 @@
+import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart' show NotificationResponse;
 import 'package:material_ui/material_ui.dart' show WidgetsFlutterBinding;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
@@ -11,7 +13,7 @@ import 'api_client.dart';
 import 'home_widget_service.dart';
 import 'notification_service.dart';
 import 'route_alerts.dart';
-import 'trip_reminders.dart';
+import 'trip_updates.dart';
 import '../state/trip_alerts_store.dart';
 
 /// Entry point the OS calls for background work. Must be top level.
@@ -26,6 +28,29 @@ void backgroundDispatcher() {
     // Always report success: a retry would only spend more API quota.
     return true;
   });
+}
+
+/// Runs shortly before the user has to leave, board or get off.
+@pragma('vm:entry-point')
+Future<void> tripCheckAlarm() async {
+  try {
+    await BackgroundRefresh.checkTrips();
+  } catch (e) {
+    debugPrint('[BackgroundRefresh] trip check failed: $e');
+  }
+}
+
+/// A button on a notification that does not open the app: closing the card.
+@pragma('vm:entry-point')
+Future<void> onBackgroundNotificationAction(NotificationResponse response) async {
+  final tap = NotificationTap.from(response);
+  if (tap == null || tap.action != NotificationService.hideCardAction) return;
+  WidgetsFlutterBinding.ensureInitialized();
+  final config = AppConfig();
+  await config.loadSettings();
+  final alerts = TripAlertsStore(onNextCheck: BackgroundRefresh.scheduleTripCheck);
+  await alerts.load();
+  await alerts.hideCard(tap.tripKey, config.effectiveLanguage);
 }
 
 /// Periodic background work, about every 30 minutes (Android) or when iOS
@@ -81,18 +106,56 @@ class BackgroundRefresh {
       if (!res.hasFailure) await HomeWidgetService.update(station, res.data, lang);
     }
 
-    // Move trip reminders when a ride is late, and warn about cancellations.
-    final alerts = TripAlertsStore();
-    await alerts.load();
-    if (alerts.trackedTrips.isNotEmpty) {
-      await NotificationService().init(lang: lang);
-      await alerts.refresh((t) => TripReminders.searchAgain(client, t.trip, t.origin, t.destination), lang);
-    }
+    await _refreshTrips(client, lang);
 
     final hour = DateTime.now().hour;
     final quiet = hour >= quietFrom || hour < quietUntil;
     if (config.routeAlerts && !quiet) {
       await checkRoutes(client, alertRoutes(favorites), lang);
+    }
+  }
+
+  /// Looks up fresh times for the trips with reminders.
+  static Future<void> checkTrips() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    final config = AppConfig();
+    await config.loadSettings();
+    if (!config.hasApiKey) return;
+    await _refreshTrips(RejseplanenApiClient(config), config.effectiveLanguage);
+  }
+
+  static Future<void> _refreshTrips(RejseplanenApiClient client, String lang) async {
+    final alerts = TripAlertsStore(onNextCheck: scheduleTripCheck);
+    await alerts.load();
+    if (alerts.trackedTrips.isEmpty) return;
+    await NotificationService().init(lang: lang);
+    await alerts.refresh(LiveTripUpdates(client), lang, minGap: const Duration(minutes: 1));
+  }
+
+  static const int _tripCheckId = 4242;
+
+  /// Sets the alarm for the next trip check; each check sets the one after.
+  /// Android only: elsewhere the periodic task has to do.
+  static Future<void> scheduleTripCheck(DateTime? at) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await AndroidAlarmManager.initialize();
+      if (at == null) {
+        await AndroidAlarmManager.cancel(_tripCheckId);
+        return;
+      }
+      final exact = await NotificationService().canBeExact();
+      await AndroidAlarmManager.oneShotAt(
+        at,
+        _tripCheckId,
+        tripCheckAlarm,
+        exact: exact,
+        allowWhileIdle: true,
+        wakeup: true,
+        rescheduleOnReboot: true,
+      );
+    } catch (e) {
+      debugPrint('[BackgroundRefresh] trip check not scheduled: $e');
     }
   }
 

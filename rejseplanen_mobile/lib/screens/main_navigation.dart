@@ -5,8 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../config/app_config.dart';
 import '../i18n/translations.dart';
+import '../models/station.dart';
+import '../services/notification_service.dart';
+import '../services/trip_reminders.dart';
 import '../state/navigation_controller.dart';
+import '../state/trip_alerts_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/trip_reminder_sheet.dart';
 import 'trip_screen.dart';
 import 'board_screen.dart';
 import 'favorites_screen.dart';
@@ -39,11 +44,43 @@ class _MainNavigationState extends State<MainNavigation> with SingleTickerProvid
     _nav = context.read<NavigationController>();
     _nav.addListener(_onExternalTabChange);
     _dropletController = AnimationController(vsync: this, duration: const Duration(milliseconds: 320));
+    NotificationService().tapped.addListener(_onNotificationTap);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onNotificationTap());
+  }
+
+  /// Opens the trip whose notification was tapped, or does what its button
+  /// says.
+  Future<void> _onNotificationTap() async {
+    final tapped = NotificationService().tapped;
+    final tap = tapped.value;
+    if (tap == null || !mounted) return;
+    tapped.value = null;
+    final alerts = context.read<TripAlertsStore>();
+    final lang = context.read<AppConfig>().effectiveLanguage;
+    // A background check may have found the alternative.
+    await alerts.load();
+    var trip = alerts.byKey(tap.tripKey);
+    if (trip == null || !mounted) return;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    _nav.select(AppTab.trip);
+
+    if (tap.action == NotificationService.useAlternativeAction) {
+      trip = await alerts.useAlternative(tap.tripKey, lang) ?? trip;
+    } else if (tap.action == NotificationService.showNextAction) {
+      final ride = trip.problem(DateTime.now())?.ride;
+      if (ride != null) {
+        final stop = TripReminders.rides(trip.trip)[ride].origin.name;
+        _nav.openTrip(Station(id: stop, name: stop), trip.destination);
+        return;
+      }
+    }
+    if (mounted) await TripReminderSheet.show(context, trip.key);
   }
 
   @override
   void dispose() {
     _nav.removeListener(_onExternalTabChange);
+    NotificationService().tapped.removeListener(_onNotificationTap);
     _dropletController.dispose();
     super.dispose();
   }
